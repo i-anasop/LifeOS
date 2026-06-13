@@ -1,8 +1,56 @@
 # LifeOS
 
-A privacy-first, AI-powered personal life operating system — nutrition,
-prayers, gym, mood, productivity, and daily reflection, scored daily and
-distilled into personal insights by Google Gemini.
+**Your life, operating at 100.** A private, AI-powered operating system for
+the parts of life that actually compound — nutrition, prayers, gym, mood,
+productivity, and daily reflection.
+
+🔗 **Live:** [lifeos-diary.vercel.app](https://lifeos-diary.vercel.app)
+
+---
+
+## The idea
+
+Most tracking apps give you charts. Charts don't change behavior — *understanding*
+does. LifeOS is built around one loop:
+
+> **Log once at the end of your day → it scores how you did → an AI that
+> remembers your history tells you what it means → you make a better call
+> tomorrow.**
+
+Logging takes about 90 seconds. Behind that simple form, three things happen:
+
+1. **One honest number.** Every day rolls up into a single 0–100 score from
+   five life areas (nutrition, prayers, gym, productivity, mood), weighted
+   the way *you* decide. No vanity metrics — just "how was today, really."
+
+2. **A memory that grows.** An AI layer (Google Gemini) writes you a short,
+   specific insight each day, a narrative review each week and month, and
+   quietly maintains a long-term profile of your patterns — e.g. *"you skip
+   Fajr on weekends,"* *"your protein intake tracks your gym consistency,"*
+   *"mood dips usually follow two missed prayers."* Over time it stops being
+   generic and starts sounding like a friend who actually knows you.
+
+3. **Cross-domain truth.** It surfaces the correlations you'd never notice
+   yourself — the link between your sleep-adjacent habits and your focus, your
+   prayer streaks and your training, your nutrition and your mood — and lets
+   you *ask it questions about your own life* in plain language.
+
+### Why "privacy-first" isn't a tagline here
+
+Your reflections are the most personal data you have, so they never leave your
+device unencrypted. Notes are encrypted in your browser with a key derived
+from your passphrase (Argon2id → AES-256-GCM) that the server never sees. AI
+runs on ephemeral context that's never logged or retained, and you can export
+**or permanently delete** everything you own, anytime — deletion is a
+deliberate, walk-you-through-it flow, never a slip of a button. You can even
+self-host the whole thing (app + Postgres + a fully-local LLM) so nothing
+touches the cloud at all.
+
+### Who it's for
+
+One person: **you.** No feeds, no sharing, no engagement loops. It's a quiet,
+premium tool for someone serious about building discipline across faith,
+fitness, focus, and feeling — and curious about the patterns underneath.
 
 Built per the blueprint in [CLAUDE.md](CLAUDE.md) and [docs/](docs/).
 

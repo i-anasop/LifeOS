@@ -1,19 +1,9 @@
 "use client";
 
 /** Profile — account info, data export/delete (US-09), logout. */
-import {
-  Download,
-  Globe,
-  Loader2,
-  LogOut,
-  Mail,
-  Settings,
-  Trash2,
-} from "lucide-react";
+import { Download, Globe, LogOut, Mail, Settings } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,9 +13,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { useKeyStore } from "@/lib/encryption/key-store";
+import { DeleteAccountDialog } from "./DeleteAccountDialog";
 
 export function ProfileView({
   email,
@@ -38,29 +28,12 @@ export function ProfileView({
 }) {
   const router = useRouter();
   const lock = useKeyStore((s) => s.lock);
-  const [deleting, setDeleting] = useState(false);
-  const [confirmText, setConfirmText] = useState("");
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     lock();
     router.push("/login");
     router.refresh();
-  }
-
-  async function deleteAccount() {
-    setDeleting(true);
-    try {
-      const response = await fetch("/api/account", { method: "DELETE" });
-      if (!response.ok) throw new Error("Deletion failed");
-      lock();
-      toast.success("All data deleted");
-      router.push("/");
-      router.refresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Deletion failed");
-      setDeleting(false);
-    }
   }
 
   return (
@@ -95,7 +68,8 @@ export function ProfileView({
         <CardHeader>
           <CardTitle>Your data</CardTitle>
           <CardDescription>
-            You own everything. Export it or erase it — no questions asked.
+            You own everything. Export a full copy anytime, or permanently
+            erase your account.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -106,34 +80,7 @@ export function ProfileView({
             </a>
           </Button>
 
-          <div className="rounded-md border border-accent-danger/30 bg-accent-danger/5 p-4">
-            <p className="text-sm font-medium text-accent-danger">Delete account</p>
-            <p className="mt-1 text-xs text-text-secondary">
-              Permanently erases your account, entries, and AI memory. This
-              cannot be undone. Type <span className="font-mono">DELETE</span> to
-              confirm.
-            </p>
-            <div className="mt-3 flex gap-2">
-              <Input
-                value={confirmText}
-                onChange={(e) => setConfirmText(e.target.value)}
-                placeholder="DELETE"
-                aria-label="Type DELETE to confirm"
-              />
-              <Button
-                variant="destructive"
-                disabled={confirmText !== "DELETE" || deleting}
-                onClick={deleteAccount}
-              >
-                {deleting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Trash2 className="h-4 w-4" />
-                )}
-                Delete
-              </Button>
-            </div>
-          </div>
+          <DeleteAccountDialog email={email} />
         </CardContent>
       </Card>
 
