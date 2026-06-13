@@ -145,6 +145,31 @@ npm run db:migrate
 npm run dev
 ```
 
+## Importing past data
+
+Profile → **Your data → Import past data** backfills historical days from a
+**JSON** or **CSV** file (Profile also has a one-click CSV template). Re-importing
+a date overwrites it; once imported, the AI reviews those days like any other.
+
+**CSV** — header row + one row per day. Only `date` (YYYY-MM-DD) is required;
+blank cells mean "not logged":
+
+```
+date,calories,protein,carbs,fats,water,weight,mood,fajr,dhuhr,asr,maghrib,isha,gym,gymCategory,gymDuration,deepWork,study,focus,goalsCompleted,goalsTotal
+2026-01-15,2400,130,250,80,2500,76.5,good,on_time,on_time,qaza,on_time,on_time,completed,chest,60,180,60,8,3,4
+```
+
+**JSON** — an array of day objects with the same keys (a LifeOS export file
+also works directly):
+
+```json
+[{ "date": "2026-01-15", "protein": 130, "mood": "good", "fajr": "on_time", "gym": "completed", "focus": 8 }]
+```
+
+Values: `mood` = excellent · good · neutral · bad · very_bad · prayers
+(`fajr`…`isha`) = on_time · qaza · missed · `gym` = completed · rest_day ·
+missed. Private notes are **not** imported (they're end-to-end encrypted).
+
 ## Tests
 
 ```bash

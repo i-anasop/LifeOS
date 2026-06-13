@@ -37,6 +37,7 @@ import { Label } from "@/components/ui/label";
 import { useKeyStore } from "@/lib/encryption/key-store";
 import { Avatar } from "./Avatar";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
+import { ImportCard } from "./ImportCard";
 
 /** Read an image file and crop/resize it to a small square JPEG data URL. */
 function fileToAvatar(file: File): Promise<string> {
@@ -360,6 +361,7 @@ export function ProfileView({
               Export all data (JSON)
             </a>
           </Button>
+          <ImportCard onImported={() => router.refresh()} />
           <DeleteAccountDialog email={email} />
         </CardContent>
       </Card>
