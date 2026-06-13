@@ -1,7 +1,7 @@
-// Generates the LifeOS gradient-ring PWA/Apple icons as PNGs without any image
-// dependencies (raw PNG chunks + zlib + per-pixel math). Mirrors the SVG mark
-// in components/brand/Logo.tsx and app/icon.svg — a thick indigo→pink→coral
-// ring with soft glossy highlights on a white rounded tile.
+// Generates the LifeOS monochrome-ring PWA/Apple icons as PNGs without any
+// image dependencies (raw PNG chunks + zlib + per-pixel math). Mirrors the SVG
+// mark in components/brand/Logo.tsx and app/icon.svg — a thick near-black ring
+// with soft glossy highlights on a white rounded tile.
 import { deflateSync } from "node:zlib";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -31,14 +31,9 @@ function chunk(type, data) {
 }
 
 const lerp = (a, b, t) => a + (b - a) * t;
-// diagonal indigo-violet -> pink -> coral
-function ringColor(t) {
-  if (t < 0.5) {
-    const u = t / 0.5;
-    return [lerp(0x8b, 0xec, u), lerp(0x5c, 0x48, u), lerp(0xf6, 0x99, u)];
-  }
-  const u = (t - 0.5) / 0.5;
-  return [lerp(0xec, 0xfb, u), lerp(0x48, 0x77, u), lerp(0x99, 0x47, u)];
+// near-black, monochrome ring
+function ringColor() {
+  return [0x0a, 0x0a, 0x0b];
 }
 
 function makePng(size, { maskable = false } = {}) {
