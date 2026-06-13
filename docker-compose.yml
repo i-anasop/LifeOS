@@ -1,0 +1,66 @@
+# LifeOS self-host stack (docs/ARCHITECTURE.md, docs/ROADMAP.md Phase 3).
+#
+#   docker compose up -d db                    # Postgres only (dev)
+#   docker compose --profile app up -d         # full stack: app + Postgres
+#   docker compose --profile app --profile ollama up -d   # + local AI
+#
+# After first start, run migrations from the host:
+#   DATABASE_URL=postgresql://lifeos:lifeos@localhost:5432/lifeos npm run db:migrate
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lifeos
+      POSTGRES_PASSWORD: lifeos
+      POSTGRES_DB: lifeos
+    ports:
+      - "5432:5432"
+    volumes:
+      - lifeos_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lifeos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    profiles: ["app"]
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://lifeos:lifeos@db:5432/lifeos
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      SERVER_ENCRYPTION_MASTER_KEY: ${SERVER_ENCRYPTION_MASTER_KEY:?set SERVER_ENCRYPTION_MASTER_KEY in .env}
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-localhost}
+      WEBAUTHN_RP_NAME: LifeOS
+      WEBAUTHN_ORIGIN: ${WEBAUTHN_ORIGIN:-http://localhost:3000}
+      # Cloud AI (default) — or point at the local ollama service below
+      AI_PROVIDER: ${AI_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+      CRON_SECRET: ${CRON_SECRET:-}
+
+  # Optional fully-local AI: docker compose --profile ollama up -d
+  # then: docker compose exec ollama ollama pull llama3.2 nomic-embed-text
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - lifeos_ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+
+volumes:
+  lifeos_pgdata:
+  lifeos_ollama:

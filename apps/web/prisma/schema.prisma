@@ -1,0 +1,172 @@
+// LifeOS database schema — mirrors docs/DATABASE_SCHEMA.md
+// pgvector is enabled via raw SQL in the initial migration
+// (CREATE EXTENSION IF NOT EXISTS vector). The `embedding` column is
+// Unsupported("vector(768)") — Gemini text-embedding-004 dimension.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+model User {
+  id             String   @id @default(uuid()) @db.Uuid
+  email          String   @unique
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  encryptionSalt String   @map("encryption_salt")
+  timezone       String   @default("Asia/Karachi")
+
+  entries     DailyEntry[]
+  summaries   AiMemorySummary[]
+  profile     AiUserProfile?
+  insights    AiInsight[]
+  settings    UserSettings?
+  credentials WebauthnCredential[]
+
+  @@map("users")
+}
+
+model DailyEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  entryDate DateTime @map("entry_date") @db.Date
+
+  // nutrition
+  calories Int?
+  proteinG Int?     @map("protein_g")
+  carbsG   Int?     @map("carbs_g")
+  fatsG    Int?     @map("fats_g")
+  waterMl  Int?     @map("water_ml")
+  weightKg Decimal? @map("weight_kg") @db.Decimal(5, 2)
+
+  // mood: excellent | good | neutral | bad | very_bad (CHECK in migration)
+  mood String?
+
+  // notes (AES-256-GCM ciphertext, encrypted client-side)
+  notesEncrypted Bytes? @map("notes_encrypted")
+
+  // productivity
+  deepWorkMinutes Int? @map("deep_work_minutes")
+  studyMinutes    Int? @map("study_minutes")
+  focusScore      Int? @map("focus_score")
+  goalsCompleted  Int? @map("goals_completed")
+  goalsTotal      Int? @map("goals_total")
+
+  // scoring
+  dailyScore Int? @map("daily_score")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prayers  PrayerLog[]
+  gymLogs  GymLog[]
+  insights AiInsight[]
+
+  @@unique([userId, entryDate])
+  @@map("daily_entries")
+}
+
+model PrayerLog {
+  id           String @id @default(uuid()) @db.Uuid
+  dailyEntryId String @map("daily_entry_id") @db.Uuid
+  // fajr | dhuhr | asr | maghrib | isha
+  prayerName   String @map("prayer_name")
+  // on_time | qaza | missed
+  status       String
+
+  dailyEntry DailyEntry @relation(fields: [dailyEntryId], references: [id], onDelete: Cascade)
+
+  @@map("prayer_logs")
+}
+
+model GymLog {
+  id              String  @id @default(uuid()) @db.Uuid
+  dailyEntryId    String  @map("daily_entry_id") @db.Uuid
+  // completed | rest_day | missed
+  status          String
+  // chest | back | legs | shoulders | arms | full_body | custom
+  category        String?
+  customLabel     String? @map("custom_label")
+  durationMinutes Int?    @map("duration_minutes")
+
+  dailyEntry DailyEntry @relation(fields: [dailyEntryId], references: [id], onDelete: Cascade)
+
+  @@map("gym_logs")
+}
+
+model AiMemorySummary {
+  id                   String                       @id @default(uuid()) @db.Uuid
+  userId               String                       @map("user_id") @db.Uuid
+  // weekly | monthly
+  periodType           String                       @map("period_type")
+  periodStart          DateTime?                    @map("period_start") @db.Date
+  periodEnd            DateTime?                    @map("period_end") @db.Date
+  summaryTextEncrypted Bytes?                       @map("summary_text_encrypted")
+  embedding            Unsupported("vector(768)")?
+  createdAt            DateTime                     @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ai_memory_summaries")
+}
+
+model AiUserProfile {
+  userId               String   @id @map("user_id") @db.Uuid
+  profileTextEncrypted Bytes?   @map("profile_text_encrypted")
+  lastUpdated          DateTime @default(now()) @map("last_updated") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ai_user_profile")
+}
+
+model AiInsight {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  dailyEntryId     String?  @map("daily_entry_id") @db.Uuid
+  // daily | weekly | monthly | correlation
+  insightType      String   @map("insight_type")
+  contentEncrypted Bytes?   @map("content_encrypted")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyEntry DailyEntry? @relation(fields: [dailyEntryId], references: [id], onDelete: Cascade)
+
+  @@map("ai_insights")
+}
+
+model UserSettings {
+  userId             String  @id @map("user_id") @db.Uuid
+  nutritionWeight    Decimal @default(0.20) @map("nutrition_weight") @db.Decimal(3, 2)
+  prayerWeight       Decimal @default(0.30) @map("prayer_weight") @db.Decimal(3, 2)
+  gymWeight          Decimal @default(0.20) @map("gym_weight") @db.Decimal(3, 2)
+  productivityWeight Decimal @default(0.15) @map("productivity_weight") @db.Decimal(3, 2)
+  moodWeight         Decimal @default(0.15) @map("mood_weight") @db.Decimal(3, 2)
+  calorieTarget      Int?    @map("calorie_target")
+  proteinTarget      Int?    @map("protein_target")
+  gymDaysPerWeek     Int?    @map("gym_days_per_week")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+// Passkey credentials (WebAuthn) — auth is passwordless per ARCHITECTURE.md
+model WebauthnCredential {
+  id         String   @id // base64url credential ID
+  userId     String   @map("user_id") @db.Uuid
+  publicKey  Bytes    @map("public_key")
+  counter    BigInt   @default(0)
+  transports String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("webauthn_credentials")
+}

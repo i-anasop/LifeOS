@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { EntryForm } from "@/components/entry/EntryForm";
+import { getSessionUser } from "@/lib/auth/session";
+import { getRepo } from "@/lib/db";
+import { isValidDateString, todayInTimezone } from "@/lib/utils/dates";
+
+export const metadata: Metadata = { title: "Daily Entry" };
+export const dynamic = "force-dynamic";
+
+export default async function EntryPage({
+  searchParams,
+}: {
+  searchParams: { date?: string };
+}) {
+  const user = (await getSessionUser())!;
+  const today = todayInTimezone(user.timezone);
+  // ?date= allows backfilling past days (US-11)
+  const date =
+    searchParams.date &&
+    isValidDateString(searchParams.date) &&
+    searchParams.date <= today
+      ? searchParams.date
+      : today;
+
+  const entry = await getRepo().getEntry(user.id, date);
+  return <EntryForm key={date} date={date} initialEntry={entry} />;
+}

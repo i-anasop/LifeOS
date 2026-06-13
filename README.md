@@ -1,0 +1,131 @@
+# LifeOS
+
+A privacy-first, AI-powered personal life operating system — nutrition,
+prayers, gym, mood, productivity, and daily reflection, scored daily and
+distilled into personal insights by Google Gemini.
+
+Built per the blueprint in [CLAUDE.md](CLAUDE.md) and [docs/](docs/).
+
+## Status — Phase 1 (MVP)
+
+| Area | State |
+|---|---|
+| Next.js 14 + TypeScript + Tailwind + shadcn/ui scaffold | ✅ |
+| Postgres schema (Prisma + pgvector) + migration | ✅ |
+| Passkey (WebAuthn) auth + demo mode | ✅ |
+| E2EE notes (Argon2id → AES-256-GCM, client-side) | ✅ |
+| Design system (ScoreRing, CategoryCard, MoodSelector, InsightCard, StreakBadge, HeatmapCalendar, TrendChart) | ✅ |
+| Daily Entry form (6 categories, quick/detailed) | ✅ |
+| Scoring engine — 100% unit-test coverage | ✅ |
+| Dashboard, Calendar heatmap, Insights feed | ✅ |
+| Daily Insight Agent (Gemini 2.0 Flash) | ✅ |
+| Settings (goals, weights, key management), export/delete | ✅ |
+| PWA (installable, dark-mode default) | ✅ |
+
+## Status — Phase 2 (V2)
+
+| Area | State |
+|---|---|
+| Weekly Review Agent (+ encrypted memory summary & embedding) | ✅ |
+| Monthly Review Agent (long-term memory chain) | ✅ |
+| Pattern Correlation Agent (structured JSON, nightly) | ✅ |
+| Correlation Matrix UI (local Pearson, 90-day) | ✅ |
+| Analytics page (per-category tabs, 30/90/365 ranges) | ✅ |
+| Memory Timeline (milestones + AI review memories) | ✅ |
+| AI long-term profile (`ai_user_profile`, weekly maintenance) | ✅ |
+| "Ask LifeOS" chat (RAG over pgvector memories) | ✅ |
+| Background jobs (Vercel Cron → `/api/ai/cron`, `CRON_SECRET`) | ✅ |
+
+## Status — Phase 3 (stretch)
+
+| Area | State |
+|---|---|
+| Local LLM option — Ollama provider (`AI_PROVIDER=ollama`, fully offline AI) | ✅ |
+| Self-host Docker package (Dockerfile + compose `app`/`ollama` profiles) | ✅ |
+| Light mode (dark default · light · system, no-FOUC) | ✅ |
+| Daily logging reminder (Web Notifications while app open/installed) | ✅ |
+| Voice-to-text for daily notes (Web Speech API, on-device) | ✅ |
+| Customizable dashboard widgets | ⏳ deferred |
+| Urdu/English toggle | ⏳ deferred (needs full string extraction pass) |
+
+### Self-hosting
+
+```bash
+# Postgres only (dev):        docker compose up -d db
+# Full stack (app + db):      docker compose --profile app up -d
+# + fully local AI:           docker compose --profile app --profile ollama up -d
+#   then: docker compose exec ollama ollama pull llama3.2
+#         docker compose exec ollama ollama pull nomic-embed-text
+```
+
+Set `AI_PROVIDER=ollama` to keep every AI call on your own machine —
+`llama3.2` for generation, `nomic-embed-text` for 768-dim embeddings
+(drop-in match for the `VECTOR(768)` schema). Reminder limitation: client
+notifications fire while LifeOS is open or installed as a PWA; true push
+with the app closed needs a push service (out of free-tier scope).
+
+> **Model note:** Google retired the free tiers of `gemini-2.0-flash` and
+> `text-embedding-004` named in the original docs. Per CLAUDE.md ("or latest
+> available Flash model"), the defaults are now `gemini-2.5-flash` and
+> `gemini-embedding-001` (768-dim) — both configurable via `GEMINI_MODEL` /
+> `GEMINI_EMBEDDING_MODEL`.
+
+## Quick start (no database needed)
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Without `DATABASE_URL`, the app runs in **mock data mode**: an in-memory
+repository seeded with 40 days of realistic demo data. Click **“Explore the
+demo”** on the login page.
+
+## Real setup
+
+```bash
+# 1. Postgres with pgvector
+docker compose up -d db
+
+# 2. Environment
+cp apps/web/.env.example apps/web/.env
+#    set DATABASE_URL, SESSION_SECRET, SERVER_ENCRYPTION_MASTER_KEY,
+#    GEMINI_API_KEY (free: https://aistudio.google.com/apikey)
+
+# 3. Migrate + run
+npm run db:migrate
+npm run dev
+```
+
+## Tests
+
+```bash
+npm test                # all unit tests
+npm run test:coverage   # enforces 100% coverage on lib/scoring
+```
+
+## Privacy model (hybrid — docs/ARCHITECTURE.md)
+
+- **Notes** are encrypted on-device (Argon2id key derivation → AES-256-GCM
+  via Web Crypto). The key never leaves the device; the server stores only
+  ciphertext.
+- **AI-generated content** (insights, future memory summaries) is encrypted
+  at rest with per-user keys derived from `SERVER_ENCRYPTION_MASTER_KEY`
+  (HKDF), decrypted only in memory for the active request.
+- **Gemini calls** receive ephemeral, minimum-necessary context — never
+  logged, never retained.
+- **Ownership**: one-click JSON export (`GET /api/export`) and hard-cascade
+  account deletion (`DELETE /api/account`).
+
+## Layout
+
+```
+apps/web/         Next.js 14 app (App Router)
+  app/            pages + API routes
+  components/     ui/ entry/ dashboard/ charts/ calendar/ ai/ nav/ settings/
+  lib/            db/ encryption/ scoring/ ai/ auth/ services/ utils/
+  prisma/         schema + migrations (pgvector)
+packages/
+  shared-types/   domain types shared across the app
+docs/             product blueprint (PRD, architecture, schema, …)
+```

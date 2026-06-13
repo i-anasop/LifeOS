@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+!**/.env.example
+.git
+docs
+**/coverage
+**/public/sw.js
+**/public/workbox-*.js

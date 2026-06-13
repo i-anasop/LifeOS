@@ -1,0 +1,7 @@
+{
+  "crons": [
+    { "path": "/api/ai/cron?job=correlations", "schedule": "30 21 * * *" },
+    { "path": "/api/ai/cron?job=weekly", "schedule": "0 21 * * 0" },
+    { "path": "/api/ai/cron?job=monthly", "schedule": "0 2 1 * *" }
+  ]
+}

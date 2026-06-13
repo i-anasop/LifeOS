@@ -1,0 +1,78 @@
+// Zod schemas for every API boundary — CLAUDE.md code conventions.
+import { z } from "zod";
+
+export const dateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
+
+export const prayerLogSchema = z.object({
+  prayerName: z.enum(["fajr", "dhuhr", "asr", "maghrib", "isha"]),
+  status: z.enum(["on_time", "qaza", "missed"]),
+});
+
+export const gymLogSchema = z.object({
+  status: z.enum(["completed", "rest_day", "missed"]),
+  category: z
+    .enum(["chest", "back", "legs", "shoulders", "arms", "full_body", "custom"])
+    .nullish(),
+  customLabel: z.string().max(60).nullish(),
+  durationMinutes: z.number().int().min(0).max(600).nullish(),
+});
+
+export const dailyEntryInputSchema = z.object({
+  entryDate: dateSchema,
+  calories: z.number().int().min(0).max(20000).nullish(),
+  proteinG: z.number().int().min(0).max(1000).nullish(),
+  carbsG: z.number().int().min(0).max(2000).nullish(),
+  fatsG: z.number().int().min(0).max(1000).nullish(),
+  waterMl: z.number().int().min(0).max(20000).nullish(),
+  weightKg: z.number().min(0).max(500).nullish(),
+  mood: z.enum(["excellent", "good", "neutral", "bad", "very_bad"]).nullish(),
+  notesEncrypted: z.string().max(100_000).nullish(),
+  deepWorkMinutes: z.number().int().min(0).max(1440).nullish(),
+  studyMinutes: z.number().int().min(0).max(1440).nullish(),
+  focusScore: z.number().int().min(1).max(10).nullish(),
+  goalsCompleted: z.number().int().min(0).max(100).nullish(),
+  goalsTotal: z.number().int().min(0).max(100).nullish(),
+  prayers: z.array(prayerLogSchema).max(5).default([]),
+  gym: gymLogSchema.nullish(),
+});
+
+export const scoringWeightsSchema = z
+  .object({
+    nutritionWeight: z.number().min(0).max(1),
+    prayerWeight: z.number().min(0).max(1),
+    gymWeight: z.number().min(0).max(1),
+    productivityWeight: z.number().min(0).max(1),
+    moodWeight: z.number().min(0).max(1),
+  })
+  .refine(
+    (w) =>
+      Math.abs(
+        w.nutritionWeight +
+          w.prayerWeight +
+          w.gymWeight +
+          w.productivityWeight +
+          w.moodWeight -
+          1,
+      ) < 0.01,
+    { message: "Weights must sum to 1.0" },
+  );
+
+export const goalsSchema = z.object({
+  calorieTarget: z.number().int().min(500).max(10000).nullish(),
+  proteinTarget: z.number().int().min(10).max(500).nullish(),
+  gymDaysPerWeek: z.number().int().min(0).max(7).nullish(),
+});
+
+export const emailSchema = z.object({
+  email: z.string().email().max(254),
+});
+
+/** Ephemeral context the client sends for daily insight generation.
+ *  Notes arrive as plaintext here (decrypted client-side), are used for the
+ *  single Gemini call, and are NEVER persisted or logged. */
+export const dailyInsightRequestSchema = z.object({
+  entryDate: dateSchema,
+  notesPlaintext: z.string().max(10_000).optional(),
+});

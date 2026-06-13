@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+.next/
+**/.next/
+out/
+**/out/
+dist/
+build/
+
+# Next standalone / PWA generated
+**/public/sw.js
+**/public/workbox-*.js
+**/public/swe-worker-*.js
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Test / coverage
+coverage/
+**/coverage/
+
+# Vercel
+.vercel/
+**/.vercel/
+
+# Prisma local
+**/prisma/dev.db
+
+# Logs / OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+*.tsbuildinfo
+**/*.tsbuildinfo
+.eslintcache
