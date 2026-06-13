@@ -5,7 +5,6 @@ RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
-COPY packages/shared-types/package.json packages/shared-types/
 RUN npm ci
 
 FROM node:20-alpine AS builder

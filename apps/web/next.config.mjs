@@ -10,7 +10,7 @@ const withPWA = withPWAInit({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@lifeos/shared-types"],
+  // @lifeos/shared-types is vendored at lib/shared/types.ts (tsconfig path)
   // Self-host Docker image uses the standalone server (docs/ROADMAP.md Phase 3)
   ...(process.env.BUILD_STANDALONE === "true" ? { output: "standalone" } : {}),
 };

@@ -7,7 +7,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "."),
       "@lifeos/shared-types": path.resolve(
         __dirname,
-        "../../packages/shared-types/src/index.ts",
+        "./lib/shared/types.ts",
       ),
     },
   },
