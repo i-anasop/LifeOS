@@ -8,18 +8,20 @@ import {
   Dumbbell,
   Flame,
   Globe,
+  ImagePlus,
   Loader2,
   LogOut,
   Mail,
   Pencil,
   Settings,
   Target,
+  Trash2,
   UtensilsCrossed,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,13 +35,43 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useKeyStore } from "@/lib/encryption/key-store";
-import { cn } from "@/lib/utils/cn";
 import { Avatar } from "./Avatar";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
 
-const AVATAR_CHOICES = [
-  "🌙", "⭐", "🕌", "📿", "🤲", "📖", "💪", "🏋️", "🏃", "🥗", "☀️", "🌿",
-];
+/** Read an image file and crop/resize it to a small square JPEG data URL. */
+function fileToAvatar(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith("image/")) {
+      reject(new Error("Please choose an image file"));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Couldn't read that file"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("That image couldn't be loaded"));
+      img.onload = () => {
+        const SIZE = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = SIZE;
+        canvas.height = SIZE;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Image processing unavailable"));
+          return;
+        }
+        // cover-crop centered
+        const scale = Math.max(SIZE / img.width, SIZE / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, (SIZE - w) / 2, (SIZE - h) / 2, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export function ProfileView({
   email,
@@ -66,10 +98,30 @@ export function ProfileView({
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState(displayName ?? "");
-  const [emoji, setEmoji] = useState(avatar ?? "");
+  const [photo, setPhoto] = useState(avatar ?? "");
   const [tz, setTz] = useState(timezone);
+  const [processing, setProcessing] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const shownName = displayName?.trim() || email.split("@")[0];
+
+  async function onPickFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow re-picking the same file
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      toast.error("Image is too large (max 8MB)");
+      return;
+    }
+    setProcessing(true);
+    try {
+      setPhoto(await fileToAvatar(file));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't load image");
+    } finally {
+      setProcessing(false);
+    }
+  }
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -86,7 +138,7 @@ export function ProfileView({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           displayName: name.trim() || null,
-          avatar: emoji || null,
+          avatar: photo || null,
           timezone: tz.trim() || undefined,
         }),
       });
@@ -103,7 +155,7 @@ export function ProfileView({
 
   function cancel() {
     setName(displayName ?? "");
-    setEmoji(avatar ?? "");
+    setPhoto(avatar ?? "");
     setTz(timezone);
     setEditing(false);
   }
@@ -148,27 +200,61 @@ export function ProfileView({
           ) : (
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <Avatar avatar={emoji} name={name} email={email} size={68} />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="group relative rounded-full"
+                  aria-label="Upload profile photo"
+                >
+                  <Avatar avatar={photo} name={name} email={email} size={72} />
+                  <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
+                    {processing ? (
+                      <Loader2 className="h-5 w-5 animate-spin text-white" />
+                    ) : (
+                      <ImagePlus className="h-5 w-5 text-white" />
+                    )}
+                  </span>
+                </button>
                 <div className="flex-1">
-                  <Label className="mb-2 block">Avatar</Label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {AVATAR_CHOICES.map((choice) => (
-                      <button
-                        key={choice}
+                  <Label className="mb-2 block">Profile photo</Label>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={processing}
+                    >
+                      {processing ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ImagePlus className="h-4 w-4" />
+                      )}
+                      {photo ? "Change" : "Upload"}
+                    </Button>
+                    {photo && (
+                      <Button
                         type="button"
-                        onClick={() => setEmoji(emoji === choice ? "" : choice)}
-                        className={cn(
-                          "flex h-9 w-9 items-center justify-center rounded-md text-lg transition-all",
-                          emoji === choice
-                            ? "bg-accent-primary/20 ring-1 ring-accent-primary"
-                            : "bg-surface-elevated/60 hover:bg-surface-elevated",
-                        )}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setPhoto("")}
                       >
-                        {choice}
-                      </button>
-                    ))}
+                        <Trash2 className="h-4 w-4" />
+                        Remove
+                      </Button>
+                    )}
                   </div>
+                  <p className="mt-1.5 text-xs text-text-secondary">
+                    Square works best · stored privately on your account.
+                  </p>
                 </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={onPickFile}
+                />
               </div>
 
               <div>

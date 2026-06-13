@@ -71,8 +71,15 @@ export const emailSchema = z.object({
 
 export const profileSchema = z.object({
   displayName: z.string().trim().max(40).nullish(),
-  // a single emoji (a few codepoints) — kept short
-  avatar: z.string().trim().max(8).nullish(),
+  // a profile photo as a resized data URL (client crops to ~256px JPEG, well
+  // under this cap) — or null to clear it
+  avatar: z
+    .string()
+    .max(700_000)
+    .refine((v) => v === "" || v.startsWith("data:image/"), {
+      message: "Avatar must be an image",
+    })
+    .nullish(),
   timezone: z.string().min(1).max(64).optional(),
 });
 

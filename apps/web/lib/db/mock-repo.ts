@@ -199,7 +199,7 @@ function createState(): MockState {
     timezone: DEMO_TIMEZONE,
     encryptionSalt: DEMO_SALT,
     displayName: "Abdullah",
-    avatar: "🌙",
+    avatar: null,
     isDemo: true,
   };
   const entries = seedEntries();
