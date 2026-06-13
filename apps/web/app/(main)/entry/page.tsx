@@ -23,5 +23,12 @@ export default async function EntryPage({
       : today;
 
   const entry = await getRepo().getEntry(user.id, date);
-  return <EntryForm key={date} date={date} initialEntry={entry} />;
+  return (
+    <EntryForm
+      key={date}
+      date={date}
+      initialEntry={entry}
+      isToday={date === today}
+    />
+  );
 }

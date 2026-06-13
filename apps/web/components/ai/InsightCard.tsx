@@ -10,10 +10,17 @@ interface InsightCardProps {
   content: string | null;
   date?: string | null;
   loading?: boolean;
+  title?: string;
   className?: string;
 }
 
-export function InsightCard({ content, date, loading, className }: InsightCardProps) {
+export function InsightCard({
+  content,
+  date,
+  loading,
+  title = "AI Insight",
+  className,
+}: InsightCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -28,7 +35,7 @@ export function InsightCard({ content, date, loading, className }: InsightCardPr
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-baseline justify-between gap-2">
             <span className="text-xs font-medium uppercase tracking-widest text-accent-primary">
-              AI Insight
+              {title}
             </span>
             {date && (
               <span className="text-xs text-text-secondary">{date}</span>

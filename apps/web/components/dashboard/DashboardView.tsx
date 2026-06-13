@@ -120,6 +120,7 @@ export function DashboardView({
         <InsightCard
           content={data.latestInsight?.content ?? null}
           date={data.latestInsight?.date}
+          title={data.latestInsight?.title}
         />
       </motion.section>
 

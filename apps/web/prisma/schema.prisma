@@ -78,12 +78,16 @@ model DailyEntry {
 }
 
 model PrayerLog {
-  id           String @id @default(uuid()) @db.Uuid
-  dailyEntryId String @map("daily_entry_id") @db.Uuid
+  id           String  @id @default(uuid()) @db.Uuid
+  dailyEntryId String  @map("daily_entry_id") @db.Uuid
   // fajr | dhuhr | asr | maghrib | isha
-  prayerName   String @map("prayer_name")
+  prayerName   String  @map("prayer_name")
   // on_time | qaza | missed
   status       String
+  // for on_time: prayed in congregation (jamaat)
+  jamaat       Boolean?
+  // for qaza/missed: optional short reason
+  reason       String?
 
   dailyEntry DailyEntry @relation(fields: [dailyEntryId], references: [id], onDelete: Cascade)
 

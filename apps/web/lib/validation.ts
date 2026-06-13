@@ -8,6 +8,8 @@ export const dateSchema = z
 export const prayerLogSchema = z.object({
   prayerName: z.enum(["fajr", "dhuhr", "asr", "maghrib", "isha"]),
   status: z.enum(["on_time", "qaza", "missed"]),
+  jamaat: z.boolean().nullish(),
+  reason: z.string().trim().max(200).nullish(),
 });
 
 export const gymLogSchema = z.object({

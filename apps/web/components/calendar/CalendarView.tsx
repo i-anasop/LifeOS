@@ -2,9 +2,18 @@
 
 /** Calendar — docs/UI_DESIGN_SYSTEM.md: month grid color-coded by score,
  *  tap day → bottom sheet breakdown, heatmap basis toggle. */
-import type { CategoryScores } from "@lifeos/shared-types";
+import type { CategoryScores, GymStatus, Mood } from "@lifeos/shared-types";
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, PencilLine } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Dumbbell,
+  Flame,
+  History,
+  Moon,
+  PencilLine,
+  UtensilsCrossed,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { scoreColor } from "@/components/dashboard/ScoreRing";
@@ -24,9 +33,24 @@ export interface CalendarDay {
   date: string;
   daily: number | null;
   categories: CategoryScores;
+  calories?: number | null;
+  proteinG?: number | null;
+  mood?: Mood | null;
+  prayersOnTime?: number;
+  prayersLogged?: number;
+  gymStatus?: GymStatus | null;
+  updatedAt?: string;
 }
 
 type Basis = "overall" | "prayer" | "gym" | "mood";
+
+const MOOD_EMOJI: Record<Mood, string> = {
+  excellent: "😄",
+  good: "🙂",
+  neutral: "😐",
+  bad: "😞",
+  very_bad: "😣",
+};
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -140,31 +164,33 @@ export function CalendarView({
             const isFuture = date > today;
             const isToday = date === today;
             return (
-              <motion.button
-                key={date}
-                type="button"
-                disabled={isFuture}
-                onClick={() => day && setSelected(day)}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: isFuture ? 0.25 : 1, scale: 1 }}
-                transition={{ delay: i * 0.008, duration: 0.2 }}
-                className={cn(
-                  "relative flex aspect-square min-h-[40px] items-center justify-center rounded-md text-xs font-medium transition-transform",
-                  day && "hover:scale-105 active:scale-95",
-                  isToday && "ring-2 ring-accent-primary ring-offset-2 ring-offset-surface",
-                )}
-                style={{ backgroundColor: isFuture ? undefined : cellBackground(value) }}
-                aria-label={`${date}${value != null ? `, score ${value}` : ", not logged"}`}
-              >
-                <span
+              <div key={date} className="group relative">
+                <motion.button
+                  type="button"
+                  disabled={isFuture}
+                  onClick={() => day && setSelected(day)}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: isFuture ? 0.25 : 1, scale: 1 }}
+                  transition={{ delay: i * 0.008, duration: 0.2 }}
                   className={cn(
-                    value != null && value >= 70 ? "text-background" : "text-text-primary",
-                    !day && !isFuture && "text-text-secondary/60",
+                    "relative flex aspect-square min-h-[40px] w-full items-center justify-center rounded-md text-xs font-medium transition-transform",
+                    day && "hover:scale-105 active:scale-95",
+                    isToday && "ring-2 ring-accent-primary ring-offset-2 ring-offset-surface",
                   )}
+                  style={{ backgroundColor: isFuture ? undefined : cellBackground(value) }}
+                  aria-label={`${date}${value != null ? `, score ${value}` : ", not logged"}`}
                 >
-                  {Number(date.slice(8))}
-                </span>
-              </motion.button>
+                  <span
+                    className={cn(
+                      value != null && value >= 70 ? "text-background" : "text-text-primary",
+                      !day && !isFuture && "text-text-secondary/60",
+                    )}
+                  >
+                    {Number(date.slice(8))}
+                  </span>
+                </motion.button>
+                {day && <DayHoverCard day={day} />}
+              </div>
             );
           })}
         </div>
@@ -235,10 +261,90 @@ export function CalendarView({
                   Edit this day
                 </Link>
               </Button>
+              {selected.updatedAt && (
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-text-secondary">
+                  <History className="h-3 w-3" />
+                  Last edited {formatEditedAt(selected.updatedAt)}
+                </p>
+              )}
             </div>
           )}
         </SheetContent>
       </Sheet>
+    </div>
+  );
+}
+
+/** "today at 3:42 PM" / "Jun 12, 9:10 AM" for the day's last-edited line. */
+function formatEditedAt(iso: string): string {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const sameDay = d.toDateString() === new Date().toDateString();
+  return sameDay
+    ? `today at ${time}`
+    : `${d.toLocaleDateString(undefined, { month: "short", day: "numeric" })}, ${time}`;
+}
+
+/** Desktop hover preview — small, icon-driven summary of a logged day (P2). */
+function DayHoverCard({ day }: { day: CalendarDay }) {
+  const rows: { icon: typeof Flame; text: string; tone?: string }[] = [];
+  if (day.daily != null) {
+    rows.push({
+      icon: Flame,
+      text: `Score ${day.daily}`,
+      tone: scoreColor(day.daily),
+    });
+  }
+  if (day.calories != null || day.proteinG != null) {
+    rows.push({
+      icon: UtensilsCrossed,
+      text: [
+        day.calories != null ? `${day.calories} kcal` : null,
+        day.proteinG != null ? `${day.proteinG}g protein` : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    });
+  }
+  if (day.prayersLogged) {
+    rows.push({
+      icon: Moon,
+      text: `${day.prayersOnTime ?? 0}/${day.prayersLogged} prayers on time`,
+    });
+  }
+  if (day.gymStatus) {
+    rows.push({
+      icon: Dumbbell,
+      text:
+        day.gymStatus === "completed"
+          ? "Gym completed"
+          : day.gymStatus === "rest_day"
+            ? "Rest day"
+            : "Gym missed",
+    });
+  }
+
+  if (rows.length === 0) return null;
+
+  return (
+    <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-44 -translate-x-1/2 rounded-lg border border-border bg-surface-elevated p-3 text-left shadow-card md:group-hover:block">
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="text-xs font-semibold">
+          {formatDisplayDate(day.date)}
+        </span>
+        {day.mood && <span className="text-sm">{MOOD_EMOJI[day.mood]}</span>}
+      </div>
+      <ul className="space-y-1">
+        {rows.map((r, i) => (
+          <li key={i} className="flex items-center gap-1.5 text-[11px] text-text-secondary">
+            <r.icon className="h-3 w-3 shrink-0" style={r.tone ? { color: r.tone } : undefined} />
+            {r.text}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

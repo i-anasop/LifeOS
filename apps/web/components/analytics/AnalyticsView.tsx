@@ -17,8 +17,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { computePrayerStats } from "@/lib/analytics/prayers";
 import type { AnalyticsData } from "@/lib/services/analytics";
 import { CorrelationMatrix } from "./CorrelationMatrix";
+import { PrayerAnalytics } from "./PrayerAnalytics";
 
 type Range = 30 | 90 | 365;
 
@@ -47,6 +49,10 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
   }, [data.days, data.today, range]);
 
   const overallTrend = visibleDays.map((d) => ({ date: d.date, value: d.daily }));
+  const prayerStats = useMemo(
+    () => computePrayerStats(visibleDays),
+    [visibleDays],
+  );
 
   async function refreshCorrelations() {
     setRunning(true);
@@ -192,6 +198,7 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
             : null;
           return (
             <TabsContent key={tab.key} value={tab.key} className="space-y-4">
+              {tab.key === "prayer" && <PrayerAnalytics stats={prayerStats} />}
               <Card>
                 <CardHeader className="flex-row items-baseline justify-between space-y-0">
                   <CardTitle>{tab.label} score</CardTitle>

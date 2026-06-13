@@ -139,12 +139,12 @@ Previous monthly reviews (most recent first): (none yet)
 Recent weekly reviews: [w1] Good. [w2] Better.
 User's long-term profile: (no long-term profile yet — user is new)
 
-Write plain text (no markdown headers):
-1. A 4-6 sentence narrative of the month's arc — what changed, what held.
-2. The 2-3 strongest cross-domain patterns you can see in the data.
+Keep it SHORT and high-signal — plain text, no markdown headers:
+1. 2-3 sentences on the month's arc — what changed, what held (cite numbers).
+2. The single strongest cross-domain pattern you see.
 3. One theme to focus on next month, with a concrete first step.
 
-Keep it under 260 words total."
+Under 130 words total. No filler — every sentence earns its place."
 `;
 
 exports[`V2 prompt templates (snapshots) > profile update 1`] = `
@@ -233,10 +233,9 @@ This week's summary: {"daysLogged":6,"avgDailyScore":81}
 Previous weekly reviews (most recent first): [2026-05-30 → 2026-06-05 (weekly)] Solid week.
 User's long-term profile: - Tends to skip Fajr on weekends
 
-Write exactly this structure in plain text (no markdown headers):
-1. A 3-5 sentence narrative of how the week actually went.
-2. One sentence on the score trend versus prior weeks.
-3. One or two specific, actionable recommendations for next week.
+Keep it SHORT and skimmable — plain text, no markdown headers:
+1. 2-3 sentences on how the week actually went (cite a number or two).
+2. One specific, actionable recommendation for next week.
 
-Keep it under 180 words total."
+Under 80 words total. Be warm but concise — no filler."
 `;

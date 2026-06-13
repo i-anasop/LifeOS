@@ -14,7 +14,9 @@ import type {
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Brain,
+  CopyPlus,
   Dumbbell,
+  History,
   Loader2,
   LockKeyhole,
   Moon,
@@ -32,7 +34,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { decryptText, encryptText } from "@/lib/encryption/client";
 import { useKeyStore } from "@/lib/encryption/key-store";
-import { formatDisplayDate } from "@/lib/utils/dates";
+import { formatDisplayDate, shiftDate } from "@/lib/utils/dates";
 import { CategoryCard } from "./CategoryCard";
 import { GymSection } from "./GymSection";
 import { MoodSelector } from "./MoodSelector";
@@ -44,6 +46,21 @@ import { VoiceDictation } from "./VoiceDictation";
 interface EntryFormProps {
   date: string;
   initialEntry: DailyEntry | null;
+  /** true when editing today (vs backfilling a past day) — drives redirect. */
+  isToday: boolean;
+}
+
+/** "today at 3:42 PM" / "Jun 12 at 9:10 AM" style for the last-edited line. */
+function formatEditedAt(iso: string): string {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  if (sameDay) return `today at ${time}`;
+  return `${d.toLocaleDateString(undefined, { month: "short", day: "numeric" })} at ${time}`;
 }
 
 function toInput(date: string, entry: DailyEntry | null): DailyEntryInput {
@@ -67,7 +84,7 @@ function toInput(date: string, entry: DailyEntry | null): DailyEntryInput {
   };
 }
 
-export function EntryForm({ date, initialEntry }: EntryFormProps) {
+export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
   const router = useRouter();
   const { key, status: keyStatus } = useKeyStore();
 
@@ -80,6 +97,27 @@ export function EntryForm({ date, initialEntry }: EntryFormProps) {
   const [saving, setSaving] = useState(false);
   const [insight, setInsight] = useState<string | null>(null);
   const [insightLoading, setInsightLoading] = useState(false);
+  const [copying, setCopying] = useState(false);
+
+  async function copyYesterday() {
+    setCopying(true);
+    try {
+      const y = shiftDate(date, -1);
+      const response = await fetch(`/api/entries/${y}`);
+      const { entry } = (await response.json()) as { entry: DailyEntry | null };
+      if (!entry) {
+        toast.error("No entry found for the previous day");
+        return;
+      }
+      // copy everything except the (encrypted) notes
+      setForm({ ...toInput(date, entry), notesEncrypted: null });
+      toast.success("Copied the previous day — tweak and save");
+    } catch {
+      toast.error("Couldn't load the previous day");
+    } finally {
+      setCopying(false);
+    }
+  }
 
   // Decrypt existing notes once the key is available
   useEffect(() => {
@@ -195,10 +233,12 @@ export function EntryForm({ date, initialEntry }: EntryFormProps) {
         setInsightLoading(false);
       }
 
+      // Take the user somewhere useful after saving (P1): today → dashboard,
+      // a backfilled past day → calendar.
+      router.push(isToday ? "/dashboard" : "/calendar");
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Save failed");
-    } finally {
       setSaving(false);
     }
   }
@@ -213,6 +253,12 @@ export function EntryForm({ date, initialEntry }: EntryFormProps) {
           <p className="mt-0.5 text-sm text-text-secondary">
             {formatDisplayDate(date)}
           </p>
+          {initialEntry?.updatedAt && (
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-text-secondary/80">
+              <History className="h-3 w-3" />
+              Last edited {formatEditedAt(initialEntry.updatedAt)}
+            </p>
+          )}
         </div>
         <label className="flex items-center gap-2 text-xs text-text-secondary">
           Detailed
@@ -223,6 +269,22 @@ export function EntryForm({ date, initialEntry }: EntryFormProps) {
           />
         </label>
       </div>
+
+      {/* quick action: clone the previous day */}
+      <Button
+        type="button"
+        variant="secondary"
+        className="w-full"
+        onClick={copyYesterday}
+        disabled={copying || saving}
+      >
+        {copying ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <CopyPlus className="h-4 w-4" />
+        )}
+        Same as the previous day
+      </Button>
 
       <Accordion
         type="multiple"

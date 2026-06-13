@@ -25,7 +25,9 @@ export interface DashboardData {
   };
   streaks: Streaks;
   week: Awaited<ReturnType<typeof trailingPeriodScore>>;
-  latestInsight: { content: string; date: string | null } | null;
+  latestInsight:
+    | { content: string; date: string | null; title: string }
+    | null;
 }
 
 export async function getDashboardData(user: SessionUser): Promise<DashboardData> {
@@ -33,11 +35,10 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
   const today = todayInTimezone(user.timezone);
   const from = shiftDate(today, -41);
 
-  const [entries, settings, week, insights] = await Promise.all([
+  const [entries, settings, week] = await Promise.all([
     repo.getEntries(user.id, from, today),
     repo.getSettings(user.id),
     trailingPeriodScore(user, 7),
-    repo.getInsights(user.id, 1),
   ]);
 
   const byDate = new Map(entries.map((e) => [e.entryDate, e]));
@@ -72,16 +73,48 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
     entry: byDate.get(date) ?? null,
   }));
 
-  let latestInsight: DashboardData["latestInsight"] = null;
-  const stored = insights[0];
-  if (stored) {
+  // Dashboard headline (P4): prefer today's daily insight; if today isn't
+  // logged/insighted yet, fall back to this week's review summary, then to the
+  // most recent daily insight.
+  const decrypt = (buf: Buffer): string | null => {
     try {
-      latestInsight = {
-        content: decryptForUser(user.id, stored.contentEncrypted),
-        date: stored.entryDate,
-      };
+      return decryptForUser(user.id, buf);
     } catch {
-      // undecryptable insight (e.g. rotated key) — show nothing rather than fail
+      return null;
+    }
+  };
+
+  let latestInsight: DashboardData["latestInsight"] = null;
+
+  if (todayEntry) {
+    const todays = await repo.getInsightForEntry(user.id, todayEntry.id);
+    const content = todays && decrypt(todays.contentEncrypted);
+    if (content) {
+      latestInsight = { content, date: today, title: "Today's insight" };
+    }
+  }
+
+  if (!latestInsight) {
+    const weekly = (await repo.getMemorySummaries(user.id, "weekly", 1))[0];
+    const content = weekly && decrypt(weekly.summaryEncrypted);
+    if (content) {
+      latestInsight = {
+        content,
+        date: `${weekly.periodStart} → ${weekly.periodEnd}`,
+        title: "This week",
+      };
+    }
+  }
+
+  if (!latestInsight) {
+    const recent = (await repo.getInsightsByType(user.id, "daily", 1))[0];
+    const content = recent && decrypt(recent.contentEncrypted);
+    if (content) {
+      latestInsight = {
+        content,
+        date: recent.entryDate,
+        title: "Latest insight",
+      };
     }
   }
 

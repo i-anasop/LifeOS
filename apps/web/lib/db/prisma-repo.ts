@@ -75,6 +75,8 @@ function toDomain(entry: EntryWithRelations): DailyEntry {
       (p): PrayerLog => ({
         prayerName: p.prayerName as PrayerLog["prayerName"],
         status: p.status as PrayerLog["status"],
+        jamaat: p.jamaat ?? null,
+        reason: p.reason ?? null,
       }),
     ),
     gym: gym
@@ -214,6 +216,8 @@ export class PrismaRepo implements Repo {
           dailyEntryId: entry.id,
           prayerName: p.prayerName,
           status: p.status,
+          jamaat: p.jamaat ?? null,
+          reason: p.reason ?? null,
         })),
       });
     }

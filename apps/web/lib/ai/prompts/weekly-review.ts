@@ -12,12 +12,11 @@ This week's summary: {week_json}
 Previous weekly reviews (most recent first): {prior_summaries}
 User's long-term profile: {profile_text}
 
-Write exactly this structure in plain text (no markdown headers):
-1. A 3-5 sentence narrative of how the week actually went.
-2. One sentence on the score trend versus prior weeks.
-3. One or two specific, actionable recommendations for next week.
+Keep it SHORT and skimmable — plain text, no markdown headers:
+1. 2-3 sentences on how the week actually went (cite a number or two).
+2. One specific, actionable recommendation for next week.
 
-Keep it under 180 words total.`;
+Under 80 words total. Be warm but concise — no filler.`;
 
 export function buildWeeklyReviewPrompt(params: {
   weekJson: string;

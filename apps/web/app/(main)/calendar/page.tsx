@@ -25,7 +25,18 @@ export default async function CalendarPage() {
       { ...entry, prayers: entry.prayers, gym: entry.gym },
       settings,
     );
-    return { date: entry.entryDate, daily, categories };
+    return {
+      date: entry.entryDate,
+      daily,
+      categories,
+      calories: entry.calories ?? null,
+      proteinG: entry.proteinG ?? null,
+      mood: entry.mood ?? null,
+      prayersOnTime: entry.prayers.filter((p) => p.status === "on_time").length,
+      prayersLogged: entry.prayers.length,
+      gymStatus: entry.gym?.status ?? null,
+      updatedAt: entry.updatedAt,
+    };
   });
 
   return <CalendarView days={days} today={today} />;

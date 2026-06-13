@@ -14,12 +14,12 @@ Previous monthly reviews (most recent first): {prior_summaries}
 Recent weekly reviews: {weekly_summaries}
 User's long-term profile: {profile_text}
 
-Write plain text (no markdown headers):
-1. A 4-6 sentence narrative of the month's arc — what changed, what held.
-2. The 2-3 strongest cross-domain patterns you can see in the data.
+Keep it SHORT and high-signal — plain text, no markdown headers:
+1. 2-3 sentences on the month's arc — what changed, what held (cite numbers).
+2. The single strongest cross-domain pattern you see.
 3. One theme to focus on next month, with a concrete first step.
 
-Keep it under 260 words total.`;
+Under 130 words total. No filler — every sentence earns its place.`;
 
 export function buildMonthlyReviewPrompt(params: {
   monthJson: string;

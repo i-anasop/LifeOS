@@ -1,4 +1,8 @@
-import type { CategoryScores, SessionUser } from "@lifeos/shared-types";
+import type {
+  CategoryScores,
+  PrayerLog,
+  SessionUser,
+} from "@lifeos/shared-types";
 import { getLatestCorrelations } from "@/lib/ai/agents/correlations";
 import { buildCorrelationMatrix, type MatrixCell } from "@/lib/analytics/correlations";
 import { getRepo } from "@/lib/db";
@@ -14,6 +18,7 @@ export interface AnalyticsDay {
   proteinG: number | null;
   focusScore: number | null;
   deepWorkMinutes: number | null;
+  prayers: PrayerLog[];
 }
 
 export interface ReviewBlock {
@@ -64,6 +69,7 @@ export async function getAnalyticsData(user: SessionUser): Promise<AnalyticsData
       proteinG: entry.proteinG ?? null,
       focusScore: entry.focusScore ?? null,
       deepWorkMinutes: entry.deepWorkMinutes ?? null,
+      prayers: entry.prayers,
     };
   });
 

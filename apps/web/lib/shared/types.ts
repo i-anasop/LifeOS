@@ -27,7 +27,23 @@ export type GymCategory =
 export interface PrayerLog {
   prayerName: PrayerName;
   status: PrayerStatus;
+  /** For on_time prayers: was it prayed in congregation (jamaat) with the imam? */
+  jamaat?: boolean | null;
+  /** For qaza/missed prayers: optional short reason. */
+  reason?: string | null;
 }
+
+/** Common reasons for a missed/late prayer (for the quick picker). */
+export const PRAYER_REASONS = [
+  "Overslept",
+  "Busy / work",
+  "Travelling",
+  "Forgot",
+  "Laziness",
+  "Sick",
+  "Other",
+] as const;
+export type PrayerReason = (typeof PRAYER_REASONS)[number];
 
 export interface GymLog {
   status: GymStatus;
