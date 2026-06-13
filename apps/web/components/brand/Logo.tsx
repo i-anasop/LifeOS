@@ -1,20 +1,20 @@
 import { cn } from "@/lib/utils/cn";
 
 /**
- * LifeOS brand mark — a star-and-crescent (hilal) on the signature
- * indigo→pink gradient tile. The crescent grounds the app in Islamic
- * practice (and the moon of nightly reflection); the gradient ties it to
- * the design system. Used for the header, landing, login, favicon, and PWA
- * icons so the identity is consistent everywhere.
+ * LifeOS brand mark — a thick gradient ring with soft glossy highlights.
+ * The ring is the app's signature: it echoes the daily ScoreRing (your life,
+ * measured 0–100) on the indigo→pink→coral gradient. Used for the header,
+ * landing, login, favicon, and PWA icons so the identity is consistent.
  */
 export function LogoMark({
   size = 32,
   className,
-  rounded = true,
+  tile = false,
 }: {
   size?: number;
   className?: string;
-  rounded?: boolean;
+  /** Render on a white rounded tile (for app-icon / favicon contexts). */
+  tile?: boolean;
 }) {
   return (
     <svg
@@ -28,34 +28,36 @@ export function LogoMark({
       aria-label="LifeOS"
     >
       <defs>
-        <linearGradient id="lifeos-grad" x1="0" y1="0" x2="100" y2="100"
-          gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#6366F1" />
-          <stop offset="0.55" stopColor="#8B5CF6" />
-          <stop offset="1" stopColor="#EC4899" />
+        <linearGradient
+          id="lifeos-ring"
+          x1="16"
+          y1="14"
+          x2="84"
+          y2="86"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor="#8B5CF6" />
+          <stop offset="0.5" stopColor="#EC4899" />
+          <stop offset="1" stopColor="#FB7747" />
         </linearGradient>
-        {/* crescent = big circle minus an offset circle */}
-        <mask id="lifeos-moon">
-          <circle cx="54" cy="52" r="30" fill="white" />
-          <circle cx="67" cy="44" r="25.5" fill="black" />
-        </mask>
+        <filter id="lifeos-gloss" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.6" />
+        </filter>
       </defs>
 
-      <rect
-        x="0"
-        y="0"
-        width="100"
-        height="100"
-        rx={rounded ? 24 : 0}
-        fill="url(#lifeos-grad)"
+      {tile && <rect x="0" y="0" width="100" height="100" rx="24" fill="white" />}
+
+      <circle
+        cx="50"
+        cy="50"
+        r="31"
+        fill="none"
+        stroke="url(#lifeos-ring)"
+        strokeWidth="15"
       />
-      {/* crescent */}
-      <circle cx="54" cy="52" r="30" fill="white" mask="url(#lifeos-moon)" />
-      {/* four-point star (sparkle) in the crescent's opening */}
-      <path
-        d="M71 33 L74.2 41.8 L83 45 L74.2 48.2 L71 57 L67.8 48.2 L59 45 L67.8 41.8 Z"
-        fill="white"
-      />
+      {/* glossy highlights */}
+      <circle cx="72" cy="29" r="7.5" fill="white" opacity="0.5" filter="url(#lifeos-gloss)" />
+      <circle cx="29" cy="72" r="6" fill="white" opacity="0.42" filter="url(#lifeos-gloss)" />
     </svg>
   );
 }
@@ -72,7 +74,7 @@ export function Logo({
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark size={size} className="shadow-glow rounded-[24%]" />
+      <LogoMark size={size} />
       {showWord && (
         <span className="font-display text-lg font-semibold tracking-tight">
           LifeOS

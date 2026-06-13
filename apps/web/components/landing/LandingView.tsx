@@ -59,7 +59,7 @@ export function LandingView() {
         transition={{ duration: 0.6, ease: [0.21, 1.02, 0.73, 1] }}
         className="flex flex-col items-center gap-6 pt-16 text-center md:pt-24"
       >
-        <LogoMark size={72} className="rounded-[24%] shadow-glow" />
+        <LogoMark size={80} />
         <span className="flex items-center gap-2 rounded-full border border-accent-primary/30 bg-accent-primary/10 px-4 py-1.5 text-xs font-medium text-accent-primary">
           <LockKeyhole className="h-3 w-3" />
           Private by design — end-to-end encrypted

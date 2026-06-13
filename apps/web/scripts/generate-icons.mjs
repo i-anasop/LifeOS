@@ -1,6 +1,7 @@
-// Generates the LifeOS star-and-crescent PWA/Apple icons as PNGs without any
-// image dependencies (raw PNG chunks + zlib + per-pixel math). Mirrors the
-// SVG mark in components/brand/Logo.tsx and app/icon.svg.
+// Generates the LifeOS gradient-ring PWA/Apple icons as PNGs without any image
+// dependencies (raw PNG chunks + zlib + per-pixel math). Mirrors the SVG mark
+// in components/brand/Logo.tsx and app/icon.svg — a thick indigo→pink→coral
+// ring with soft glossy highlights on a white rounded tile.
 import { deflateSync } from "node:zlib";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -29,73 +30,82 @@ function chunk(type, data) {
   return Buffer.concat([len, body, crc]);
 }
 
-const lerp = (a, b, t) => Math.round(a + (b - a) * t);
-function gradient(t) {
-  // indigo #6366F1 -> violet #8B5CF6 -> pink #EC4899
-  if (t < 0.55) {
-    const u = t / 0.55;
-    return [lerp(0x63, 0x8b, u), lerp(0x66, 0x5c, u), lerp(0xf1, 0xf6, u)];
+const lerp = (a, b, t) => a + (b - a) * t;
+// diagonal indigo-violet -> pink -> coral
+function ringColor(t) {
+  if (t < 0.5) {
+    const u = t / 0.5;
+    return [lerp(0x8b, 0xec, u), lerp(0x5c, 0x48, u), lerp(0xf6, 0x99, u)];
   }
-  const u = (t - 0.55) / 0.45;
-  return [lerp(0x8b, 0xec, u), lerp(0x5c, 0x48, u), lerp(0xf6, 0x99, u)];
-}
-
-function inCircle(x, y, cx, cy, r) {
-  const dx = x - cx;
-  const dy = y - cy;
-  return dx * dx + dy * dy <= r * r;
-}
-
-// 4-point star (astroid): |dx|^(2/3) + |dy|^(2/3) <= 1 in normalized space
-function inStar(x, y, cx, cy, r) {
-  const ax = Math.abs(x - cx) / r;
-  const ay = Math.abs(y - cy) / r;
-  return Math.pow(ax, 2 / 3) + Math.pow(ay, 2 / 3) <= 1;
+  const u = (t - 0.5) / 0.5;
+  return [lerp(0xec, 0xfb, u), lerp(0x48, 0x77, u), lerp(0x99, 0x47, u)];
 }
 
 function makePng(size, { maskable = false } = {}) {
-  // normalized geometry (0..1) mirrors the SVG (viewBox 100)
   const S = size;
-  const pad = maskable ? S * 0.12 : 0; // safe-zone padding for maskable
+  const pad = maskable ? S * 0.14 : 0; // safe-zone padding for maskable
   const inner = S - pad * 2;
-  const radius = S * 0.22; // rounded corners (skip for maskable full-bleed)
-  const N = (v) => pad + v * inner; // map 0..1 → padded box
+  const corner = S * 0.22;
+  const cx = S / 2;
+  const cy = S / 2;
+  const rMid = 0.31 * inner; // ring centerline radius
+  const half = 0.075 * inner; // half ring thickness (stroke-width ~15/100)
+  const rOuter = rMid + half;
+  const rInner = rMid - half;
 
-  const c1 = { x: N(0.54), y: N(0.52), r: 0.3 * inner };
-  const c2 = { x: N(0.67), y: N(0.44), r: 0.255 * inner };
-  const star = { x: N(0.71), y: N(0.45), r: 0.115 * inner };
+  // glossy highlight centers (normalized → padded box)
+  const N = (v) => pad + v * inner;
+  const gloss = [
+    { x: N(0.72), y: N(0.29), r: 0.1 * inner, a: 0.5 },
+    { x: N(0.29), y: N(0.72), r: 0.085 * inner, a: 0.42 },
+  ];
 
   const rows = [];
   for (let y = 0; y < S; y++) {
     const row = Buffer.alloc(1 + S * 4);
     row[0] = 0;
     for (let x = 0; x < S; x++) {
-      // rounded-rect background (full-bleed for maskable)
-      let bg = true;
+      const off = 1 + x * 4;
+
+      // rounded-rect white tile (full-bleed for maskable)
+      let onTile = true;
       if (!maskable) {
         const rx = Math.min(x, S - 1 - x);
         const ry = Math.min(y, S - 1 - y);
-        if (rx < radius && ry < radius) {
-          const dx = radius - rx;
-          const dy = radius - ry;
-          bg = dx * dx + dy * dy <= radius * radius;
+        if (rx < corner && ry < corner) {
+          const dx = corner - rx;
+          const dy = corner - ry;
+          onTile = dx * dx + dy * dy <= corner * corner;
         }
       }
-      const off = 1 + x * 4;
-      if (!bg) {
-        row[off] = row[off + 1] = row[off + 2] = row[off + 3] = 0; // transparent
+      if (!onTile) {
+        row[off] = row[off + 1] = row[off + 2] = row[off + 3] = 0;
         continue;
       }
-      const isCrescent = inCircle(x, y, c1.x, c1.y, c1.r) && !inCircle(x, y, c2.x, c2.y, c2.r);
-      const isStar = inStar(x, y, star.x, star.y, star.r);
-      if (isCrescent || isStar) {
-        row[off] = row[off + 1] = row[off + 2] = 255;
+
+      const dx = x - cx;
+      const dy = y - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist >= rInner && dist <= rOuter) {
+        let [r, g, b] = ringColor((x + y) / (2 * S));
+        // blend glossy highlights toward white
+        for (const h of gloss) {
+          const hd = Math.hypot(x - h.x, y - h.y);
+          if (hd < h.r) {
+            const k = (1 - hd / h.r) * h.a;
+            r = lerp(r, 255, k);
+            g = lerp(g, 255, k);
+            b = lerp(b, 255, k);
+          }
+        }
+        row[off] = Math.round(r);
+        row[off + 1] = Math.round(g);
+        row[off + 2] = Math.round(b);
         row[off + 3] = 255;
       } else {
-        const [r, g, b] = gradient((x + y) / (2 * S));
-        row[off] = r;
-        row[off + 1] = g;
-        row[off + 2] = b;
+        // white tile background
+        row[off] = row[off + 1] = row[off + 2] = 255;
         row[off + 3] = 255;
       }
     }
@@ -119,4 +129,4 @@ writeFileSync(join(outDir, "icon-192.png"), makePng(192));
 writeFileSync(join(outDir, "icon-512.png"), makePng(512));
 writeFileSync(join(outDir, "icon-512-maskable.png"), makePng(512, { maskable: true }));
 writeFileSync(join(outDir, "apple-icon.png"), makePng(180));
-console.log("LifeOS icons written to", outDir);
+console.log("LifeOS ring icons written to", outDir);

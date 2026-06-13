@@ -107,7 +107,7 @@ export function LoginView({ demoAvailable }: { demoAvailable: boolean }) {
         className="w-full max-w-sm space-y-6"
       >
         <div className="flex flex-col items-center gap-3 text-center">
-          <LogoMark size={56} className="rounded-[24%] shadow-glow" />
+          <LogoMark size={60} />
           <div>
             <h1 className="font-display text-2xl font-semibold tracking-tight">
               Welcome to LifeOS
