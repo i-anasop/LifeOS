@@ -1,4 +1,6 @@
 {
+  "framework": "nextjs",
+  "buildCommand": "next build",
   "crons": [
     { "path": "/api/ai/cron?job=correlations", "schedule": "30 21 * * *" },
     { "path": "/api/ai/cron?job=weekly", "schedule": "0 21 * * 0" },
