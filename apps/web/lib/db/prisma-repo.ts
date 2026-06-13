@@ -6,6 +6,7 @@ import {
   type InsightType,
   type Mood,
   type PrayerLog,
+  type ProfileUpdate,
   type SessionUser,
   type UserSettings,
 } from "@lifeos/shared-types";
@@ -22,6 +23,24 @@ import type {
 type EntryWithRelations = Prisma.DailyEntryGetPayload<{
   include: { prayers: true; gymLogs: true };
 }>;
+
+function toSessionUser(user: {
+  id: string;
+  email: string;
+  timezone: string;
+  encryptionSalt: string;
+  displayName: string | null;
+  avatar: string | null;
+}): SessionUser {
+  return {
+    id: user.id,
+    email: user.email,
+    timezone: user.timezone,
+    encryptionSalt: user.encryptionSalt,
+    displayName: user.displayName,
+    avatar: user.avatar,
+  };
+}
 
 function toDateString(date: Date): string {
   // DATE columns come back as UTC midnight — format in UTC to avoid drift
@@ -82,26 +101,12 @@ export class PrismaRepo implements Repo {
 
   async getUserById(id: string): Promise<SessionUser | null> {
     const user = await this.db.user.findUnique({ where: { id } });
-    return user
-      ? {
-          id: user.id,
-          email: user.email,
-          timezone: user.timezone,
-          encryptionSalt: user.encryptionSalt,
-        }
-      : null;
+    return user ? toSessionUser(user) : null;
   }
 
   async getUserByEmail(email: string): Promise<SessionUser | null> {
     const user = await this.db.user.findUnique({ where: { email } });
-    return user
-      ? {
-          id: user.id,
-          email: user.email,
-          timezone: user.timezone,
-          encryptionSalt: user.encryptionSalt,
-        }
-      : null;
+    return user ? toSessionUser(user) : null;
   }
 
   async createUser(
@@ -112,17 +117,26 @@ export class PrismaRepo implements Repo {
     const user = await this.db.user.create({
       data: { email, encryptionSalt, timezone },
     });
-    return {
-      id: user.id,
-      email: user.email,
-      timezone: user.timezone,
-      encryptionSalt: user.encryptionSalt,
-    };
+    return toSessionUser(user);
   }
 
   async deleteUser(id: string): Promise<void> {
     // Hard delete — cascades wipe entries, prayers, gym, AI memory, settings
     await this.db.user.delete({ where: { id } });
+  }
+
+  async updateProfile(id: string, patch: ProfileUpdate): Promise<SessionUser> {
+    const user = await this.db.user.update({
+      where: { id },
+      data: {
+        ...(patch.displayName !== undefined
+          ? { displayName: patch.displayName }
+          : {}),
+        ...(patch.avatar !== undefined ? { avatar: patch.avatar } : {}),
+        ...(patch.timezone ? { timezone: patch.timezone } : {}),
+      },
+    });
+    return toSessionUser(user);
   }
 
   async listUserIds(): Promise<string[]> {

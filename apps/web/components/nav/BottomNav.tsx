@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils/cn";
 
 const TABS = [
@@ -93,13 +94,8 @@ export function BottomNav() {
 
       {/* Desktop side rail */}
       <nav className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-surface/50 p-4 md:flex">
-        <Link href="/dashboard" className="mb-8 flex items-center gap-2 px-2 pt-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-mood-gradient shadow-glow">
-            <Sparkles className="h-4 w-4 text-white" />
-          </span>
-          <span className="font-display text-lg font-semibold tracking-tight">
-            LifeOS
-          </span>
+        <Link href="/dashboard" className="mb-8 flex items-center px-2 pt-2">
+          <Logo size={30} />
         </Link>
         <div className="flex flex-col gap-1">
           {DESKTOP_LINKS.map((link) => {

@@ -1,6 +1,8 @@
 /** Weekly Review Agent prompt — docs/AI_AGENTS.md Agent 3.
  *  Input: 7-day data + prior weekly memory summaries. */
 
+import { withIslamicValues } from "./system";
+
 const TEMPLATE = `You are the personal intelligence layer of LifeOS, a private life-tracking
 app, writing the user's WEEKLY REVIEW. You analyze ONE user's week and write
 a warm, specific, honest narrative — a perceptive friend, not a clinical app.
@@ -22,10 +24,12 @@ export function buildWeeklyReviewPrompt(params: {
   priorSummaries: string;
   profileText: string | null;
 }): string {
-  return TEMPLATE.replace("{week_json}", params.weekJson)
-    .replace("{prior_summaries}", params.priorSummaries || "(none yet)")
-    .replace(
-      "{profile_text}",
-      params.profileText ?? "(no long-term profile yet — user is new)",
-    );
+  return withIslamicValues(
+    TEMPLATE.replace("{week_json}", params.weekJson)
+      .replace("{prior_summaries}", params.priorSummaries || "(none yet)")
+      .replace(
+        "{profile_text}",
+        params.profileText ?? "(no long-term profile yet — user is new)",
+      ),
+  );
 }

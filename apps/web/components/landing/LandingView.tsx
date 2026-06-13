@@ -13,6 +13,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import Link from "next/link";
+import { LogoMark } from "@/components/brand/Logo";
 import { ScoreRing } from "@/components/dashboard/ScoreRing";
 import { Button } from "@/components/ui/button";
 
@@ -56,8 +57,9 @@ export function LandingView() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.21, 1.02, 0.73, 1] }}
-        className="flex flex-col items-center gap-7 pt-20 text-center md:pt-28"
+        className="flex flex-col items-center gap-6 pt-16 text-center md:pt-24"
       >
+        <LogoMark size={72} className="rounded-[24%] shadow-glow" />
         <span className="flex items-center gap-2 rounded-full border border-accent-primary/30 bg-accent-primary/10 px-4 py-1.5 text-xs font-medium text-accent-primary">
           <LockKeyhole className="h-3 w-3" />
           Private by design — end-to-end encrypted

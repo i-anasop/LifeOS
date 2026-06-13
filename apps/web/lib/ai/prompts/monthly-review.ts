@@ -1,6 +1,8 @@
 /** Monthly Review Agent prompt — docs/AI_AGENTS.md Agent 4.
  *  Input: 30-day data + prior monthly summaries (long-term memory chain). */
 
+import { withIslamicValues } from "./system";
+
 const TEMPLATE = `You are the personal intelligence layer of LifeOS, a private life-tracking
 app, writing the user's MONTHLY REVIEW — a deep pattern analysis of the last
 30 days. Tone: a perceptive friend who has known the user for months.
@@ -25,11 +27,13 @@ export function buildMonthlyReviewPrompt(params: {
   weeklySummaries: string;
   profileText: string | null;
 }): string {
-  return TEMPLATE.replace("{month_json}", params.monthJson)
-    .replace("{prior_summaries}", params.priorSummaries || "(none yet)")
-    .replace("{weekly_summaries}", params.weeklySummaries || "(none yet)")
-    .replace(
-      "{profile_text}",
-      params.profileText ?? "(no long-term profile yet — user is new)",
-    );
+  return withIslamicValues(
+    TEMPLATE.replace("{month_json}", params.monthJson)
+      .replace("{prior_summaries}", params.priorSummaries || "(none yet)")
+      .replace("{weekly_summaries}", params.weeklySummaries || "(none yet)")
+      .replace(
+        "{profile_text}",
+        params.profileText ?? "(no long-term profile yet — user is new)",
+      ),
+  );
 }

@@ -21,6 +21,7 @@ import {
   deriveKey,
   exportRawKeyB64,
   formatRecoveryKey,
+  importRecoveryKey,
 } from "@/lib/encryption/client";
 import { useKeyStore } from "@/lib/encryption/key-store";
 import { AppearanceCard } from "./AppearanceCard";
@@ -53,6 +54,8 @@ export function SettingsView({
   const [passphrase, setPassphrase] = useState("");
   const [deriving, setDeriving] = useState(false);
   const [recoveryKey, setRecoveryKey] = useState<string | null>(null);
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [recoveryInput, setRecoveryInput] = useState("");
 
   const weightSum = useMemo(
     () =>
@@ -119,6 +122,23 @@ export function SettingsView({
       toast.success("Encryption unlocked for this session");
     } catch {
       toast.error("Key derivation failed");
+    } finally {
+      setDeriving(false);
+    }
+  }
+
+  async function unlockWithRecovery() {
+    setDeriving(true);
+    try {
+      const key = await importRecoveryKey(recoveryInput);
+      await setKey(key);
+      setRecoveryInput("");
+      setUseRecovery(false);
+      toast.success("Notes unlocked with your recovery key");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Invalid recovery key",
+      );
     } finally {
       setDeriving(false);
     }
@@ -258,23 +278,27 @@ export function SettingsView({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <LockKeyhole className="h-4 w-4 text-accent-primary" />
-            Encryption
+            Notes encryption
           </CardTitle>
           <CardDescription>
-            Your notes are encrypted on this device with a key derived from your
-            passphrase (Argon2id → AES-256-GCM). The key never leaves your device.
+            This is <strong>not</strong> your login — you sign in with your
+            passkey. This passphrase only encrypts your private daily notes on
+            this device (Argon2id → AES-256-GCM); the key never leaves your
+            device, so enter it here once per session to read or write notes.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {keyStatus === "unlocked" ? (
             <>
               <p className="flex items-center gap-2 text-sm text-accent-success">
-                <Unlock className="h-4 w-4" /> Unlocked for this session
+                <Unlock className="h-4 w-4" /> Notes unlocked for this session
               </p>
               {recoveryKey && (
                 <div className="rounded-md border border-accent-warning/40 bg-accent-warning/10 p-3">
                   <p className="text-xs font-semibold text-accent-warning">
-                    Recovery key — save it now, it won&apos;t be shown again
+                    Recovery key — save it somewhere safe. If you ever forget
+                    your passphrase, this key is the only way back into your
+                    notes.
                   </p>
                   <p className="mt-1 break-all font-mono text-xs">{recoveryKey}</p>
                 </div>
@@ -283,6 +307,35 @@ export function SettingsView({
                 <LockKeyhole className="h-4 w-4" />
                 Lock now
               </Button>
+            </>
+          ) : useRecovery ? (
+            <>
+              <Label htmlFor="recovery" className="block">
+                Recovery key
+              </Label>
+              <Input
+                id="recovery"
+                placeholder="XXXX-XXXX-XXXX-…"
+                value={recoveryInput}
+                onChange={(e) => setRecoveryInput(e.target.value)}
+                autoComplete="off"
+                className="font-mono"
+              />
+              <Button onClick={unlockWithRecovery} disabled={deriving} className="w-full">
+                {deriving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <KeyRound className="h-4 w-4" />
+                )}
+                Unlock with recovery key
+              </Button>
+              <button
+                type="button"
+                onClick={() => setUseRecovery(false)}
+                className="text-xs text-accent-primary hover:underline"
+              >
+                ← Use passphrase instead
+              </button>
             </>
           ) : (
             <>
@@ -303,12 +356,20 @@ export function SettingsView({
                 ) : (
                   <KeyRound className="h-4 w-4" />
                 )}
-                {deriving ? "Deriving key…" : "Unlock encryption"}
+                {deriving ? "Deriving key…" : "Unlock notes"}
               </Button>
-              <p className="text-xs text-text-secondary">
-                First time? This passphrase becomes your encryption key — losing
-                it means losing access to your encrypted notes.
-              </p>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-text-secondary">
+                  First time? This passphrase becomes your encryption key.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setUseRecovery(true)}
+                  className="shrink-0 text-accent-primary hover:underline"
+                >
+                  Forgot it?
+                </button>
+              </div>
             </>
           )}
         </CardContent>

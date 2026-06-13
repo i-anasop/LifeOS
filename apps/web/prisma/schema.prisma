@@ -23,6 +23,8 @@ model User {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
   encryptionSalt String   @map("encryption_salt")
   timezone       String   @default("Asia/Karachi")
+  displayName    String?  @map("display_name")
+  avatar         String?
 
   entries     DailyEntry[]
   summaries   AiMemorySummary[]

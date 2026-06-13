@@ -153,5 +153,15 @@ export interface SessionUser {
   email: string;
   timezone: string;
   encryptionSalt: string;
+  /** User-chosen display name (falls back to email prefix in UI). */
+  displayName?: string | null;
+  /** A single emoji used as the avatar; UI falls back to initials. */
+  avatar?: string | null;
   isDemo?: boolean;
+}
+
+export interface ProfileUpdate {
+  displayName?: string | null;
+  avatar?: string | null;
+  timezone?: string;
 }

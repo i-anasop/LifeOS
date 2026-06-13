@@ -4,6 +4,8 @@
  * inline prompts in route handlers.
  */
 
+import { withIslamicValues } from "./system";
+
 const TEMPLATE = `You are the personal intelligence layer of LifeOS, a private life-tracking
 app. You analyze ONE user's data and write a short, warm, specific insight
 (2-3 sentences max). Avoid generic advice. Reference specific numbers and
@@ -21,10 +23,12 @@ export function buildDailyInsightPrompt(params: {
   weekSummaryJson: string;
   profileText: string | null;
 }): string {
-  return TEMPLATE.replace("{today_json}", params.todayJson)
-    .replace("{week_summary_json}", params.weekSummaryJson)
-    .replace(
-      "{profile_text}",
-      params.profileText ?? "(no long-term profile yet — user is new)",
-    );
+  return withIslamicValues(
+    TEMPLATE.replace("{today_json}", params.todayJson)
+      .replace("{week_summary_json}", params.weekSummaryJson)
+      .replace(
+        "{profile_text}",
+        params.profileText ?? "(no long-term profile yet — user is new)",
+      ),
+  );
 }

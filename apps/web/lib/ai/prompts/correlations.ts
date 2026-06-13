@@ -1,6 +1,8 @@
 /** Pattern Correlation Agent prompt — docs/AI_AGENTS.md Agent 2.
  *  Input: last 30 days of all category data. Output: strict JSON. */
 
+import { withIslamicValues } from "./system";
+
 const TEMPLATE = `You are the pattern-detection layer of LifeOS, a private life-tracking app.
 Analyze ONE user's last 30 days of data and find genuine cross-domain
 correlations (e.g. protein vs mood, Fajr vs gym, sleep-adjacent patterns).
@@ -23,5 +25,7 @@ Respond with ONLY valid JSON, no markdown fences, matching exactly:
 }`;
 
 export function buildCorrelationsPrompt(params: { dailyRowsJson: string }): string {
-  return TEMPLATE.replace("{daily_rows_json}", params.dailyRowsJson);
+  return withIslamicValues(
+    TEMPLATE.replace("{daily_rows_json}", params.dailyRowsJson),
+  );
 }

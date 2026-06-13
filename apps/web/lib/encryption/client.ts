@@ -85,6 +85,20 @@ export function formatRecoveryKey(rawB64: string): string {
   return hex.match(/.{1,4}/g)!.join("-");
 }
 
+/** Re-import the encryption key from a recovery key (the inverse of
+ *  formatRecoveryKey) — lets a user unlock notes without the passphrase. */
+export async function importRecoveryKey(formatted: string): Promise<CryptoKey> {
+  const hex = formatted.replace(/[^0-9a-fA-F]/g, "").toLowerCase();
+  if (hex.length !== 64) {
+    throw new Error("Recovery key must be 64 hex characters (32 bytes)");
+  }
+  const bytes = new Uint8Array(32);
+  for (let i = 0; i < 32; i++) {
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return importRawKey(bytes);
+}
+
 export function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
   bytes.forEach((b) => (binary += String.fromCharCode(b)));

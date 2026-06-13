@@ -15,6 +15,7 @@ import {
   type Mood,
   type PrayerLog,
   type PrayerStatus,
+  type ProfileUpdate,
   type SessionUser,
   type UserSettings,
 } from "@lifeos/shared-types";
@@ -197,6 +198,8 @@ function createState(): MockState {
     email: DEMO_EMAIL,
     timezone: DEMO_TIMEZONE,
     encryptionSalt: DEMO_SALT,
+    displayName: "Abdullah",
+    avatar: "🌙",
     isDemo: true,
   };
   const entries = seedEntries();
@@ -252,11 +255,22 @@ export class MockRepo implements Repo {
       email,
       timezone,
       encryptionSalt,
+      displayName: null,
+      avatar: null,
     };
     this.state.users.set(user.id, user);
     this.state.settings.set(user.id, { ...DEFAULT_SETTINGS });
     this.state.entries.set(user.id, []);
     this.state.insights.set(user.id, []);
+    return user;
+  }
+
+  async updateProfile(id: string, patch: ProfileUpdate) {
+    const user = this.state.users.get(id);
+    if (!user) throw new Error("User not found");
+    if (patch.displayName !== undefined) user.displayName = patch.displayName;
+    if (patch.avatar !== undefined) user.avatar = patch.avatar;
+    if (patch.timezone) user.timezone = patch.timezone;
     return user;
   }
 

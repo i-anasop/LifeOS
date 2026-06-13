@@ -9,5 +9,10 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const user = (await getSessionUser())!;
   const data = await getDashboardData(user);
-  return <DashboardView data={data} email={user.email} />;
+  return (
+    <DashboardView
+      data={data}
+      name={user.displayName?.trim() || user.email.split("@")[0]}
+    />
+  );
 }

@@ -8,6 +8,7 @@ import {
 } from "@simplewebauthn/browser";
 import { motion } from "framer-motion";
 import { Fingerprint, Loader2, Sparkles, UserPlus } from "lucide-react";
+import { LogoMark } from "@/components/brand/Logo";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -106,9 +107,7 @@ export function LoginView({ demoAvailable }: { demoAvailable: boolean }) {
         className="w-full max-w-sm space-y-6"
       >
         <div className="flex flex-col items-center gap-3 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-md bg-mood-gradient shadow-glow">
-            <Sparkles className="h-6 w-6 text-white" />
-          </span>
+          <LogoMark size={56} className="rounded-[24%] shadow-glow" />
           <div>
             <h1 className="font-display text-2xl font-semibold tracking-tight">
               Welcome to LifeOS

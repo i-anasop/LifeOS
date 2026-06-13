@@ -41,12 +41,11 @@ const stagger = {
 
 export function DashboardView({
   data,
-  email,
+  name,
 }: {
   data: DashboardData;
-  email: string;
+  name: string;
 }) {
-  const name = email.split("@")[0];
   const categories = [
     {
       label: "Nutrition",

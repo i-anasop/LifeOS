@@ -69,6 +69,13 @@ export const emailSchema = z.object({
   email: z.string().email().max(254),
 });
 
+export const profileSchema = z.object({
+  displayName: z.string().trim().max(40).nullish(),
+  // a single emoji (a few codepoints) — kept short
+  avatar: z.string().trim().max(8).nullish(),
+  timezone: z.string().min(1).max(64).optional(),
+});
+
 /** Ephemeral context the client sends for daily insight generation.
  *  Notes arrive as plaintext here (decrypted client-side), are used for the
  *  single Gemini call, and are NEVER persisted or logged. */

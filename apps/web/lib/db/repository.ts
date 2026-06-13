@@ -2,6 +2,7 @@ import type {
   DailyEntry,
   DailyEntryInput,
   InsightType,
+  ProfileUpdate,
   SessionUser,
   UserSettings,
 } from "@lifeos/shared-types";
@@ -49,6 +50,7 @@ export interface Repo {
     timezone: string,
   ): Promise<SessionUser>;
   deleteUser(id: string): Promise<void>;
+  updateProfile(id: string, patch: ProfileUpdate): Promise<SessionUser>;
   /** All user ids — used by background jobs (weekly/monthly/correlation crons). */
   listUserIds(): Promise<string[]>;
 

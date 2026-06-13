@@ -1,6 +1,8 @@
 /** Long-term profile maintenance prompt — docs/ARCHITECTURE.md memory tier 3.
  *  Runs after each weekly review to evolve the single profile document. */
 
+import { withIslamicValues } from "./system";
+
 const TEMPLATE = `You maintain the long-term profile document for ONE user of LifeOS, a
 private life-tracking app. The profile is a compact set of durable,
 evidence-backed observations about the user's patterns (e.g. "tends to skip
@@ -20,10 +22,12 @@ export function buildProfileUpdatePrompt(params: {
   weeklyReview: string;
   weekJson: string;
 }): string {
-  return TEMPLATE.replace(
-    "{current_profile}",
-    params.currentProfile ?? "(empty — first profile)",
-  )
-    .replace("{weekly_review}", params.weeklyReview)
-    .replace("{week_json}", params.weekJson);
+  return withIslamicValues(
+    TEMPLATE.replace(
+      "{current_profile}",
+      params.currentProfile ?? "(empty — first profile)",
+    )
+      .replace("{weekly_review}", params.weeklyReview)
+      .replace("{week_json}", params.weekJson),
+  );
 }
