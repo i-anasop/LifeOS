@@ -14,6 +14,7 @@ import { generateText } from "@/lib/ai/provider";
 import { buildDailyInsightPrompt } from "@/lib/ai/prompts/daily-insight";
 import { dailyInsightOutputSchema } from "@/lib/ai/schemas";
 import { shiftDate } from "@/lib/utils/dates";
+import { getUserContext } from "./shared";
 
 function summarizeWeek(entries: DailyEntry[]): Record<string, unknown> {
   const logged = entries.filter((e) => e.dailyScore != null);
@@ -90,7 +91,8 @@ export async function runDailyInsightAgent(
   const prompt = buildDailyInsightPrompt({
     todayJson: JSON.stringify(todaySnapshot(entry, notesPlaintext)),
     weekSummaryJson: JSON.stringify(summarizeWeek(weekEntries)),
-    profileText: null, // long-term profile arrives in V2 (ai_user_profile)
+    // the AI now knows the user: their "about me" + observed long-term profile
+    profileText: await getUserContext(user),
   });
 
   const raw = await generateText(prompt, { timeoutMs: 8000 });

@@ -127,6 +127,15 @@ export class PrismaRepo implements Repo {
     await this.db.user.delete({ where: { id } });
   }
 
+  async getAbout(id: string): Promise<Buffer | null> {
+    const u = await this.db.user.findUnique({ where: { id } });
+    return u?.aboutEncrypted ? Buffer.from(u.aboutEncrypted) : null;
+  }
+
+  async saveAbout(id: string, about: Buffer | null): Promise<void> {
+    await this.db.user.update({ where: { id }, data: { aboutEncrypted: about } });
+  }
+
   async updateProfile(id: string, patch: ProfileUpdate): Promise<SessionUser> {
     const user = await this.db.user.update({
       where: { id },

@@ -25,6 +25,8 @@ model User {
   timezone       String   @default("Asia/Karachi")
   displayName    String?  @map("display_name")
   avatar         String?
+  // user-authored "about me" for the AI (AES-256-GCM, server-side)
+  aboutEncrypted Bytes?   @map("about_encrypted")
 
   entries     DailyEntry[]
   summaries   AiMemorySummary[]

@@ -51,6 +51,9 @@ export interface Repo {
   ): Promise<SessionUser>;
   deleteUser(id: string): Promise<void>;
   updateProfile(id: string, patch: ProfileUpdate): Promise<SessionUser>;
+  /** User-authored "about me" for the AI (encrypted blob). */
+  getAbout(id: string): Promise<Buffer | null>;
+  saveAbout(id: string, about: Buffer | null): Promise<void>;
   /** All user ids — used by background jobs (weekly/monthly/correlation crons). */
   listUserIds(): Promise<string[]>;
 

@@ -3,8 +3,17 @@
 /** "Ask LifeOS" — RAG-grounded chat over the user's own data
  *  (docs/AI_AGENTS.md Agent 5). Conversations are ephemeral by design. */
 import { AnimatePresence, motion } from "framer-motion";
-import { Loader2, MessageCircleQuestion, SendHorizonal, Sparkles } from "lucide-react";
-import { useRef, useState } from "react";
+import {
+  Loader2,
+  MessageCircleQuestion,
+  Mic,
+  SendHorizonal,
+  Sparkles,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
@@ -20,11 +29,78 @@ const SUGGESTIONS = [
   "Am I hitting my protein target on gym days?",
 ];
 
+function getRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as Record<string, unknown>;
+  return (
+    (w.SpeechRecognition as new () => SpeechRecognitionLike) ??
+    (w.webkitSpeechRecognition as new () => SpeechRecognitionLike) ??
+    null
+  );
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  start(): void;
+  stop(): void;
+  onresult: ((e: { results: ArrayLike<{ 0: { transcript: string } }> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
+}
+
 export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speak, setSpeak] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+
+  useEffect(() => {
+    setVoiceSupported(
+      getRecognitionCtor() !== null && typeof window !== "undefined",
+    );
+    return () => recognitionRef.current?.stop();
+  }, []);
+
+  function speakAnswer(text: string) {
+    if (!speak || typeof window === "undefined" || !window.speechSynthesis) return;
+    try {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    } catch {
+      /* TTS unavailable — ignore */
+    }
+  }
+
+  function startListening() {
+    const Ctor = getRecognitionCtor();
+    if (!Ctor) return;
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    const recognition = new Ctor();
+    recognition.lang = navigator.language || "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.onresult = (e) => {
+      const transcript = e.results[0]?.[0]?.transcript?.trim();
+      if (transcript) void ask(transcript);
+    };
+    recognition.onend = () => setListening(false);
+    recognition.onerror = (e) => {
+      setListening(false);
+      if (e.error === "not-allowed") toast.error("Microphone access denied");
+    };
+    recognitionRef.current = recognition;
+    recognition.start();
+    setListening(true);
+  }
 
   async function ask(question: string) {
     if (!question.trim() || busy) return;
@@ -38,15 +114,11 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
         body: JSON.stringify({ question }),
       });
       const body = await response.json();
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          text: response.ok
-            ? body.answer
-            : body.error ?? "Something went wrong — try again.",
-        },
-      ]);
+      const text = response.ok
+        ? body.answer
+        : body.error ?? "Something went wrong — try again.";
+      setMessages((prev) => [...prev, { role: "assistant", text }]);
+      if (response.ok) speakAnswer(text);
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -65,7 +137,33 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
       <div className="mb-3 flex items-center gap-2">
         <MessageCircleQuestion className="h-4 w-4 text-accent-primary" />
         <h2 className="font-display text-base font-semibold">Ask LifeOS</h2>
-        <span className="ml-auto text-[10px] text-text-secondary">
+        {voiceSupported && (
+          <button
+            type="button"
+            onClick={() => {
+              setSpeak((s) => !s);
+              if (speak && typeof window !== "undefined")
+                window.speechSynthesis?.cancel();
+            }}
+            className={cn(
+              "ml-auto flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium transition-colors",
+              speak
+                ? "bg-accent-primary/15 text-accent-primary"
+                : "text-text-secondary hover:text-text-primary",
+            )}
+            aria-pressed={speak}
+            title="Read answers aloud"
+          >
+            {speak ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
+            {speak ? "Voice on" : "Voice off"}
+          </button>
+        )}
+        <span
+          className={cn(
+            "text-[10px] text-text-secondary",
+            voiceSupported ? "" : "ml-auto",
+          )}
+        >
           grounded in your data · never stored
         </span>
       </div>
@@ -137,12 +235,28 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder={
             aiEnabled
-              ? "Ask anything about your history…"
+              ? listening
+                ? "Listening…"
+                : "Ask anything about your history…"
               : "Set GEMINI_API_KEY to enable chat"
           }
           disabled={!aiEnabled || busy}
           aria-label="Ask LifeOS"
         />
+        {voiceSupported && (
+          <Button
+            type="button"
+            size="icon"
+            variant={listening ? "default" : "secondary"}
+            onClick={startListening}
+            disabled={!aiEnabled || busy}
+            aria-label="Talk to LifeOS"
+            aria-pressed={listening}
+            className={cn(listening && "animate-pulse")}
+          >
+            <Mic className="h-4 w-4" />
+          </Button>
+        )}
         <Button
           type="submit"
           size="icon"

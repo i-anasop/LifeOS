@@ -10,7 +10,7 @@ import { monthlyReviewOutputSchema } from "@/lib/ai/schemas";
 import { getRepo } from "@/lib/db";
 import { decryptForUser, encryptForUser } from "@/lib/encryption/server";
 import { shiftDate, todayInTimezone } from "@/lib/utils/dates";
-import { decryptSummaries, getProfileText, summarizePeriod } from "./shared";
+import { decryptSummaries, getUserContext, summarizePeriod } from "./shared";
 
 export async function runMonthlyReviewAgent(
   user: SessionUser,
@@ -57,7 +57,7 @@ export async function runMonthlyReviewAgent(
     monthJson,
     priorSummaries: priorMonthly.map((p) => `[${p.period}] ${p.text}`).join("\n\n"),
     weeklySummaries: recentWeekly.map((p) => `[${p.period}] ${p.text}`).join("\n\n"),
-    profileText: await getProfileText(user),
+    profileText: await getUserContext(user),
   });
 
   const raw = await generateText(prompt, { maxOutputTokens: 700, timeoutMs: 20000 });

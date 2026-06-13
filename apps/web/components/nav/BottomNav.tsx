@@ -12,6 +12,7 @@ import {
   CircleUserRound,
   History,
   LayoutDashboard,
+  ListChecks,
   Plus,
   Sparkles,
 } from "lucide-react";
@@ -33,6 +34,7 @@ const DESKTOP_LINKS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/entry", label: "Daily Entry", icon: Plus },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
+  { href: "/planner", label: "Planner", icon: ListChecks },
   { href: "/insights", label: "Insights", icon: Sparkles },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/memory-timeline", label: "Memory", icon: History },

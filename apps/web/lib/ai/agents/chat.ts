@@ -9,7 +9,7 @@ import { buildChatPrompt } from "@/lib/ai/prompts/chat";
 import { chatOutputSchema } from "@/lib/ai/schemas";
 import { getRepo } from "@/lib/db";
 import { shiftDate, todayInTimezone } from "@/lib/utils/dates";
-import { decryptSummaries, getProfileText, summarizePeriod } from "./shared";
+import { decryptSummaries, getUserContext, summarizePeriod } from "./shared";
 
 export async function runChatAgent(
   user: SessionUser,
@@ -32,7 +32,7 @@ export async function runChatAgent(
   const prompt = buildChatPrompt({
     memoryChunks,
     recentJson: JSON.stringify(summarizePeriod(recent)),
-    profileText: await getProfileText(user),
+    profileText: await getUserContext(user),
     question,
   });
 

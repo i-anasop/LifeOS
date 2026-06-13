@@ -92,3 +92,30 @@ export async function getProfileText(user: SessionUser): Promise<string | null> 
     return null;
   }
 }
+
+/** User-authored "about me", or null. */
+export async function getAboutText(user: SessionUser): Promise<string | null> {
+  const encrypted = await getRepo().getAbout(user.id);
+  if (!encrypted) return null;
+  try {
+    return decryptForUser(user.id, encrypted);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Full personal context for the agents: what the user told us about
+ * themselves + the AI-maintained long-term profile. This is how the AI
+ * "knows all about" the user.
+ */
+export async function getUserContext(user: SessionUser): Promise<string | null> {
+  const [about, profile] = await Promise.all([
+    getAboutText(user),
+    getProfileText(user),
+  ]);
+  const parts: string[] = [];
+  if (about) parts.push(`What the user has told you about themselves:\n${about}`);
+  if (profile) parts.push(`Patterns you've observed over time:\n${profile}`);
+  return parts.length ? parts.join("\n\n") : null;
+}

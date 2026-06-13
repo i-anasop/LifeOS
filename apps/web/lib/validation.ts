@@ -71,6 +71,10 @@ export const emailSchema = z.object({
   email: z.string().email().max(254),
 });
 
+export const aboutSchema = z.object({
+  about: z.string().max(4000),
+});
+
 export const profileSchema = z.object({
   displayName: z.string().trim().max(40).nullish(),
   // a profile photo as a resized data URL (client crops to ~256px JPEG, well

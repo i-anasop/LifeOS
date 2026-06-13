@@ -24,6 +24,7 @@ import {
   importRecoveryKey,
 } from "@/lib/encryption/client";
 import { useKeyStore } from "@/lib/encryption/key-store";
+import { AboutYouCard } from "./AboutYouCard";
 import { AppearanceCard } from "./AppearanceCard";
 import { ReminderCard } from "./ReminderCard";
 
@@ -150,6 +151,7 @@ export function SettingsView({
         Settings
       </h1>
 
+      <AboutYouCard />
       <AppearanceCard />
       <ReminderCard />
 

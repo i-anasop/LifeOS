@@ -44,6 +44,7 @@ interface MockState {
   credentials: Map<string, StoredCredential>;
   summaries: Map<string, (StoredMemorySummary & { embedding: number[] | null })[]>;
   profiles: Map<string, Buffer>;
+  about: Map<string, Buffer>;
 }
 
 function mulberry32(seed: number) {
@@ -211,6 +212,7 @@ function createState(): MockState {
     credentials: new Map(),
     summaries: new Map([[DEMO_USER_ID, []]]),
     profiles: new Map(),
+    about: new Map(),
   };
 }
 
@@ -274,6 +276,15 @@ export class MockRepo implements Repo {
     return user;
   }
 
+  async getAbout(id: string) {
+    return this.state.about.get(id) ?? null;
+  }
+
+  async saveAbout(id: string, about: Buffer | null) {
+    if (about) this.state.about.set(id, about);
+    else this.state.about.delete(id);
+  }
+
   async deleteUser(id: string) {
     this.state.users.delete(id);
     this.state.settings.delete(id);
@@ -281,6 +292,7 @@ export class MockRepo implements Repo {
     this.state.insights.delete(id);
     this.state.summaries.delete(id);
     this.state.profiles.delete(id);
+    this.state.about.delete(id);
     for (const [credId, cred] of this.state.credentials) {
       if (cred.userId === id) this.state.credentials.delete(credId);
     }
