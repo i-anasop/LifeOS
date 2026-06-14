@@ -28,6 +28,8 @@ export interface DashboardData {
   latestInsight:
     | { content: string; date: string | null; title: string }
     | null;
+  /** The AI's evolving summary of who the user is (long-term profile). */
+  aiProfile: string | null;
 }
 
 export async function getDashboardData(user: SessionUser): Promise<DashboardData> {
@@ -118,11 +120,15 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
     }
   }
 
+  const profileEnc = await repo.getProfile(user.id);
+  const aiProfile = profileEnc ? decrypt(profileEnc) : null;
+
   return {
     today,
     todayEntry,
     todayScore: todayResult.daily,
     todayCategories: todayResult.categories,
+    aiProfile,
     sparklines: {
       dates: sparkDates,
       nutrition: sparkScores.map((s) => s?.nutrition ?? null),

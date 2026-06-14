@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   Brain,
+  BrainCircuit,
   Dumbbell,
   Moon,
   PencilLine,
@@ -123,6 +124,23 @@ export function DashboardView({
           title={data.latestInsight?.title}
         />
       </motion.section>
+
+      {/* What LifeOS knows about you (AI long-term profile) */}
+      {data.aiProfile && (
+        <motion.section variants={stagger} initial="initial" animate="animate" custom={3}>
+          <Card className="p-5">
+            <div className="mb-2 flex items-center gap-2">
+              <BrainCircuit className="h-4 w-4 text-accent-primary" />
+              <h2 className="font-display text-sm font-semibold">
+                What LifeOS knows about you
+              </h2>
+            </div>
+            <p className="whitespace-pre-line text-sm leading-relaxed text-text-secondary">
+              {data.aiProfile}
+            </p>
+          </Card>
+        </motion.section>
+      )}
 
       {/* Category mini-cards */}
       <section className="grid grid-cols-2 gap-3">

@@ -15,6 +15,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { scoreColor } from "@/components/dashboard/ScoreRing";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,7 @@ export function CalendarView({
   days: CalendarDay[];
   today: string;
 }) {
+  const router = useRouter();
   const byDate = useMemo(() => new Map(days.map((d) => [d.date, d])), [days]);
   const [monthCursor, setMonthCursor] = useState(today.slice(0, 7)); // YYYY-MM
   const [basis, setBasis] = useState<Basis>("overall");
@@ -168,13 +170,15 @@ export function CalendarView({
                 <motion.button
                   type="button"
                   disabled={isFuture}
-                  onClick={() => day && setSelected(day)}
+                  onClick={() =>
+                    day ? setSelected(day) : router.push(`/entry?date=${date}`)
+                  }
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: isFuture ? 0.25 : 1, scale: 1 }}
                   transition={{ delay: i * 0.008, duration: 0.2 }}
                   className={cn(
                     "relative flex aspect-square min-h-[40px] w-full items-center justify-center rounded-md text-xs font-medium transition-transform",
-                    day && "hover:scale-105 active:scale-95",
+                    !isFuture && "cursor-pointer hover:scale-105 active:scale-95",
                     isToday && "ring-2 ring-accent-primary ring-offset-2 ring-offset-surface",
                   )}
                   style={{ backgroundColor: isFuture ? undefined : cellBackground(value) }}
