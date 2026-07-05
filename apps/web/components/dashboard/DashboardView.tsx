@@ -88,6 +88,20 @@ export function DashboardView({
     : (data.weight.goalKg ?? 0) + 1;
 
   const quranProgress = data.quran.progressPercent ?? 0;
+  const weightDelta =
+    data.weight.currentKg != null && data.weight.goalKg != null
+      ? data.weight.currentKg - data.weight.goalKg
+      : null;
+  const weightSummary =
+    data.weight.currentKg != null && data.weight.goalKg != null
+      ? `${weightDelta! > 0 ? "above" : weightDelta! < 0 ? "below" : "at"} your goal by ${Math.abs(weightDelta!).toFixed(1)} kg`
+      : data.weight.goalKg != null
+        ? "Log your latest weight to compare against your goal"
+        : "Set a weight goal in Settings to start tracking progress";
+  const quranSummary =
+    data.quran.latestReading
+      ? `Latest reading: ${data.quran.latestReading}`
+      : "Log your next Quran reading to start the streak";
 
   return (
     <div className="space-y-6">
@@ -134,6 +148,9 @@ export function DashboardView({
                   {data.weight.currentKg != null
                     ? `${data.weight.currentKg.toFixed(1)} kg currently logged`
                     : "Log your weight in Nutrition to start the trend."}
+                </p>
+                <p className="mt-2 text-sm font-medium text-accent-primary">
+                  {weightSummary}
                 </p>
               </div>
               <Button asChild variant="ghost" size="icon" aria-label="Open entry">
@@ -182,6 +199,9 @@ export function DashboardView({
                 <p className="mt-1 text-sm text-text-secondary">
                   {data.quran.latestReading ?? "Start your first reading to unlock the sequence."}
                 </p>
+                <p className="mt-2 text-sm font-medium text-accent-success">
+                  {quranSummary}
+                </p>
               </div>
               <Button asChild variant="ghost" size="icon" aria-label="Open daily entry">
                 <Link href="/entry">
@@ -198,9 +218,14 @@ export function DashboardView({
                   {quranProgress}%
                 </p>
               </div>
-              <p className="text-xs text-text-secondary">
-                {data.quran.totalAyahsRead.toLocaleString()} ayahs logged
-              </p>
+              <div className="text-right">
+                <p className="text-xs text-text-secondary">
+                  {data.quran.totalAyahsRead.toLocaleString()} ayahs logged
+                </p>
+                <p className="mt-1 text-xs font-medium text-accent-success">
+                  {quranProgress >= 100 ? "Completed the full Quran plan" : "Sequential daily progress"}
+                </p>
+              </div>
             </div>
             <TrendChart
               data={data.quran.trend}
