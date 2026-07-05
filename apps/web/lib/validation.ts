@@ -74,6 +74,7 @@ export const goalsSchema = z.object({
   calorieTarget: z.number().int().min(500).max(10000).nullish(),
   proteinTarget: z.number().int().min(10).max(500).nullish(),
   gymDaysPerWeek: z.number().int().min(0).max(7).nullish(),
+  weightGoalKg: z.number().min(20).max(500).nullish(),
 });
 
 export const emailSchema = z.object({

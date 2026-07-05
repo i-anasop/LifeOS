@@ -34,7 +34,10 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { decryptText, encryptText } from "@/lib/encryption/client";
-import { summarizeQuranReading } from "@/lib/quran";
+import {
+  getSequentialQuranReading,
+  summarizeQuranReading,
+} from "@/lib/quran";
 import { useKeyStore } from "@/lib/encryption/key-store";
 import { formatDisplayDate, shiftDate } from "@/lib/utils/dates";
 import { CategoryCard } from "./CategoryCard";
@@ -50,6 +53,7 @@ import { VoiceDictation } from "./VoiceDictation";
 interface EntryFormProps {
   date: string;
   initialEntry: DailyEntry | null;
+  previousQuranEntry: DailyEntry | null;
   /** true when editing today (vs backfilling a past day) — drives redirect. */
   isToday: boolean;
 }
@@ -97,7 +101,12 @@ function toInput(date: string, entry: DailyEntry | null): DailyEntryInput {
   };
 }
 
-export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
+export function EntryForm({
+  date,
+  initialEntry,
+  previousQuranEntry,
+  isToday,
+}: EntryFormProps) {
   const router = useRouter();
   const { key, status: keyStatus } = useKeyStore();
 
@@ -111,6 +120,10 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
   const [insight, setInsight] = useState<string | null>(null);
   const [insightLoading, setInsightLoading] = useState(false);
   const [copying, setCopying] = useState(false);
+  const quranSequence = useMemo(() => {
+    if (form.quranSurah || form.quranStartAyah || form.quranEndAyah) return null;
+    return getSequentialQuranReading(previousQuranEntry, previousQuranEntry?.quranAyahs ?? 75);
+  }, [form.quranEndAyah, form.quranStartAyah, form.quranSurah, previousQuranEntry]);
 
   async function copyYesterday() {
     setCopying(true);
@@ -123,7 +136,21 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
         return;
       }
       // copy everything except the (encrypted) notes
-      setForm({ ...toInput(date, entry), notesEncrypted: null });
+      const nextQuran = getSequentialQuranReading(entry, entry.quranAyahs ?? 75);
+      setForm({
+        ...toInput(date, entry),
+        ...(nextQuran
+          ? {
+              quranAyahs: nextQuran.ayahs,
+              quranSurah: nextQuran.surah,
+              quranStartAyah: nextQuran.startAyah,
+              quranEndAyah: nextQuran.endAyah,
+              quranJuz: nextQuran.juz,
+              quranPage: nextQuran.page,
+            }
+          : {}),
+        notesEncrypted: null,
+      });
       toast.success("Copied the previous day — tweak and save");
     } catch {
       toast.error("Couldn't load the previous day");
@@ -386,6 +413,7 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
           <QuranSection
             value={form}
             onChange={patch}
+            sequence={quranSequence}
           />
         </CategoryCard>
 

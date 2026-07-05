@@ -173,6 +173,7 @@ model UserSettings {
   calorieTarget      Int?    @map("calorie_target")
   proteinTarget      Int?    @map("protein_target")
   gymDaysPerWeek     Int?    @map("gym_days_per_week")
+  weightGoalKg       Decimal? @map("weight_goal_kg") @db.Decimal(5, 2)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

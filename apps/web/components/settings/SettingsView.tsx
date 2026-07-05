@@ -98,6 +98,7 @@ export function SettingsView({
           calorieTarget: settings.calorieTarget,
           proteinTarget: settings.proteinTarget,
           gymDaysPerWeek: settings.gymDaysPerWeek,
+          weightGoalKg: settings.weightGoalKg,
         }),
       });
       if (!response.ok) throw new Error((await response.json()).error);
@@ -214,6 +215,27 @@ export function SettingsView({
                 setSettings((s) => ({
                   ...s,
                   gymDaysPerWeek: e.target.value ? Number(e.target.value) : null,
+                }))
+              }
+            />
+          </div>
+          <div>
+            <Label htmlFor="weight-goal" className="mb-2 block">
+              Weight goal <span className="text-xs opacity-60">kg</span>
+            </Label>
+            <Input
+              id="weight-goal"
+              type="number"
+              inputMode="decimal"
+              min={20}
+              max={500}
+              step="0.1"
+              className="w-28"
+              value={settings.weightGoalKg ?? ""}
+              onChange={(e) =>
+                setSettings((s) => ({
+                  ...s,
+                  weightGoalKg: e.target.value ? Number(e.target.value) : null,
                 }))
               }
             />

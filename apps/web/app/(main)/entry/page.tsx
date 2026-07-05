@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EntryForm } from "@/components/entry/EntryForm";
 import { getSessionUser } from "@/lib/auth/session";
 import { getRepo } from "@/lib/db";
+import { getLatestQuranEntry } from "@/lib/quran";
 import { isValidDateString, todayInTimezone } from "@/lib/utils/dates";
 
 export const metadata: Metadata = { title: "Daily Entry" };
@@ -22,12 +23,20 @@ export default async function EntryPage({
       ? searchParams.date
       : today;
 
-  const entry = await getRepo().getEntry(user.id, date);
+  const repo = getRepo();
+  const [entry, previousEntries] = await Promise.all([
+    repo.getEntry(user.id, date),
+    repo.getEntries(user.id, "1970-01-01", date <= today ? date : today),
+  ]);
+  const previousQuranEntry = getLatestQuranEntry(
+    previousEntries.filter((item) => item.entryDate < date),
+  );
   return (
     <EntryForm
       key={date}
       date={date}
       initialEntry={entry}
+      previousQuranEntry={previousQuranEntry}
       isToday={date === today}
     />
   );

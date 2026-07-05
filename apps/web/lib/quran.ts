@@ -1,6 +1,24 @@
+import type { DailyEntry } from "@lifeos/shared-types";
+import { findJuz, findPage, getSurahMeta, meta, nextAyah } from "quran-meta/hafs";
+
 export interface QuranSurahOption {
   name: string;
   label: string;
+}
+
+export interface QuranReadingSequence {
+  surahNumber: number;
+  surah: string;
+  startAyah: number;
+  endAyah: number;
+  ayahs: number;
+  juz: number | null;
+  page: number | null;
+}
+
+export interface QuranProgressPoint {
+  date: string;
+  value: number | null;
 }
 
 export const QURAN_SURAH_OPTIONS: QuranSurahOption[] = [
@@ -117,6 +135,183 @@ export const QURAN_SURAH_OPTIONS: QuranSurahOption[] = [
 ];
 
 export const QURAN_RANGE_PRESETS = [5, 10, 25, 50, 75] as const;
+
+const QURAN_SURAH_INDEX = new Map(
+  QURAN_SURAH_OPTIONS.map((surah, index) => [surah.name, index + 1]),
+);
+
+export const QURAN_TOTAL_AYAHS = meta.numAyahs;
+
+export function getSurahNumber(name: string | null | undefined): number | null {
+  if (!name) return null;
+  return QURAN_SURAH_INDEX.get(name) ?? null;
+}
+
+export function getSurahName(surahNumber: number): string | null {
+  return QURAN_SURAH_OPTIONS[surahNumber - 1]?.name ?? null;
+}
+
+export function getLatestQuranEntry(entries: DailyEntry[]): DailyEntry | null {
+  for (let index = entries.length - 1; index >= 0; index -= 1) {
+    const entry = entries[index];
+    if (
+      entry.quranSurah &&
+      entry.quranStartAyah != null &&
+      entry.quranEndAyah != null
+    ) {
+      return entry;
+    }
+  }
+  return null;
+}
+
+export function getSequentialQuranReading(
+  previous: DailyEntry | null,
+  preferredAyahs = 75,
+): QuranReadingSequence | null {
+  if (
+    !previous?.quranSurah ||
+    previous.quranStartAyah == null ||
+    previous.quranEndAyah == null
+  ) {
+    return null;
+  }
+
+  const previousSurahNumber = getSurahNumber(previous.quranSurah);
+  if (!previousSurahNumber) return null;
+
+  const [nextSurahNumber, nextStartAyah] = nextAyah(
+    previousSurahNumber as never,
+    previous.quranEndAyah as never,
+  );
+  const nextSurahMeta = getSurahMeta(nextSurahNumber as never);
+  const endAyah = Math.min(
+    nextSurahMeta.ayahCount,
+    nextStartAyah + Math.max(1, preferredAyahs) - 1,
+  );
+
+  return {
+    surahNumber: nextSurahNumber,
+    surah: getSurahName(nextSurahNumber) ?? previous.quranSurah,
+    startAyah: nextStartAyah,
+    endAyah,
+    ayahs: endAyah - nextStartAyah + 1,
+    juz: findJuz(nextSurahNumber as never, nextStartAyah as never),
+    page: findPage(nextSurahNumber as never, nextStartAyah as never),
+  };
+}
+
+export function getQuranAyahProgress(entries: DailyEntry[]): number {
+  return entries.reduce((sum, entry) => sum + (entry.quranAyahs ?? 0), 0);
+}
+
+export function buildQuranProgressSeries(
+  entries: DailyEntry[],
+  dates: string[],
+): QuranProgressPoint[] {
+  const byDate = new Map<string, DailyEntry[]>();
+  for (const entry of entries) {
+    const list = byDate.get(entry.entryDate) ?? [];
+    list.push(entry);
+    byDate.set(entry.entryDate, list);
+  }
+
+  const firstDate = dates[0];
+  let runningTotal = entries
+    .filter((entry) => entry.entryDate < firstDate)
+    .reduce((sum, entry) => sum + (entry.quranAyahs ?? 0), 0);
+
+  return dates.map((date) => {
+    for (const entry of byDate.get(date) ?? []) {
+      runningTotal += entry.quranAyahs ?? 0;
+    }
+
+    return {
+      date,
+      value:
+        runningTotal > 0
+          ? Math.min(100, Math.round((runningTotal / QURAN_TOTAL_AYAHS) * 100))
+          : null,
+    };
+  });
+}
+
+export function validateSequentialQuranReading(
+  current: Pick<
+    DailyEntry,
+    | "quranAyahs"
+    | "quranSurah"
+    | "quranStartAyah"
+    | "quranEndAyah"
+    | "quranJuz"
+    | "quranPage"
+  >,
+  previous: DailyEntry | null,
+): void {
+  const anyFieldSet =
+    current.quranAyahs != null ||
+    current.quranSurah != null ||
+    current.quranStartAyah != null ||
+    current.quranEndAyah != null ||
+    current.quranJuz != null ||
+    current.quranPage != null;
+
+  if (!anyFieldSet) return;
+
+  if (
+    !current.quranSurah ||
+    current.quranStartAyah == null ||
+    current.quranEndAyah == null
+  ) {
+    throw new Error("Set a Quran surah and ayah range together.");
+  }
+
+  const surahNumber = getSurahNumber(current.quranSurah);
+  if (!surahNumber) {
+    throw new Error("Choose a valid Quran surah.");
+  }
+
+  const surahMeta = getSurahMeta(surahNumber as never);
+  if (current.quranStartAyah < 1 || current.quranEndAyah < current.quranStartAyah) {
+    throw new Error("Quran ayah range must move forward.");
+  }
+  if (current.quranEndAyah > surahMeta.ayahCount) {
+    throw new Error(
+      `${current.quranSurah} only has ${surahMeta.ayahCount} ayahs in this riwaya.`,
+    );
+  }
+
+  const expected = getSequentialQuranReading(previous, previous?.quranAyahs ?? 75);
+  if (!expected) return;
+
+  if (
+    expected.surahNumber !== surahNumber ||
+    expected.startAyah !== current.quranStartAyah
+  ) {
+    throw new Error(
+      `Quran must continue from ${expected.surah} ayah ${expected.startAyah}.`,
+    );
+  }
+
+  const actualAyahs = current.quranEndAyah - current.quranStartAyah + 1;
+  if (current.quranAyahs != null && current.quranAyahs !== actualAyahs) {
+    throw new Error("Quran ayah count must match the selected range.");
+  }
+
+  if (
+    current.quranJuz != null &&
+    current.quranJuz !== findJuz(surahNumber as never, current.quranStartAyah as never)
+  ) {
+    throw new Error("Quran juz must match the selected range.");
+  }
+
+  if (
+    current.quranPage != null &&
+    current.quranPage !== findPage(surahNumber as never, current.quranStartAyah as never)
+  ) {
+    throw new Error("Quran page must match the selected range.");
+  }
+}
 
 export function summarizeQuranReading(params: {
   surah?: string | null;

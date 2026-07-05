@@ -8,9 +8,14 @@ export const dynamic = "force-dynamic";
 
 export const GET = withErrorHandling(async () => {
   const user = await requireUser();
-  const { calorieTarget, proteinTarget, gymDaysPerWeek } =
+  const { calorieTarget, proteinTarget, gymDaysPerWeek, weightGoalKg } =
     await getRepo().getSettings(user.id);
-  return NextResponse.json({ calorieTarget, proteinTarget, gymDaysPerWeek });
+  return NextResponse.json({
+    calorieTarget,
+    proteinTarget,
+    gymDaysPerWeek,
+    weightGoalKg,
+  });
 });
 
 export const PUT = withErrorHandling(async (request: NextRequest) => {

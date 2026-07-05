@@ -7,8 +7,19 @@ import type {
 import { getRepo } from "@/lib/db";
 import { decryptForUser } from "@/lib/encryption/server";
 import { computeStreaks, dailyScore, type StreakDay } from "@/lib/scoring";
+import {
+  buildQuranProgressSeries,
+  getLatestQuranEntry,
+  getQuranAyahProgress,
+  summarizeQuranReading,
+} from "@/lib/quran";
 import { trailingPeriodScore } from "@/lib/services/period-scoring";
 import { dateRange, shiftDate, todayInTimezone } from "@/lib/utils/dates";
+
+export interface TrendPoint {
+  date: string;
+  value: number | null;
+}
 
 export interface DashboardData {
   today: string;
@@ -23,6 +34,17 @@ export interface DashboardData {
     gym: (number | null)[];
     productivity: (number | null)[];
   };
+  weight: {
+    currentKg: number | null;
+    goalKg: number | null;
+    trend: TrendPoint[];
+  };
+  quran: {
+    progressPercent: number | null;
+    totalAyahsRead: number;
+    trend: TrendPoint[];
+    latestReading: string | null;
+  };
   streaks: Streaks;
   week: Awaited<ReturnType<typeof trailingPeriodScore>>;
   latestInsight:
@@ -36,14 +58,20 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
   const repo = getRepo();
   const today = todayInTimezone(user.timezone);
   const from = shiftDate(today, -41);
+  const allFrom = "1970-01-01";
 
-  const [entries, settings, week] = await Promise.all([
-    repo.getEntries(user.id, from, today),
+  const [allEntries, settings, week] = await Promise.all([
+    repo.getEntries(user.id, allFrom, today),
     repo.getSettings(user.id),
     trailingPeriodScore(user, 7),
   ]);
 
+  const entries = allEntries.filter(
+    (entry) => entry.entryDate >= from && entry.entryDate <= today,
+  );
+
   const byDate = new Map(entries.map((e) => [e.entryDate, e]));
+  const allByDate = new Map(allEntries.map((e) => [e.entryDate, e]));
   const todayEntry = byDate.get(today) ?? null;
 
   const todayResult = todayEntry
@@ -69,6 +97,17 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
     return dailyScore({ ...entry, prayers: entry.prayers, gym: entry.gym }, settings)
       .categories;
   });
+
+  const quranTrend = buildQuranProgressSeries(allEntries, sparkDates);
+  const quranLatestEntry = getLatestQuranEntry(allEntries);
+  const quranProgressPercent = quranTrend[quranTrend.length - 1]?.value ?? null;
+  const totalAyahsRead = getQuranAyahProgress(allEntries);
+
+  const latestWeightEntry = [...allEntries].reverse().find((entry) => entry.weightKg != null);
+  const weightTrend: TrendPoint[] = sparkDates.map((date) => ({
+    date,
+    value: allByDate.get(date)?.weightKg ?? null,
+  }));
 
   const streakDays: StreakDay[] = dateRange(from, today).map((date) => ({
     date,
@@ -129,6 +168,25 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
     todayScore: todayResult.daily,
     todayCategories: todayResult.categories,
     aiProfile,
+    weight: {
+      currentKg: latestWeightEntry?.weightKg ?? null,
+      goalKg: settings.weightGoalKg ?? null,
+      trend: weightTrend,
+    },
+    quran: {
+      progressPercent: quranProgressPercent,
+      totalAyahsRead,
+      trend: quranTrend,
+      latestReading: quranLatestEntry
+        ? summarizeQuranReading({
+            surah: quranLatestEntry.quranSurah,
+            startAyah: quranLatestEntry.quranStartAyah,
+            endAyah: quranLatestEntry.quranEndAyah,
+            juz: quranLatestEntry.quranJuz,
+            page: quranLatestEntry.quranPage,
+          })
+        : null,
+    },
     sparklines: {
       dates: sparkDates,
       nutrition: sparkScores.map((s) => s?.nutrition ?? null),

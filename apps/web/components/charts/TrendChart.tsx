@@ -8,6 +8,7 @@ import {
   AreaChart,
   CartesianGrid,
   ResponsiveContainer,
+  ReferenceLine,
   Tooltip,
   XAxis,
   YAxis,
@@ -24,6 +25,9 @@ interface TrendChartProps {
   color?: string;
   height?: number;
   yDomain?: [number, number];
+  referenceValue?: number | null;
+  referenceLabel?: string;
+  referenceColor?: string;
   className?: string;
 }
 
@@ -32,6 +36,9 @@ export function TrendChart({
   color = "#6366F1",
   height = 220,
   yDomain = [0, 100],
+  referenceValue,
+  referenceLabel,
+  referenceColor = "hsl(var(--accent-success))",
   className,
 }: TrendChartProps) {
   const gradientId = useId();
@@ -88,6 +95,14 @@ export function TrendChart({
             dot={false}
             activeDot={{ r: 4, strokeWidth: 0 }}
           />
+          {referenceValue != null && (
+            <ReferenceLine
+              y={referenceValue}
+              stroke={referenceColor}
+              strokeDasharray="4 4"
+              label={referenceLabel}
+            />
+          )}
         </AreaChart>
       </ResponsiveContainer>
     </div>

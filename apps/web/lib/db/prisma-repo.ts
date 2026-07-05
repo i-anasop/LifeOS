@@ -178,6 +178,7 @@ export class PrismaRepo implements Repo {
       calorieTarget: settings.calorieTarget,
       proteinTarget: settings.proteinTarget,
       gymDaysPerWeek: settings.gymDaysPerWeek,
+      weightGoalKg: settings.weightGoalKg == null ? null : Number(settings.weightGoalKg),
     };
   }
 

@@ -114,6 +114,7 @@ export interface UserSettings {
   calorieTarget?: number | null;
   proteinTarget?: number | null;
   gymDaysPerWeek?: number | null;
+  weightGoalKg?: number | null;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -125,6 +126,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   calorieTarget: 2500,
   proteinTarget: 120,
   gymDaysPerWeek: 5,
+  weightGoalKg: null,
 };
 
 export interface CategoryScores {

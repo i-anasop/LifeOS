@@ -6,16 +6,19 @@
 import { motion } from "framer-motion";
 import {
   ArrowRight,
+  BookOpen,
   Brain,
   BrainCircuit,
   Dumbbell,
   Moon,
   PencilLine,
+  Scale,
   UtensilsCrossed,
 } from "lucide-react";
 import Link from "next/link";
 import { InsightCard } from "@/components/ai/InsightCard";
 import { Sparkline } from "@/components/charts/Sparkline";
+import { TrendChart } from "@/components/charts/TrendChart";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { DashboardData } from "@/lib/services/dashboard";
@@ -74,6 +77,18 @@ export function DashboardView({
     },
   ];
 
+  const weightValues = data.weight.trend.map((point) => point.value).filter(
+    (value): value is number => value != null,
+  );
+  const weightMin = weightValues.length
+    ? Math.max(0, Math.min(...weightValues, data.weight.goalKg ?? Number.POSITIVE_INFINITY) - 1)
+    : 0;
+  const weightMax = weightValues.length
+    ? Math.max(...weightValues, data.weight.goalKg ?? 0) + 1
+    : (data.weight.goalKg ?? 0) + 1;
+
+  const quranProgress = data.quran.progressPercent ?? 0;
+
   return (
     <div className="space-y-6">
       {/* Greeting + ScoreRing */}
@@ -103,12 +118,108 @@ export function DashboardView({
         )}
       </motion.section>
 
+      <section className="grid gap-3 lg:grid-cols-2">
+        <motion.div variants={stagger} initial="initial" animate="animate" custom={1}>
+          <Card className="overflow-hidden p-5">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-border bg-surface-elevated/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-secondary">
+                  <Scale className="h-3.5 w-3.5 text-accent-primary" />
+                  Weight
+                </div>
+                <h2 className="font-display text-lg font-semibold tracking-tight">
+                  Current vs goal
+                </h2>
+                <p className="mt-1 text-sm text-text-secondary">
+                  {data.weight.currentKg != null
+                    ? `${data.weight.currentKg.toFixed(1)} kg currently logged`
+                    : "Log your weight in Nutrition to start the trend."}
+                </p>
+              </div>
+              <Button asChild variant="ghost" size="icon" aria-label="Open entry">
+                <Link href="/entry">
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+              </Button>
+            </div>
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-widest text-text-secondary">
+                  Goal
+                </p>
+                <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
+                  {data.weight.goalKg != null ? `${data.weight.goalKg.toFixed(1)} kg` : "Set one"}
+                </p>
+              </div>
+              <p className="text-xs text-text-secondary">
+                {data.weight.currentKg != null && data.weight.goalKg != null
+                  ? `${(data.weight.currentKg - data.weight.goalKg).toFixed(1)} kg from target`
+                  : "Use Settings to add a target"}
+              </p>
+            </div>
+            <TrendChart
+              data={data.weight.trend}
+              color="#10B981"
+              height={180}
+              yDomain={[weightMin, weightMax]}
+              referenceValue={data.weight.goalKg ?? null}
+              referenceLabel={data.weight.goalKg != null ? "Goal" : undefined}
+            />
+          </Card>
+        </motion.div>
+
+        <motion.div variants={stagger} initial="initial" animate="animate" custom={2}>
+          <Card className="overflow-hidden p-5">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-border bg-surface-elevated/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-secondary">
+                  <BookOpen className="h-3.5 w-3.5 text-accent-success" />
+                  Quran
+                </div>
+                <h2 className="font-display text-lg font-semibold tracking-tight">
+                  Sequential reading
+                </h2>
+                <p className="mt-1 text-sm text-text-secondary">
+                  {data.quran.latestReading ?? "Start your first reading to unlock the sequence."}
+                </p>
+              </div>
+              <Button asChild variant="ghost" size="icon" aria-label="Open daily entry">
+                <Link href="/entry">
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+              </Button>
+            </div>
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-widest text-text-secondary">
+                  Progress
+                </p>
+                <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
+                  {quranProgress}%
+                </p>
+              </div>
+              <p className="text-xs text-text-secondary">
+                {data.quran.totalAyahsRead.toLocaleString()} ayahs logged
+              </p>
+            </div>
+            <TrendChart
+              data={data.quran.trend}
+              color="#22C55E"
+              height={180}
+              yDomain={[0, 100]}
+              referenceValue={100}
+              referenceLabel="100%"
+            />
+          </Card>
+        </motion.div>
+      </section>
+
       {/* Streaks */}
       <motion.section
         variants={stagger}
         initial="initial"
         animate="animate"
-        custom={1}
+        custom={3}
         className="flex flex-wrap justify-center gap-2"
       >
         <StreakBadge count={data.streaks.logging} label="logging" />
@@ -117,7 +228,7 @@ export function DashboardView({
       </motion.section>
 
       {/* Latest AI insight */}
-      <motion.section variants={stagger} initial="initial" animate="animate" custom={2}>
+      <motion.section variants={stagger} initial="initial" animate="animate" custom={4}>
         <InsightCard
           content={data.latestInsight?.content ?? null}
           date={data.latestInsight?.date}
@@ -127,7 +238,7 @@ export function DashboardView({
 
       {/* What LifeOS knows about you (AI long-term profile) */}
       {data.aiProfile && (
-        <motion.section variants={stagger} initial="initial" animate="animate" custom={3}>
+        <motion.section variants={stagger} initial="initial" animate="animate" custom={5}>
           <Card className="p-5">
             <div className="mb-2 flex items-center gap-2">
               <BrainCircuit className="h-4 w-4 text-accent-primary" />
@@ -150,7 +261,7 @@ export function DashboardView({
             variants={stagger}
             initial="initial"
             animate="animate"
-            custom={3 + i}
+            custom={6 + i}
           >
             <Card className="flex h-full flex-col gap-3 p-4">
               <div className="flex items-center justify-between">
@@ -174,7 +285,7 @@ export function DashboardView({
       </section>
 
       {/* This Week summary */}
-      <motion.section variants={stagger} initial="initial" animate="animate" custom={7}>
+      <motion.section variants={stagger} initial="initial" animate="animate" custom={10}>
         <Card className="flex items-center justify-between p-5">
           <div>
             <p className="text-xs font-medium uppercase tracking-widest text-text-secondary">

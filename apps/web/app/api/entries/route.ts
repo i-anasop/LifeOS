@@ -3,6 +3,10 @@ import { withErrorHandling } from "@/lib/api";
 import { requireUser } from "@/lib/auth/session";
 import { getRepo } from "@/lib/db";
 import { dailyScore } from "@/lib/scoring";
+import {
+  getLatestQuranEntry,
+  validateSequentialQuranReading,
+} from "@/lib/quran";
 import { dailyEntryInputSchema, dateSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +17,15 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const input = dailyEntryInputSchema.parse(await request.json());
 
   const repo = getRepo();
+  const previousEntries = await repo.getEntries(
+    user.id,
+    "1970-01-01",
+    new Date(new Date(`${input.entryDate}T00:00:00Z`).getTime() - 86_400_000)
+      .toISOString()
+      .slice(0, 10),
+  );
+  validateSequentialQuranReading(input, getLatestQuranEntry(previousEntries));
+
   const settings = await repo.getSettings(user.id);
   const { daily, categories } = dailyScore(
     { ...input, prayers: input.prayers, gym: input.gym },
