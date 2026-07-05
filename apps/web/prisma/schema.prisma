@@ -66,6 +66,11 @@ model DailyEntry {
 
   // learning
   quranAyahs      Int? @map("quran_ayahs")
+  quranSurah      String? @map("quran_surah")
+  quranStartAyah  Int? @map("quran_start_ayah")
+  quranEndAyah    Int? @map("quran_end_ayah")
+  quranJuz        Int? @map("quran_juz")
+  quranPage       Int? @map("quran_page")
   arabicMinutes   Int? @map("arabic_minutes")
   tajweedMinutes  Int? @map("tajweed_minutes")
   aiMinutes       Int? @map("ai_minutes")

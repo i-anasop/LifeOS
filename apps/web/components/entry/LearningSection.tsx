@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils/cn";
 
 type LearningFields = Pick<
   DailyEntryInput,
-  "quranAyahs" | "arabicMinutes" | "tajweedMinutes" | "aiMinutes"
+  "arabicMinutes" | "tajweedMinutes" | "aiMinutes"
 >;
 
 interface LearningSectionProps {
@@ -26,7 +26,6 @@ interface FieldDef {
 }
 
 const FIELDS: FieldDef[] = [
-  { key: "quranAyahs", label: "Quran", placeholder: "12", unit: "ayahs", step: 1 },
   { key: "arabicMinutes", label: "Arabic", placeholder: "30", unit: "min", step: 5 },
   { key: "tajweedMinutes", label: "Tajweed", placeholder: "20", unit: "min", step: 5 },
   { key: "aiMinutes", label: "AI", placeholder: "15", unit: "min", step: 5 },
@@ -35,17 +34,17 @@ const FIELDS: FieldDef[] = [
 const PRESETS: { label: string; values: Partial<LearningFields> }[] = [
   {
     label: "Light",
-    values: { quranAyahs: 5, arabicMinutes: 15, tajweedMinutes: 10, aiMinutes: 10 },
+    values: { arabicMinutes: 15, tajweedMinutes: 10, aiMinutes: 10 },
   },
   {
     label: "Balanced",
-    values: { quranAyahs: 10, arabicMinutes: 20, tajweedMinutes: 15, aiMinutes: 15 },
+    values: { arabicMinutes: 20, tajweedMinutes: 15, aiMinutes: 15 },
   },
   {
     label: "Deep",
-    values: { quranAyahs: 20, arabicMinutes: 30, tajweedMinutes: 20, aiMinutes: 30 },
+    values: { arabicMinutes: 30, tajweedMinutes: 20, aiMinutes: 30 },
   },
-  { label: "Reset", values: { quranAyahs: null, arabicMinutes: null, tajweedMinutes: null, aiMinutes: null } },
+  { label: "Reset", values: { arabicMinutes: null, tajweedMinutes: null, aiMinutes: null } },
 ];
 
 export function LearningSection({ value, onChange }: LearningSectionProps) {

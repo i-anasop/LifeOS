@@ -82,6 +82,11 @@ export interface DailyEntry {
 
   // learning
   quranAyahs?: number | null;
+  quranSurah?: string | null;
+  quranStartAyah?: number | null;
+  quranEndAyah?: number | null;
+  quranJuz?: number | null;
+  quranPage?: number | null;
   arabicMinutes?: number | null;
   tajweedMinutes?: number | null;
   aiMinutes?: number | null;

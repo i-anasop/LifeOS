@@ -1,0 +1,137 @@
+export interface QuranSurahOption {
+  name: string;
+  label: string;
+}
+
+export const QURAN_SURAH_OPTIONS: QuranSurahOption[] = [
+  { name: "Al-Fatiha", label: "Al-Fatiha" },
+  { name: "Al-Baqarah", label: "Al-Baqarah" },
+  { name: "Ali 'Imran", label: "Ali 'Imran" },
+  { name: "An-Nisa", label: "An-Nisa" },
+  { name: "Al-Ma'idah", label: "Al-Ma'idah" },
+  { name: "Al-An'am", label: "Al-An'am" },
+  { name: "Al-A'raf", label: "Al-A'raf" },
+  { name: "Al-Anfal", label: "Al-Anfal" },
+  { name: "At-Tawbah", label: "At-Tawbah" },
+  { name: "Yunus", label: "Yunus" },
+  { name: "Hud", label: "Hud" },
+  { name: "Yusuf", label: "Yusuf" },
+  { name: "Ar-Ra'd", label: "Ar-Ra'd" },
+  { name: "Ibrahim", label: "Ibrahim" },
+  { name: "Al-Hijr", label: "Al-Hijr" },
+  { name: "An-Nahl", label: "An-Nahl" },
+  { name: "Al-Isra", label: "Al-Isra" },
+  { name: "Al-Kahf", label: "Al-Kahf" },
+  { name: "Maryam", label: "Maryam" },
+  { name: "Ta-Ha", label: "Ta-Ha" },
+  { name: "Al-Anbiya", label: "Al-Anbiya" },
+  { name: "Al-Hajj", label: "Al-Hajj" },
+  { name: "Al-Mu'minun", label: "Al-Mu'minun" },
+  { name: "An-Nur", label: "An-Nur" },
+  { name: "Al-Furqan", label: "Al-Furqan" },
+  { name: "Ash-Shu'ara", label: "Ash-Shu'ara" },
+  { name: "An-Naml", label: "An-Naml" },
+  { name: "Al-Qasas", label: "Al-Qasas" },
+  { name: "Ar-Rum", label: "Ar-Rum" },
+  { name: "Luqman", label: "Luqman" },
+  { name: "As-Sajdah", label: "As-Sajdah" },
+  { name: "Yasin", label: "Yasin" },
+  { name: "As-Saffat", label: "As-Saffat" },
+  { name: "Sad", label: "Sad" },
+  { name: "Az-Zumar", label: "Az-Zumar" },
+  { name: "Ghafir", label: "Ghafir" },
+  { name: "Fussilat", label: "Fussilat" },
+  { name: "Ash-Shura", label: "Ash-Shura" },
+  { name: "Az-Zukhruf", label: "Az-Zukhruf" },
+  { name: "Ad-Dukhan", label: "Ad-Dukhan" },
+  { name: "Al-Jathiyah", label: "Al-Jathiyah" },
+  { name: "Al-Ahqaf", label: "Al-Ahqaf" },
+  { name: "Muhammad", label: "Muhammad" },
+  { name: "Al-Fath", label: "Al-Fath" },
+  { name: "Al-Hujurat", label: "Al-Hujurat" },
+  { name: "Qaf", label: "Qaf" },
+  { name: "Adh-Dhariyat", label: "Adh-Dhariyat" },
+  { name: "At-Tur", label: "At-Tur" },
+  { name: "An-Najm", label: "An-Najm" },
+  { name: "Al-Qamar", label: "Al-Qamar" },
+  { name: "Ar-Rahman", label: "Ar-Rahman" },
+  { name: "Al-Waqi'ah", label: "Al-Waqi'ah" },
+  { name: "Al-Hadid", label: "Al-Hadid" },
+  { name: "Al-Mujadila", label: "Al-Mujadila" },
+  { name: "Al-Hashr", label: "Al-Hashr" },
+  { name: "Al-Mumtahanah", label: "Al-Mumtahanah" },
+  { name: "As-Saff", label: "As-Saff" },
+  { name: "Al-Jumu'ah", label: "Al-Jumu'ah" },
+  { name: "Al-Munafiqun", label: "Al-Munafiqun" },
+  { name: "At-Taghabun", label: "At-Taghabun" },
+  { name: "At-Talaq", label: "At-Talaq" },
+  { name: "At-Tahrim", label: "At-Tahrim" },
+  { name: "Al-Mulk", label: "Al-Mulk" },
+  { name: "Al-Qalam", label: "Al-Qalam" },
+  { name: "Al-Haqqah", label: "Al-Haqqah" },
+  { name: "Al-Ma'arij", label: "Al-Ma'arij" },
+  { name: "Nuh", label: "Nuh" },
+  { name: "Al-Jinn", label: "Al-Jinn" },
+  { name: "Al-Muzzammil", label: "Al-Muzzammil" },
+  { name: "Al-Muddaththir", label: "Al-Muddaththir" },
+  { name: "Al-Qiyamah", label: "Al-Qiyamah" },
+  { name: "Al-Insan", label: "Al-Insan" },
+  { name: "Al-Mursalat", label: "Al-Mursalat" },
+  { name: "An-Naba", label: "An-Naba" },
+  { name: "An-Nazi'at", label: "An-Nazi'at" },
+  { name: "Abasa", label: "Abasa" },
+  { name: "At-Takwir", label: "At-Takwir" },
+  { name: "Al-Infitar", label: "Al-Infitar" },
+  { name: "Al-Mutaffifin", label: "Al-Mutaffifin" },
+  { name: "Al-Inshiqaq", label: "Al-Inshiqaq" },
+  { name: "Al-Buruj", label: "Al-Buruj" },
+  { name: "At-Tariq", label: "At-Tariq" },
+  { name: "Al-A'la", label: "Al-A'la" },
+  { name: "Al-Ghashiyah", label: "Al-Ghashiyah" },
+  { name: "Al-Fajr", label: "Al-Fajr" },
+  { name: "Al-Balad", label: "Al-Balad" },
+  { name: "Ash-Shams", label: "Ash-Shams" },
+  { name: "Al-Layl", label: "Al-Layl" },
+  { name: "Ad-Duha", label: "Ad-Duha" },
+  { name: "Ash-Sharh", label: "Ash-Sharh" },
+  { name: "At-Tin", label: "At-Tin" },
+  { name: "Al-Alaq", label: "Al-Alaq" },
+  { name: "Al-Qadr", label: "Al-Qadr" },
+  { name: "Al-Bayyinah", label: "Al-Bayyinah" },
+  { name: "Az-Zalzalah", label: "Az-Zalzalah" },
+  { name: "Al-Adiyat", label: "Al-Adiyat" },
+  { name: "Al-Qari'ah", label: "Al-Qari'ah" },
+  { name: "At-Takathur", label: "At-Takathur" },
+  { name: "Al-Asr", label: "Al-Asr" },
+  { name: "Al-Humazah", label: "Al-Humazah" },
+  { name: "Al-Fil", label: "Al-Fil" },
+  { name: "Quraysh", label: "Quraysh" },
+  { name: "Al-Ma'un", label: "Al-Ma'un" },
+  { name: "Al-Kawthar", label: "Al-Kawthar" },
+  { name: "Al-Kafirun", label: "Al-Kafirun" },
+  { name: "An-Nasr", label: "An-Nasr" },
+  { name: "Al-Masad", label: "Al-Masad" },
+  { name: "Al-Ikhlas", label: "Al-Ikhlas" },
+  { name: "Al-Falaq", label: "Al-Falaq" },
+  { name: "An-Nas", label: "An-Nas" },
+];
+
+export const QURAN_RANGE_PRESETS = [5, 10, 25, 50, 75] as const;
+
+export function summarizeQuranReading(params: {
+  surah?: string | null;
+  startAyah?: number | null;
+  endAyah?: number | null;
+  juz?: number | null;
+  page?: number | null;
+}): string | null {
+  const { surah, startAyah, endAyah, juz, page } = params;
+  const pieces: string[] = [];
+  if (surah) pieces.push(surah);
+  if (startAyah != null && endAyah != null) pieces.push(`ayah ${startAyah}-${endAyah}`);
+  else if (startAyah != null) pieces.push(`ayah ${startAyah}`);
+  if (juz != null) pieces.push(`juz ${juz}`);
+  if (page != null) pieces.push(`page ${page}`);
+  if (!pieces.length) return null;
+  return pieces.join(" · ");
+}

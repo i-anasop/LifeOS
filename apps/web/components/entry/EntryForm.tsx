@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { decryptText, encryptText } from "@/lib/encryption/client";
+import { summarizeQuranReading } from "@/lib/quran";
 import { useKeyStore } from "@/lib/encryption/key-store";
 import { formatDisplayDate, shiftDate } from "@/lib/utils/dates";
 import { CategoryCard } from "./CategoryCard";
@@ -43,6 +44,7 @@ import { MoodSelector } from "./MoodSelector";
 import { NutritionSection } from "./NutritionSection";
 import { PrayerSection } from "./PrayerSection";
 import { ProductivitySection } from "./ProductivitySection";
+import { QuranSection } from "./QuranSection";
 import { VoiceDictation } from "./VoiceDictation";
 
 interface EntryFormProps {
@@ -82,6 +84,11 @@ function toInput(date: string, entry: DailyEntry | null): DailyEntryInput {
     goalsCompleted: entry?.goalsCompleted ?? null,
     goalsTotal: entry?.goalsTotal ?? null,
     quranAyahs: entry?.quranAyahs ?? null,
+    quranSurah: entry?.quranSurah ?? null,
+    quranStartAyah: entry?.quranStartAyah ?? null,
+    quranEndAyah: entry?.quranEndAyah ?? null,
+    quranJuz: entry?.quranJuz ?? null,
+    quranPage: entry?.quranPage ?? null,
     arabicMinutes: entry?.arabicMinutes ?? null,
     tajweedMinutes: entry?.tajweedMinutes ?? null,
     aiMinutes: entry?.aiMinutes ?? null,
@@ -166,6 +173,13 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
             : "Missed"
         : null,
       mood: form.mood ? form.mood.replace("_", " ") : null,
+      quran: summarizeQuranReading({
+        surah: form.quranSurah,
+        startAyah: form.quranStartAyah,
+        endAyah: form.quranEndAyah,
+        juz: form.quranJuz,
+        page: form.quranPage,
+      }),
       productivity:
         form.focusScore || form.goalsTotal
           ? [
@@ -177,9 +191,8 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
               .join(" · ")
           : null,
       learning:
-        form.quranAyahs || form.arabicMinutes || form.tajweedMinutes || form.aiMinutes
+        form.arabicMinutes || form.tajweedMinutes || form.aiMinutes
           ? [
-              form.quranAyahs != null && `Quran ${form.quranAyahs} ayahs`,
               form.arabicMinutes != null && `Arabic ${form.arabicMinutes} min`,
               form.tajweedMinutes != null && `Tajweed ${form.tajweedMinutes} min`,
               form.aiMinutes != null && `AI ${form.aiMinutes} min`,
@@ -305,7 +318,7 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
 
       <Accordion
         type="multiple"
-        defaultValue={["nutrition", "prayers", "gym", "mood", "learning"]}
+        defaultValue={["nutrition", "prayers", "gym", "mood", "quran", "learning"]}
         className="space-y-3"
       >
         <CategoryCard
@@ -359,6 +372,20 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
           <MoodSelector
             value={form.mood as Mood | null}
             onChange={(mood) => patch({ mood })}
+          />
+        </CategoryCard>
+
+        <CategoryCard
+          value="quran"
+          title="Quran"
+          icon={BookOpen}
+          iconClassName="text-accent-success"
+          summary={summaries.quran}
+          filled={!!summaries.quran}
+        >
+          <QuranSection
+            value={form}
+            onChange={patch}
           />
         </CategoryCard>
 

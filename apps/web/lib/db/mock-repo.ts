@@ -20,6 +20,7 @@ import {
   type UserSettings,
 } from "@lifeos/shared-types";
 import { randomUUID } from "node:crypto";
+import { QURAN_SURAH_OPTIONS } from "@/lib/quran";
 import { encryptForUser } from "@/lib/encryption/server";
 import { dailyScore } from "@/lib/scoring";
 import { shiftDate, todayInTimezone } from "@/lib/utils/dates";
@@ -135,7 +136,12 @@ function seedEntries(): DailyEntry[] {
       focusScore: Math.max(1, Math.min(10, Math.round(3 + discipline * 5 + rand() * 2))),
       goalsCompleted,
       goalsTotal,
-      quranAyahs: Math.round(discipline * 20 + rand() * 8),
+      quranSurah: QURAN_SURAH_OPTIONS[Math.floor(rand() * QURAN_SURAH_OPTIONS.length)]?.name ?? "Al-Baqarah",
+      quranStartAyah: 1,
+      quranEndAyah: Math.max(1, Math.round(15 + discipline * 60 + rand() * 10)),
+      quranJuz: 1 + Math.floor(rand() * 3),
+      quranPage: 1 + Math.floor(rand() * 30),
+      quranAyahs: Math.max(1, Math.round(15 + discipline * 60 + rand() * 10)),
       arabicMinutes: Math.round(rand() * 45),
       tajweedMinutes: Math.round(rand() * 30),
       aiMinutes: Math.round(rand() * 60),
