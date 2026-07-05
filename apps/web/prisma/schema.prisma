@@ -64,6 +64,12 @@ model DailyEntry {
   goalsCompleted  Int? @map("goals_completed")
   goalsTotal      Int? @map("goals_total")
 
+  // learning
+  quranAyahs      Int? @map("quran_ayahs")
+  arabicMinutes   Int? @map("arabic_minutes")
+  tajweedMinutes  Int? @map("tajweed_minutes")
+  aiMinutes       Int? @map("ai_minutes")
+
   // scoring
   dailyScore Int? @map("daily_score")
 

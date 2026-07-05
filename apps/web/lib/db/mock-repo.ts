@@ -135,6 +135,10 @@ function seedEntries(): DailyEntry[] {
       focusScore: Math.max(1, Math.min(10, Math.round(3 + discipline * 5 + rand() * 2))),
       goalsCompleted,
       goalsTotal,
+      quranAyahs: Math.round(discipline * 20 + rand() * 8),
+      arabicMinutes: Math.round(rand() * 45),
+      tajweedMinutes: Math.round(rand() * 30),
+      aiMinutes: Math.round(rand() * 60),
       prayers,
       gym: {
         status: gymStatus,

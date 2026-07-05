@@ -71,6 +71,10 @@ function toDomain(entry: EntryWithRelations): DailyEntry {
     focusScore: entry.focusScore,
     goalsCompleted: entry.goalsCompleted,
     goalsTotal: entry.goalsTotal,
+    quranAyahs: entry.quranAyahs,
+    arabicMinutes: entry.arabicMinutes,
+    tajweedMinutes: entry.tajweedMinutes,
+    aiMinutes: entry.aiMinutes,
     prayers: entry.prayers.map(
       (p): PrayerLog => ({
         prayerName: p.prayerName as PrayerLog["prayerName"],
@@ -208,6 +212,10 @@ export class PrismaRepo implements Repo {
       focusScore: input.focusScore ?? null,
       goalsCompleted: input.goalsCompleted ?? null,
       goalsTotal: input.goalsTotal ?? null,
+      quranAyahs: input.quranAyahs ?? null,
+      arabicMinutes: input.arabicMinutes ?? null,
+      tajweedMinutes: input.tajweedMinutes ?? null,
+      aiMinutes: input.aiMinutes ?? null,
       dailyScore,
     };
 

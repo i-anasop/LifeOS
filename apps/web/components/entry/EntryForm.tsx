@@ -15,6 +15,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Brain,
   CopyPlus,
+  BookOpen,
   Dumbbell,
   History,
   Loader2,
@@ -37,6 +38,7 @@ import { useKeyStore } from "@/lib/encryption/key-store";
 import { formatDisplayDate, shiftDate } from "@/lib/utils/dates";
 import { CategoryCard } from "./CategoryCard";
 import { GymSection } from "./GymSection";
+import { LearningSection } from "./LearningSection";
 import { MoodSelector } from "./MoodSelector";
 import { NutritionSection } from "./NutritionSection";
 import { PrayerSection } from "./PrayerSection";
@@ -79,6 +81,10 @@ function toInput(date: string, entry: DailyEntry | null): DailyEntryInput {
     focusScore: entry?.focusScore ?? null,
     goalsCompleted: entry?.goalsCompleted ?? null,
     goalsTotal: entry?.goalsTotal ?? null,
+    quranAyahs: entry?.quranAyahs ?? null,
+    arabicMinutes: entry?.arabicMinutes ?? null,
+    tajweedMinutes: entry?.tajweedMinutes ?? null,
+    aiMinutes: entry?.aiMinutes ?? null,
     prayers: entry?.prayers ?? [],
     gym: entry?.gym ?? null,
   };
@@ -166,6 +172,17 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
               form.focusScore && `focus ${form.focusScore}/10`,
               form.goalsTotal != null &&
                 `${form.goalsCompleted ?? 0}/${form.goalsTotal} goals`,
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : null,
+      learning:
+        form.quranAyahs || form.arabicMinutes || form.tajweedMinutes || form.aiMinutes
+          ? [
+              form.quranAyahs != null && `Quran ${form.quranAyahs} ayahs`,
+              form.arabicMinutes != null && `Arabic ${form.arabicMinutes} min`,
+              form.tajweedMinutes != null && `Tajweed ${form.tajweedMinutes} min`,
+              form.aiMinutes != null && `AI ${form.aiMinutes} min`,
             ]
               .filter(Boolean)
               .join(" · ")
@@ -288,7 +305,7 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
 
       <Accordion
         type="multiple"
-        defaultValue={["nutrition", "prayers", "gym", "mood"]}
+        defaultValue={["nutrition", "prayers", "gym", "mood", "learning"]}
         className="space-y-3"
       >
         <CategoryCard
@@ -358,6 +375,17 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
             onChange={patch}
             detailed={detailed}
           />
+        </CategoryCard>
+
+        <CategoryCard
+          value="learning"
+          title="Learning"
+          icon={BookOpen}
+          iconClassName="text-accent-success"
+          summary={summaries.learning}
+          filled={!!summaries.learning}
+        >
+          <LearningSection value={form} onChange={patch} />
         </CategoryCard>
 
         {detailed && (

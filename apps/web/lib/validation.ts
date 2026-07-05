@@ -36,6 +36,10 @@ export const dailyEntryInputSchema = z.object({
   focusScore: z.number().int().min(1).max(10).nullish(),
   goalsCompleted: z.number().int().min(0).max(100).nullish(),
   goalsTotal: z.number().int().min(0).max(100).nullish(),
+  quranAyahs: z.number().int().min(0).max(1000).nullish(),
+  arabicMinutes: z.number().int().min(0).max(1440).nullish(),
+  tajweedMinutes: z.number().int().min(0).max(1440).nullish(),
+  aiMinutes: z.number().int().min(0).max(1440).nullish(),
   prayers: z.array(prayerLogSchema).max(5).default([]),
   gym: gymLogSchema.nullish(),
 });

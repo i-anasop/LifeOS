@@ -80,6 +80,12 @@ export interface DailyEntry {
   goalsCompleted?: number | null;
   goalsTotal?: number | null;
 
+  // learning
+  quranAyahs?: number | null;
+  arabicMinutes?: number | null;
+  tajweedMinutes?: number | null;
+  aiMinutes?: number | null;
+
   prayers: PrayerLog[];
   gym?: GymLog | null;
 
