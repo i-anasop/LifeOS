@@ -288,7 +288,7 @@ export function EntryForm({ date, initialEntry, isToday }: EntryFormProps) {
 
       <Accordion
         type="multiple"
-        defaultValue={["prayers", "gym", "mood"]}
+        defaultValue={["nutrition", "prayers", "gym", "mood"]}
         className="space-y-3"
       >
         <CategoryCard
