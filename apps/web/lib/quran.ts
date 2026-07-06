@@ -223,6 +223,48 @@ export function getQuranAyahProgress(entries: DailyEntry[]): number {
   return entries.reduce((sum, entry) => sum + (entry.quranAyahs ?? 0), 0);
 }
 
+/**
+ * Given a starting surah/ayah and a total number of ayahs read, compute the
+ * last surah, the start ayah inside that last surah, and the end ayah.
+ */
+export function computeLastSegment(
+  startSurahNumber: number,
+  startAyah: number,
+  totalAyahs: number,
+): {
+  lastSurahNumber: number;
+  lastStartAyah: number;
+  lastEndAyah: number;
+} {
+  let remaining = Math.max(0, Math.floor(totalAyahs));
+  let curSurah = startSurahNumber;
+  let curStart = startAyah;
+
+  while (true) {
+    const meta = getSurahMeta(curSurah as never);
+    const available = meta.ayahCount - curStart + 1;
+    if (remaining <= available) {
+      return {
+        lastSurahNumber: curSurah,
+        lastStartAyah: curStart,
+        lastEndAyah: curStart + remaining - 1,
+      };
+    }
+    remaining -= available;
+    curSurah += 1;
+    curStart = 1;
+    // guard: if beyond total aya hs, clamp to last ayah of Quran
+    if (curSurah > QURAN_SURAH_OPTIONS.length) {
+      const last = QURAN_SURAH_OPTIONS.length;
+      return {
+        lastSurahNumber: last,
+        lastStartAyah: getSurahMeta(last as never).ayahCount,
+        lastEndAyah: getSurahMeta(last as never).ayahCount,
+      };
+    }
+  }
+}
+
 export function buildQuranProgressSeries(
   entries: DailyEntry[],
   dates: string[],
@@ -348,3 +390,5 @@ export function summarizeQuranReading(params: {
   if (!pieces.length) return null;
   return pieces.join(" · ");
 }
+
+export { findJuz, findPage };

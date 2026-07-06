@@ -11,6 +11,10 @@ import {
   QURAN_SURAH_OPTIONS,
   type QuranReadingSequence,
   summarizeQuranReading,
+  computeLastSegment,
+  getSurahName,
+  findJuz,
+  findPage,
 } from "@/lib/quran";
 import { cn } from "@/lib/utils/cn";
 
@@ -62,33 +66,50 @@ export function QuranSection({ value, onChange, sequence }: QuranSectionProps) {
   }, [onChange, sequence, value.quranEndAyah, value.quranStartAyah, value.quranSurah]);
 
   const setField = (key: keyof QuranFields, next: string | number | null) => {
+    // Disallow editing surah/start/juz/page while sequence is active — the system
+    // controls those to enforce sequential reading.
     if (sequence && (key === "quranSurah" || key === "quranStartAyah" || key === "quranJuz" || key === "quranPage")) {
       return;
     }
     onChange({ [key]: next === "" ? null : next } as Partial<QuranFields>);
   };
 
-  const setRange = (startAyah: number | null, endAyah: number | null) => {
-    const fixedStart = sequence?.startAyah ?? startAyah;
-    const count =
-      fixedStart != null && endAyah != null && endAyah >= fixedStart
-        ? endAyah - fixedStart + 1
-        : null;
+  // Compute and set the final segment (last surah/start/end) from a total ayahs count
+  const setTotalAyahs = (total: number | null) => {
+    if (total == null) {
+      onChange({
+        quranAyahs: null,
+        quranSurah: null,
+        quranStartAyah: null,
+        quranEndAyah: null,
+        quranJuz: null,
+        quranPage: null,
+      });
+      return;
+    }
+
+    if (!sequence) {
+      // If there's no sequence (editing existing entry), fallback to naive behavior
+      onChange({ quranAyahs: total });
+      return;
+    }
+
+    const result = computeLastSegment(sequence.surahNumber, sequence.startAyah, total);
+    const lastSurahName = getSurahName(result.lastSurahNumber) ?? null;
     onChange({
-      quranStartAyah: fixedStart,
-      quranEndAyah: endAyah,
-      quranAyahs: count,
+      quranAyahs: total,
+      quranSurah: lastSurahName,
+      quranStartAyah: result.lastStartAyah,
+      quranEndAyah: result.lastEndAyah,
+      quranJuz: result.lastSurahNumber ? findJuz(result.lastSurahNumber as never, result.lastStartAyah as never) : null,
+      quranPage: result.lastSurahNumber ? findPage(result.lastSurahNumber as never, result.lastStartAyah as never) : null,
     });
   };
 
-  const adjust = (key: "quranStartAyah" | "quranEndAyah", delta: number) => {
-    if (sequence && key === "quranStartAyah") return;
-    const baseStart = sequence?.startAyah ?? value.quranStartAyah ?? 1;
-    const current = value[key] ?? (key === "quranStartAyah" ? baseStart : baseStart);
-    const next = Math.max(1, current + delta);
-    const startAyah = sequence?.startAyah ?? (key === "quranStartAyah" ? next : value.quranStartAyah ?? baseStart);
-    const endAyah = key === "quranEndAyah" ? next : value.quranEndAyah ?? next;
-    setRange(startAyah, endAyah >= startAyah ? endAyah : startAyah);
+  const adjustTotal = (delta: number) => {
+    const current = value.quranAyahs ?? sequence?.ayahs ?? 0;
+    const next = Math.max(0, current + delta);
+    setTotalAyahs(next === 0 ? null : next);
   };
 
   const readingSummary = summarizeQuranReading({
@@ -109,7 +130,7 @@ export function QuranSection({ value, onChange, sequence }: QuranSectionProps) {
             variant="secondary"
             size="sm"
             className={cn("h-8 text-xs", count === 75 && "text-accent-primary")}
-            onClick={() => setRange(sequence?.startAyah ?? value.quranStartAyah ?? 1, (sequence?.startAyah ?? value.quranStartAyah ?? 1) + count - 1)}
+            onClick={() => setTotalAyahs(count)}
           >
             {count} ayahs
           </Button>
@@ -119,27 +140,7 @@ export function QuranSection({ value, onChange, sequence }: QuranSectionProps) {
           variant="ghost"
           size="sm"
           className="h-8 text-xs"
-          onClick={() =>
-            onChange(
-              sequence
-                ? {
-                    quranAyahs: sequence.ayahs,
-                    quranSurah: sequence.surah,
-                    quranStartAyah: sequence.startAyah,
-                    quranEndAyah: sequence.endAyah,
-                    quranJuz: sequence.juz,
-                    quranPage: sequence.page,
-                  }
-                : {
-                    quranAyahs: null,
-                    quranSurah: null,
-                    quranStartAyah: null,
-                    quranEndAyah: null,
-                    quranJuz: null,
-                    quranPage: null,
-                  }
-            )
-          }
+          onClick={() => (sequence ? setTotalAyahs(sequence.ayahs) : setTotalAyahs(null))}
         >
           Reset
         </Button>
@@ -208,50 +209,21 @@ export function QuranSection({ value, onChange, sequence }: QuranSectionProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label htmlFor="quran-start" className="mb-2 block">
-              Start ayah
-            </Label>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                className="h-9 w-9"
-                onClick={() => adjust("quranStartAyah", -1)}
-                disabled={sequence != null || (value.quranStartAyah ?? 1) <= 1}
-                aria-label="Decrease start ayah"
-              >
-                <Minus className="h-4 w-4" />
-              </Button>
-              <Input
-                id="quran-start"
-                type="number"
-                min={1}
-                inputMode="numeric"
-                placeholder="1"
-                value={value.quranStartAyah ?? ""}
-                readOnly={!!sequence}
-                onChange={(e) => {
-                  const next = parseIntOrNull(e.target.value);
-                  setRange(next, value.quranEndAyah ?? next);
-                }}
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                className="h-9 w-9"
-                onClick={() => adjust("quranStartAyah", 1)}
-                disabled={sequence != null}
-                aria-label="Increase start ayah"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
+            <Label className="mb-2 block">Start from</Label>
+            <div className="text-sm text-text-secondary">
+              {sequence ? (
+                <div>
+                  <div className="font-medium text-text-primary">{sequence.surah}</div>
+                  <div>ayah {sequence.startAyah}</div>
+                </div>
+              ) : (
+                <div className="text-xs">(manual entry)</div>
+              )}
             </div>
           </div>
           <div>
-            <Label htmlFor="quran-end" className="mb-2 block">
-              End ayah
+            <Label htmlFor="quran-total" className="mb-2 block">
+              Total ayahs read
             </Label>
             <div className="flex items-center gap-2">
               <Button
@@ -259,22 +231,22 @@ export function QuranSection({ value, onChange, sequence }: QuranSectionProps) {
                 variant="secondary"
                 size="icon"
                 className="h-9 w-9"
-                onClick={() => adjust("quranEndAyah", -1)}
-                disabled={(value.quranEndAyah ?? value.quranStartAyah ?? 1) <= 1}
-                aria-label="Decrease end ayah"
+                onClick={() => adjustTotal(-1)}
+                disabled={(value.quranAyahs ?? sequence?.ayahs ?? 0) <= 1}
+                aria-label="Decrease total ayahs"
               >
                 <Minus className="h-4 w-4" />
               </Button>
               <Input
-                id="quran-end"
+                id="quran-total"
                 type="number"
                 min={1}
                 inputMode="numeric"
                 placeholder="75"
-                value={value.quranEndAyah ?? ""}
+                value={value.quranAyahs ?? ""}
                 onChange={(e) => {
                   const next = parseIntOrNull(e.target.value);
-                  setRange(value.quranStartAyah ?? next, next);
+                  setTotalAyahs(next);
                 }}
               />
               <Button
@@ -282,8 +254,8 @@ export function QuranSection({ value, onChange, sequence }: QuranSectionProps) {
                 variant="secondary"
                 size="icon"
                 className="h-9 w-9"
-                onClick={() => adjust("quranEndAyah", 1)}
-                aria-label="Increase end ayah"
+                onClick={() => adjustTotal(1)}
+                aria-label="Increase total ayahs"
               >
                 <Plus className="h-4 w-4" />
               </Button>
