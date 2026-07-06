@@ -169,8 +169,26 @@ export function getSequentialQuranReading(
   previous: DailyEntry | null,
   preferredAyahs = 75,
 ): QuranReadingSequence | null {
+  // If there's no previous entry, start from the very beginning (Al-Fatiha ayah 1).
+  if (!previous) {
+    const startSurahNumber = 1;
+    const startAyah = 1;
+    const surahMeta = getSurahMeta(startSurahNumber as never);
+    const endAyah = Math.min(surahMeta.ayahCount, startAyah + Math.max(1, preferredAyahs) - 1);
+
+    return {
+      surahNumber: startSurahNumber,
+      surah: getSurahName(startSurahNumber) ?? "",
+      startAyah,
+      endAyah,
+      ayahs: endAyah - startAyah + 1,
+      juz: findJuz(startSurahNumber as never, startAyah as never),
+      page: findPage(startSurahNumber as never, startAyah as never),
+    };
+  }
+
   if (
-    !previous?.quranSurah ||
+    !previous.quranSurah ||
     previous.quranStartAyah == null ||
     previous.quranEndAyah == null
   ) {

@@ -39,6 +39,7 @@ export function QuranSection({ value, onChange, sequence }: QuranSectionProps) {
 
   useEffect(() => {
     if (!sequence || didSeedSequence.current) return;
+    // If any quran fields are already set (editing an existing entry), do not override.
     if (
       value.quranSurah != null ||
       value.quranStartAyah != null ||
@@ -48,6 +49,7 @@ export function QuranSection({ value, onChange, sequence }: QuranSectionProps) {
       return;
     }
 
+    // Seed the form with the next sequential reading (including initial start at Al-Fatiha).
     onChange({
       quranAyahs: sequence.ayahs,
       quranSurah: sequence.surah,
