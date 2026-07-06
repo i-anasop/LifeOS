@@ -27,17 +27,17 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  "fixed z-50 gap-4 bg-surface border-border p-6 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-400 data-[state=open]:animate-in data-[state=closed]:animate-out",
+  "z-50 gap-4 bg-surface border-border p-6 shadow-lg transition-transform transition-opacity transform-gpu",
   {
     variants: {
       side: {
         bottom:
-          "inset-x-0 bottom-0 border-t rounded-t-xl pb-safe data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom max-h-[88dvh] overflow-y-auto",
+          "fixed inset-x-0 bottom-0 border-t rounded-t-xl pb-safe data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom max-h-[88dvh] overflow-y-auto",
         right:
-          "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
-        // centered modal variant: large square centered on screen
+          "fixed inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
+        // centered modal variant: content box only (wrapper will center it)
         center:
-          "inset-0 m-auto max-h-[90vh] w-[min(1100px,96%)] max-w-[1100px] rounded-lg border data-[state=closed]:scale-95 data-[state=open]:scale-100 overflow-y-auto",
+          "max-h-[90vh] w-[min(1100px,96%)] max-w-[1100px] rounded-lg border overflow-y-auto data-[state=closed]:scale-95 data-[state=open]:scale-100",
       },
     },
     defaultVariants: { side: "bottom" },
@@ -51,25 +51,49 @@ interface SheetContentProps
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "bottom", className, children, ...props }, ref) => (
-  <SheetPortal>
-    <SheetOverlay />
-    <SheetPrimitive.Content
-      ref={ref}
-      className={cn(sheetVariants({ side }), className)}
-      {...props}
-    >
-      {side === "bottom" && (
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" />
-      )}
-      {children}
-      <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm p-2 text-text-secondary opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring">
-        <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
-      </SheetPrimitive.Close>
-    </SheetPrimitive.Content>
-  </SheetPortal>
-));
+>(({ side = "bottom", className, children, ...props }, ref) => {
+  // Centered variant uses a wrapper to center the content; other sides remain positioned
+  if (side === "center") {
+    return (
+      <SheetPortal>
+        <SheetOverlay />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
+          <SheetPrimitive.Content
+            ref={ref}
+            className={cn(sheetVariants({ side }), className)}
+            {...props}
+          >
+            {children}
+            <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm p-2 text-text-secondary opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring">
+              <X className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </SheetPrimitive.Close>
+          </SheetPrimitive.Content>
+        </div>
+      </SheetPortal>
+    );
+  }
+
+  return (
+    <SheetPortal>
+      <SheetOverlay />
+      <SheetPrimitive.Content
+        ref={ref}
+        className={cn(sheetVariants({ side }), className)}
+        {...props}
+      >
+        {side === "bottom" && (
+          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" />
+        )}
+        {children}
+        <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm p-2 text-text-secondary opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring">
+          <X className="h-4 w-4" />
+          <span className="sr-only">Close</span>
+        </SheetPrimitive.Close>
+      </SheetPrimitive.Content>
+    </SheetPortal>
+  );
+});
 SheetContent.displayName = SheetPrimitive.Content.displayName;
 
 const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
