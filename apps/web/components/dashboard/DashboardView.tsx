@@ -114,7 +114,7 @@ export function DashboardView({
               <Scale className="h-5 w-5 text-accent-primary" />
             </IconTrigger>
           </SheetTrigger>
-          <SheetContent side="right">
+          <SheetContent side="center">
             <SheetHeader>
               <SheetTitle>Weight — Current vs Goal</SheetTitle>
               <SheetDescription>
@@ -122,17 +122,19 @@ export function DashboardView({
               </SheetDescription>
             </SheetHeader>
             <div className="mt-4">
-              <TrendChart
-                data={data.weight.trend}
-                color="#10B981"
-                height={340}
-                yDomain={[
-                  Math.max(0, ...(data.weight.trend.map((p) => p.value ?? 0))) - 2,
-                  Math.max(...(data.weight.trend.map((p) => p.value ?? 0)), data.weight.goalKg ?? 0) + 2,
-                ]}
-                referenceValue={data.weight.goalKg ?? null}
-                referenceLabel={data.weight.goalKg != null ? "Goal" : undefined}
-              />
+              <div className="rounded-lg bg-surface-elevated p-4">
+                <TrendChart
+                  data={data.weight.trend}
+                  color="#10B981"
+                  height={360}
+                  yDomain={[
+                    Math.max(0, ...(data.weight.trend.map((p) => p.value ?? 0))) - 2,
+                    Math.max(...(data.weight.trend.map((p) => p.value ?? 0)), data.weight.goalKg ?? 0) + 2,
+                  ]}
+                  referenceValue={data.weight.goalKg ?? null}
+                  referenceLabel={data.weight.goalKg != null ? "Goal" : undefined}
+                />
+              </div>
             </div>
           </SheetContent>
         </Sheet>
@@ -143,7 +145,7 @@ export function DashboardView({
               <BookOpen className="h-5 w-5 text-accent-success" />
             </IconTrigger>
           </SheetTrigger>
-          <SheetContent side="right">
+          <SheetContent side="center">
             <SheetHeader>
               <SheetTitle>Quran — Sequential Progress</SheetTitle>
               <SheetDescription>
@@ -151,14 +153,16 @@ export function DashboardView({
               </SheetDescription>
             </SheetHeader>
             <div className="mt-4">
-              <TrendChart
-                data={data.quran.trend}
-                color="#22C55E"
-                height={340}
-                yDomain={[0, 100]}
-                referenceValue={100}
-                referenceLabel="100%"
-              />
+              <div className="rounded-lg bg-surface-elevated p-4">
+                <TrendChart
+                  data={data.quran.trend}
+                  color="#22C55E"
+                  height={360}
+                  yDomain={[0, 100]}
+                  referenceValue={100}
+                  referenceLabel="100%"
+                />
+              </div>
             </div>
           </SheetContent>
         </Sheet>

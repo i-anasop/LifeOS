@@ -35,6 +35,9 @@ const sheetVariants = cva(
           "inset-x-0 bottom-0 border-t rounded-t-xl pb-safe data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom max-h-[88dvh] overflow-y-auto",
         right:
           "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
+        // centered modal variant: large square centered on screen
+        center:
+          "inset-0 m-auto max-h-[90vh] w-[min(1100px,96%)] max-w-[1100px] rounded-lg border data-[state=closed]:scale-95 data-[state=open]:scale-100 overflow-y-auto",
       },
     },
     defaultVariants: { side: "bottom" },
