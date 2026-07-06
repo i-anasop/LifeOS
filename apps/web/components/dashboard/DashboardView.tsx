@@ -4,6 +4,7 @@
  *  4 category mini-cards with sparklines, latest AI insight (glassmorphic),
  *  streak badges row, "This Week" mini summary. */
 import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -21,6 +22,14 @@ import { Sparkline } from "@/components/charts/Sparkline";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
 import type { DashboardData } from "@/lib/services/dashboard";
 import { formatDisplayDate } from "@/lib/utils/dates";
 import { ScoreRing, scoreColor } from "./ScoreRing";
@@ -88,6 +97,12 @@ export function DashboardView({
     : (data.weight.goalKg ?? 0) + 1;
 
   const quranProgress = data.quran.progressPercent ?? 0;
+  // helper to render a compact icon trigger used in the top-left of the dashboard
+  const IconTrigger = ({ children }: { children: ReactNode }) => (
+    <Button size="icon" variant="ghost" className="h-10 w-10 p-2">
+      {children}
+    </Button>
+  );
   const weightDelta =
     data.weight.currentKg != null && data.weight.goalKg != null
       ? data.weight.currentKg - data.weight.goalKg
@@ -104,7 +119,64 @@ export function DashboardView({
       : "Log your next Quran reading to start the streak";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
+      {/* Top-left quick access icons for Weight and Quran (open sheets) */}
+      <div className="absolute left-4 top-4 z-30 flex flex-col gap-2">
+        <Sheet>
+          <SheetTrigger asChild>
+            <IconTrigger>
+              <Scale className="h-5 w-5 text-accent-primary" />
+            </IconTrigger>
+          </SheetTrigger>
+          <SheetContent side="right">
+            <SheetHeader>
+              <SheetTitle>Weight — Current vs Goal</SheetTitle>
+              <SheetDescription>
+                A larger view of your weight trend and goal comparison.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="mt-4">
+              <TrendChart
+                data={data.weight.trend}
+                color="#10B981"
+                height={340}
+                yDomain={[
+                  Math.max(0, ...(data.weight.trend.map((p) => p.value ?? 0))) - 2,
+                  Math.max(...(data.weight.trend.map((p) => p.value ?? 0)), data.weight.goalKg ?? 0) + 2,
+                ]}
+                referenceValue={data.weight.goalKg ?? null}
+                referenceLabel={data.weight.goalKg != null ? "Goal" : undefined}
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
+
+        <Sheet>
+          <SheetTrigger asChild>
+            <IconTrigger>
+              <BookOpen className="h-5 w-5 text-accent-success" />
+            </IconTrigger>
+          </SheetTrigger>
+          <SheetContent side="right">
+            <SheetHeader>
+              <SheetTitle>Quran — Sequential Progress</SheetTitle>
+              <SheetDescription>
+                Full progress and recent readings in an expanded view.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="mt-4">
+              <TrendChart
+                data={data.quran.trend}
+                color="#22C55E"
+                height={340}
+                yDomain={[0, 100]}
+                referenceValue={100}
+                referenceLabel="100%"
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
       {/* Greeting + ScoreRing */}
       <motion.section
         variants={stagger}
