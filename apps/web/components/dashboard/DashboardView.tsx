@@ -4,7 +4,7 @@
  *  4 category mini-cards with sparklines, latest AI insight (glassmorphic),
  *  streak badges row, "This Week" mini summary. */
 import { motion } from "framer-motion";
-import type { ReactNode } from "react";
+import React, { type ReactNode } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -87,11 +87,22 @@ export function DashboardView({
   ];
 
   // helper to render a compact icon trigger used in the top-left of the dashboard
-  const IconTrigger = ({ children }: { children: ReactNode }) => (
-    <Button size="icon" variant="ghost" className="h-10 w-10 p-2">
+  // Accept and forward event handlers so Radix's `asChild` can attach onClick/ref.
+  const IconTrigger = React.forwardRef<
+    HTMLButtonElement,
+    React.ButtonHTMLAttributes<HTMLButtonElement> & { children: ReactNode }
+  >(({ children, className, ...rest }, ref) => (
+    <Button
+      ref={ref}
+      size="icon"
+      variant="ghost"
+      className={"h-10 w-10 p-2 " + (className ?? "")}
+      {...rest}
+    >
       {children}
     </Button>
-  );
+  ));
+  IconTrigger.displayName = "IconTrigger";
 
   return (
     <div className="space-y-6 relative">
