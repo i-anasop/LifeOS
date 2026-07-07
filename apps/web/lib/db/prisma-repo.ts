@@ -432,7 +432,14 @@ export class PrismaRepo implements Repo {
       orderBy: { periodEnd: "desc" },
       take: limit,
     });
-    return summaries.map((s) => ({
+    return summaries.map((s: {
+      id: string;
+      periodType: string;
+      periodStart: Date | null;
+      periodEnd: Date | null;
+      summaryTextEncrypted: Buffer | null;
+      createdAt: Date;
+    }) => ({
       id: s.id,
       periodType: s.periodType as "weekly" | "monthly",
       periodStart: s.periodStart ? toDateString(s.periodStart) : "",
