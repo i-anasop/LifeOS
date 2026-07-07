@@ -1,6 +1,6 @@
 {
   "framework": "nextjs",
-  "buildCommand": "npx prisma generate && npx prisma migrate deploy && next build",
+  "buildCommand": "export POSTGRES_URL_NON_POOLING=\"${POSTGRES_URL_NON_POOLING:-$POSTGRES_PRISMA_URL}\" && npx prisma generate && npx prisma migrate deploy && next build",
   "crons": [
     { "path": "/api/ai/cron?job=correlations", "schedule": "30 21 * * *" },
     { "path": "/api/ai/cron?job=weekly", "schedule": "0 21 * * 0" },
