@@ -17,14 +17,19 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const input = dailyEntryInputSchema.parse(await request.json());
 
   const repo = getRepo();
-  const previousEntries = await repo.getEntries(
-    user.id,
-    "1970-01-01",
-    new Date(new Date(`${input.entryDate}T00:00:00Z`).getTime() - 86_400_000)
-      .toISOString()
-      .slice(0, 10),
-  );
-  validateSequentialQuranReading(input, getLatestQuranEntry(previousEntries));
+  const [existingEntry, previousEntries] = await Promise.all([
+    repo.getEntry(user.id, input.entryDate),
+    repo.getEntries(
+      user.id,
+      "1970-01-01",
+      new Date(new Date(`${input.entryDate}T00:00:00Z`).getTime() - 86_400_000)
+        .toISOString()
+        .slice(0, 10),
+    ),
+  ]);
+  validateSequentialQuranReading(input, getLatestQuranEntry(previousEntries), {
+    allowEdit: !!existingEntry,
+  });
 
   const settings = await repo.getSettings(user.id);
   const { daily, categories } = dailyScore(

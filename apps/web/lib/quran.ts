@@ -307,7 +307,9 @@ export function validateSequentialQuranReading(
     | "quranPage"
   >,
   previous: DailyEntry | null,
+  options?: { allowEdit?: boolean },
 ): void {
+  const { allowEdit = false } = options ?? {};
   const anyFieldSet =
     current.quranAyahs != null ||
     current.quranSurah != null ||
@@ -341,6 +343,13 @@ export function validateSequentialQuranReading(
     );
   }
 
+  const actualAyahs = current.quranEndAyah - current.quranStartAyah + 1;
+  if (current.quranAyahs != null && current.quranAyahs !== actualAyahs) {
+    throw new Error("Quran ayah count must match the selected range.");
+  }
+
+  if (allowEdit) return;
+
   const expected = getSequentialQuranReading(previous, previous?.quranAyahs ?? 75);
   if (!expected) return;
 
@@ -351,11 +360,6 @@ export function validateSequentialQuranReading(
     throw new Error(
       `Quran must continue from ${expected.surah} ayah ${expected.startAyah}.`,
     );
-  }
-
-  const actualAyahs = current.quranEndAyah - current.quranStartAyah + 1;
-  if (current.quranAyahs != null && current.quranAyahs !== actualAyahs) {
-    throw new Error("Quran ayah count must match the selected range.");
   }
 
   if (
