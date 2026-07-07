@@ -10,7 +10,7 @@ import {
   type SessionUser,
   type UserSettings,
 } from "@lifeos/shared-types";
-import type { Prisma, PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 import { format } from "date-fns";
 import { getPrisma } from "./prisma";
 import type {
@@ -20,9 +20,48 @@ import type {
   StoredMemorySummary,
 } from "./repository";
 
-type EntryWithRelations = Prisma.DailyEntryGetPayload<{
-  include: { prayers: true; gymLogs: true };
-}>;
+type EntryWithRelations = {
+  id: string;
+  userId: string;
+  entryDate: Date;
+  calories: number | null;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatsG: number | null;
+  waterMl: number | null;
+  weightKg: { toNumber(): number } | null;
+  mood: string | null;
+  notesEncrypted: Uint8Array | Buffer | null;
+  deepWorkMinutes: number | null;
+  studyMinutes: number | null;
+  focusScore: number | null;
+  goalsCompleted: number | null;
+  goalsTotal: number | null;
+  quranAyahs: number | null;
+  quranSurah: string | null;
+  quranStartAyah: number | null;
+  quranEndAyah: number | null;
+  quranJuz: number | null;
+  quranPage: number | null;
+  arabicMinutes: number | null;
+  tajweedMinutes: number | null;
+  aiMinutes: number | null;
+  dailyScore: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+  prayers: Array<{
+    prayerName: string;
+    status: string;
+    jamaat: boolean | null;
+    reason: string | null;
+  }>;
+  gymLogs: Array<{
+    status: string;
+    category: string | null;
+    customLabel: string | null;
+    durationMinutes: number | null;
+  }>;
+};
 
 function toSessionUser(user: {
   id: string;
