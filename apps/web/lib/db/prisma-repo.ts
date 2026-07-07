@@ -360,7 +360,14 @@ export class PrismaRepo implements Repo {
       take: limit,
       include: { dailyEntry: { select: { entryDate: true } } },
     });
-    return insights.map((i) => ({
+    return insights.map((i: {
+      id: string;
+      insightType: string;
+      contentEncrypted: Buffer | null;
+      dailyEntryId: string | null;
+      dailyEntry: { entryDate: Date } | null;
+      createdAt: Date;
+    }) => ({
       id: i.id,
       insightType: i.insightType as InsightType,
       contentEncrypted: Buffer.from(i.contentEncrypted ?? Buffer.alloc(0)),
