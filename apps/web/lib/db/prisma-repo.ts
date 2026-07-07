@@ -471,7 +471,14 @@ export class PrismaRepo implements Repo {
       WHERE user_id = ${userId}::uuid AND embedding IS NOT NULL
       ORDER BY embedding <=> ${vectorLiteral}::vector
       LIMIT ${limit}`;
-    return rows.map((r) => ({
+    return rows.map((r: {
+      id: string;
+      period_type: string;
+      period_start: Date | null;
+      period_end: Date | null;
+      summary_text_encrypted: Buffer | null;
+      created_at: Date;
+    }) => ({
       id: r.id,
       periodType: r.period_type as "weekly" | "monthly",
       periodStart: r.period_start ? toDateString(r.period_start) : "",
