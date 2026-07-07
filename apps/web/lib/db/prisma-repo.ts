@@ -200,7 +200,7 @@ export class PrismaRepo implements Repo {
 
   async listUserIds(): Promise<string[]> {
     const users = await this.db.user.findMany({ select: { id: true } });
-    return users.map((u) => u.id);
+    return users.map((u: { id: string }) => u.id);
   }
 
   async getSettings(userId: string): Promise<UserSettings> {
