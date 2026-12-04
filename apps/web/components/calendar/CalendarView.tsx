@@ -177,20 +177,25 @@ export function CalendarView({
                     day ? setSelected(day) : router.push(`/entry?date=${date}`)
                   }
                   initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: isFuture ? 0.25 : 1, scale: 1 }}
+                  animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: i * 0.008, duration: 0.2 }}
                   className={cn(
                     "relative flex aspect-square min-h-[40px] w-full items-center justify-center rounded-xl text-xs font-medium transition-transform",
                     !isFuture && "cursor-pointer hover:scale-105 active:scale-95",
                     isToday && "ring-2 ring-accent-primary ring-offset-2 ring-offset-surface",
                   )}
-                  style={{ backgroundColor: isFuture ? undefined : cellBackground(value) }}
+                  style={{
+                    backgroundColor: isFuture || value == null
+                      ? "hsl(var(--surface-elevated))"
+                      : cellBackground(value),
+                  }}
                   aria-label={`${date}${value != null ? `, score ${value}` : ", not logged"}`}
                 >
                   <span
                     className={cn(
                       value != null && value >= 70 ? "text-background" : "text-text-primary",
-                      !day && !isFuture && "text-text-secondary/60",
+                      isFuture && "text-text-secondary/55",
+                      !day && !isFuture && "text-text-secondary/70",
                     )}
                   >
                     {Number(date.slice(8))}

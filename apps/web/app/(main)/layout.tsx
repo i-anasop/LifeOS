@@ -26,10 +26,16 @@ export default async function MainLayout({
   return (
     <div className="min-h-dvh">
       <BottomNav />
-      <main className="mx-auto h-above-dock w-full max-w-[720px] overflow-y-auto overscroll-y-contain px-4 pb-6 pt-6 md:px-6 md:pt-10">
-        <AnnouncementBanner items={announcements} />
-        {children}
-      </main>
+      <div className="relative mx-auto h-above-dock w-full max-w-[720px]">
+        <main className="h-full overflow-y-auto overscroll-y-contain px-4 pb-6 pt-6 md:px-6 md:pt-10">
+          <AnnouncementBanner items={announcements} />
+          {children}
+        </main>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-4 bottom-0 h-5 bg-gradient-to-t from-background to-transparent md:inset-x-6"
+        />
+      </div>
     </div>
   );
 }

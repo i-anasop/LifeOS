@@ -75,7 +75,7 @@ export function NutritionSection({ value, onChange, detailed, targets }: Nutriti
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {fields.map((field) => {
           const current = value[field.key] ?? null;
           return (
@@ -114,6 +114,7 @@ export function NutritionSection({ value, onChange, detailed, targets }: Nutriti
                   step={field.step}
                   placeholder={field.placeholder}
                   value={current ?? ""}
+                  className="h-9 w-auto min-w-0 flex-1 px-1 text-center text-sm tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   onChange={(e) =>
                     setField(
                       field.key,
