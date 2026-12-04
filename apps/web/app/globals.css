@@ -2,34 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LifeOS design tokens — docs/UI_DESIGN_SYSTEM.md. HSL triplets for Tailwind. */
+/* Safar design tokens. Accent is the logo green #18B566. Light is the default. */
 @layer base {
   :root,
-  .dark {
-    /* Dark mode (default) */
-    --background: 240 5% 4%; /* #0A0A0B */
-    --surface: 240 4% 9%; /* #161618 */
-    --surface-elevated: 240 5% 13%; /* #1F1F22 */
-    --border: 240 5% 17%; /* #2A2A2E */
-    --text-primary: 240 11% 96%; /* #F5F5F7 */
-    --text-secondary: 240 3% 64%; /* #A1A1A6 */
-    --accent-primary: 239 84% 67%; /* #6366F1 indigo */
-    --accent-success: 158 64% 52%; /* #34D399 */
-    --accent-warning: 43 96% 56%; /* #FBBF24 */
-    --accent-danger: 0 91% 71%; /* #F87171 */
+  .light {
+    --background: 140 23% 97%; /* #F4F7F4 */
+    --surface: 0 0% 100%;
+    --surface-elevated: 140 24% 95%;
+    --border: 150 14% 88%;
+    --text-primary: 156 28% 10%;
+    --text-secondary: 152 8% 36%;
+    --brand: 150 77% 40%; /* #18B566 */
+    --accent-primary: 150 77% 40%;
+    --accent-foreground: 156 72% 8%;
+    --accent-success: 152 72% 30%;
+    --accent-warning: 36 90% 38%;
+    --accent-danger: 356 68% 48%;
   }
 
-  .light {
-    --background: 0 0% 98%; /* #FAFAFA */
-    --surface: 0 0% 100%; /* #FFFFFF */
-    --surface-elevated: 240 5% 96%;
-    --border: 240 6% 90%;
-    --text-primary: 240 5% 11%; /* #1A1A1D */
-    --text-secondary: 240 4% 46%;
-    --accent-primary: 239 84% 67%;
-    --accent-success: 158 75% 39%;
-    --accent-warning: 38 92% 50%;
-    --accent-danger: 0 84% 60%;
+  .dark {
+    --background: 156 18% 6%;
+    --surface: 156 14% 9%;
+    --surface-elevated: 156 10% 13%;
+    --border: 150 8% 18%;
+    --text-primary: 140 24% 96%;
+    --text-secondary: 150 8% 68%;
+    --brand: 150 77% 45%;
+    --accent-primary: 150 70% 46%;
+    --accent-foreground: 156 40% 8%;
+    --accent-success: 152 60% 52%;
+    --accent-warning: 40 92% 60%;
+    --accent-danger: 0 86% 70%;
   }
 
   * {
@@ -43,6 +46,13 @@
   body {
     @apply bg-background text-text-primary font-sans antialiased;
     font-feature-settings: "cv11", "ss01";
+  }
+
+  html.light body {
+    background-image:
+      radial-gradient(900px 420px at 100% -10%, rgba(24, 181, 102, 0.14), transparent 55%),
+      radial-gradient(700px 380px at -10% -20%, rgba(24, 181, 102, 0.08), transparent 50%);
+    background-attachment: fixed;
   }
 
   /* Tabular figures for all score numerals */
@@ -60,13 +70,22 @@
   /* Glassmorphic surface for AI elements (InsightCard) */
   .glass-ai {
     background: linear-gradient(
-      135deg,
-      rgba(99, 102, 241, 0.14),
-      rgba(236, 72, 153, 0.07)
+      160deg,
+      rgba(24, 181, 102, 0.12),
+      rgba(255, 255, 255, 0.55)
     );
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(99, 102, 241, 0.25);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(24, 181, 102, 0.22);
+  }
+
+  .dark .glass-ai {
+    background: linear-gradient(
+      160deg,
+      rgba(24, 181, 102, 0.18),
+      rgba(14, 22, 18, 0.7)
+    );
+    border: 1px solid rgba(24, 181, 102, 0.28);
   }
 
   /* Safe-area insets (notch / home indicator) */

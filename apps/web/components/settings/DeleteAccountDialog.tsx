@@ -133,7 +133,7 @@ export function DeleteAccountDialog({ email }: { email: string }) {
                       This deletes everything
                     </SheetTitle>
                     <SheetDescription className="text-center">
-                      You&apos;re about to permanently erase your LifeOS account.
+                      You&apos;re about to permanently erase your Safar account.
                     </SheetDescription>
                   </SheetHeader>
 

@@ -20,16 +20,40 @@ import {
   type UserSettings,
 } from "@lifeos/shared-types";
 import { randomUUID } from "node:crypto";
-import { QURAN_SURAH_OPTIONS } from "@/lib/quran";
+import { ayahCountForSurah, QURAN_SURAH_OPTIONS } from "@/lib/quran";
 import { encryptForUser } from "@/lib/encryption/server";
 import { dailyScore } from "@/lib/scoring";
 import { shiftDate, todayInTimezone } from "@/lib/utils/dates";
 import type {
+  AdminUserRecord,
+  AnnouncementRecord,
+  FeedbackRecord,
   Repo,
   StoredCredential,
   StoredInsight,
   StoredMemorySummary,
+  VisibleAnnouncement,
 } from "./repository";
+import type { RequestGeo } from "@/lib/geo";
+
+interface Presence {
+  createdAt: string;
+  lastLoginAt: string | null;
+  country: string | null;
+  city: string | null;
+  region: string | null;
+  signupCountry: string | null;
+  signupCity: string | null;
+}
+
+interface MockAnnouncement {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  createdBy: string;
+  audienceUserIds: string[];
+}
 
 export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
 const DEMO_EMAIL = "demo@lifeos.app";
@@ -46,6 +70,10 @@ interface MockState {
   summaries: Map<string, (StoredMemorySummary & { embedding: number[] | null })[]>;
   profiles: Map<string, Buffer>;
   about: Map<string, Buffer>;
+  presence: Map<string, Presence>;
+  feedback: FeedbackRecord[];
+  announcements: MockAnnouncement[];
+  dismissals: { announcementId: string; userId: string }[];
 }
 
 function mulberry32(seed: number) {
@@ -121,6 +149,18 @@ function seedEntries(): DailyEntry[] {
       Math.round(goalsTotal * (discipline * 0.7 + rand() * 0.4)),
     );
 
+    const quranSurah =
+      QURAN_SURAH_OPTIONS[Math.floor(rand() * QURAN_SURAH_OPTIONS.length)]?.name ??
+      "Al-Baqarah";
+    const quranAyahCount = ayahCountForSurah(quranSurah);
+    const quranEndAyah = Math.max(
+      1,
+      Math.min(
+        quranAyahCount,
+        Math.round(15 + discipline * 60 + rand() * 10),
+      ),
+    );
+
     const input: DailyEntryInput = {
       entryDate: date,
       calories,
@@ -136,12 +176,12 @@ function seedEntries(): DailyEntry[] {
       focusScore: Math.max(1, Math.min(10, Math.round(3 + discipline * 5 + rand() * 2))),
       goalsCompleted,
       goalsTotal,
-      quranSurah: QURAN_SURAH_OPTIONS[Math.floor(rand() * QURAN_SURAH_OPTIONS.length)]?.name ?? "Al-Baqarah",
+      quranSurah,
       quranStartAyah: 1,
-      quranEndAyah: Math.max(1, Math.round(15 + discipline * 60 + rand() * 10)),
+      quranEndAyah,
       quranJuz: 1 + Math.floor(rand() * 3),
       quranPage: 1 + Math.floor(rand() * 30),
-      quranAyahs: Math.max(1, Math.round(15 + discipline * 60 + rand() * 10)),
+      quranAyahs: quranEndAyah,
       arabicMinutes: Math.round(rand() * 45),
       tajweedMinutes: Math.round(rand() * 30),
       aiMinutes: Math.round(rand() * 60),
@@ -214,15 +254,112 @@ function createState(): MockState {
     isDemo: true,
   };
   const entries = seedEntries();
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+  const sara = "00000000-0000-4000-8000-000000000002";
+  const omar = "00000000-0000-4000-8000-000000000003";
   return {
-    users: new Map([[DEMO_USER_ID, demoUser]]),
-    settings: new Map([[DEMO_USER_ID, { ...DEFAULT_SETTINGS }]]),
-    entries: new Map([[DEMO_USER_ID, entries]]),
+    users: new Map<string, SessionUser>([
+      [DEMO_USER_ID, demoUser],
+      [
+        sara,
+        {
+          id: sara,
+          email: "sara@example.com",
+          timezone: "Europe/London",
+          encryptionSalt: DEMO_SALT,
+          displayName: "Sara",
+          avatar: null,
+        },
+      ],
+      [
+        omar,
+        {
+          id: omar,
+          email: "omar@example.com",
+          timezone: "America/Toronto",
+          encryptionSalt: DEMO_SALT,
+          displayName: "Omar",
+          avatar: null,
+        },
+      ],
+    ]),
+    settings: new Map([
+      [DEMO_USER_ID, { ...DEFAULT_SETTINGS }],
+      [sara, { ...DEFAULT_SETTINGS }],
+      [omar, { ...DEFAULT_SETTINGS }],
+    ]),
+    entries: new Map<string, DailyEntry[]>([
+      [DEMO_USER_ID, entries],
+      [sara, []],
+      [omar, []],
+    ]),
     insights: new Map([[DEMO_USER_ID, seedInsights(entries)]]),
-    credentials: new Map(),
+    credentials: new Map<string, StoredCredential>([
+      [
+        "sara-passkey",
+        {
+          id: "sara-passkey",
+          userId: sara,
+          publicKey: Buffer.alloc(8),
+          counter: 1,
+          transports: null,
+        },
+      ],
+    ]),
     summaries: new Map([[DEMO_USER_ID, []]]),
     profiles: new Map(),
     about: new Map(),
+    presence: new Map<string, Presence>([
+      [
+        DEMO_USER_ID,
+        {
+          createdAt: daysAgo(46),
+          lastLoginAt: new Date().toISOString(),
+          country: "PK",
+          city: "Karachi",
+          region: "SD",
+          signupCountry: "PK",
+          signupCity: "Karachi",
+        },
+      ],
+      [
+        sara,
+        {
+          createdAt: daysAgo(18),
+          lastLoginAt: daysAgo(1),
+          country: "GB",
+          city: "London",
+          region: "ENG",
+          signupCountry: "GB",
+          signupCity: "London",
+        },
+      ],
+      [
+        omar,
+        {
+          createdAt: daysAgo(3),
+          lastLoginAt: null,
+          country: "CA",
+          city: "Toronto",
+          region: "ON",
+          signupCountry: "CA",
+          signupCity: "Toronto",
+        },
+      ],
+    ]),
+    feedback: [
+      {
+        id: "feedback-demo",
+        userId: sara,
+        email: "sara@example.com",
+        displayName: "Sara",
+        message: "The calendar is the part I open every morning. Thank you.",
+        page: "/calendar",
+        createdAt: daysAgo(2),
+      },
+    ],
+    announcements: [],
+    dismissals: [],
   };
 }
 
@@ -247,7 +384,12 @@ export class MockRepo implements Repo {
 
   private get state(): MockState {
     if (!globalStore.__lifeosMock) globalStore.__lifeosMock = createState();
-    return globalStore.__lifeosMock;
+    const state = globalStore.__lifeosMock;
+    if (!state.presence) state.presence = new Map();
+    if (!state.feedback) state.feedback = [];
+    if (!state.announcements) state.announcements = [];
+    if (!state.dismissals) state.dismissals = [];
+    return state;
   }
 
   async getUserById(id: string) {
@@ -274,6 +416,15 @@ export class MockRepo implements Repo {
     this.state.settings.set(user.id, { ...DEFAULT_SETTINGS });
     this.state.entries.set(user.id, []);
     this.state.insights.set(user.id, []);
+    this.state.presence.set(user.id, {
+      createdAt: new Date().toISOString(),
+      lastLoginAt: null,
+      country: null,
+      city: null,
+      region: null,
+      signupCountry: null,
+      signupCity: null,
+    });
     return user;
   }
 
@@ -511,5 +662,120 @@ export class MockRepo implements Repo {
         createdAt: i.createdAt,
       })),
     };
+  }
+
+  async recordPresence(userId: string, geo: RequestGeo, signup: boolean) {
+    const current = this.state.presence.get(userId) ?? {
+      createdAt: new Date().toISOString(),
+      lastLoginAt: null,
+      country: null,
+      city: null,
+      region: null,
+      signupCountry: null,
+      signupCity: null,
+    };
+    this.state.presence.set(userId, {
+      ...current,
+      lastLoginAt: new Date().toISOString(),
+      country: geo.country ?? current.country,
+      city: geo.city ?? current.city,
+      region: geo.region ?? current.region,
+      signupCountry:
+        current.signupCountry ?? (signup || geo.country ? geo.country : null),
+      signupCity: current.signupCity ?? (signup || geo.city ? geo.city : null),
+    });
+  }
+
+  async listAdminUsers(): Promise<AdminUserRecord[]> {
+    return [...this.state.users.values()].map((user) => {
+      const presence = this.state.presence.get(user.id);
+      const creds = [...this.state.credentials.values()].filter(
+        (c) => c.userId === user.id,
+      );
+      return {
+        id: user.id,
+        email: user.email,
+        displayName: user.displayName ?? null,
+        createdAt: presence?.createdAt ?? new Date().toISOString(),
+        lastLoginAt: presence?.lastLoginAt ?? null,
+        country: presence?.country ?? presence?.signupCountry ?? null,
+        city: presence?.city ?? presence?.signupCity ?? null,
+        region: presence?.region ?? null,
+        hasPasskey: creds.length > 0,
+        daysLogged: (this.state.entries.get(user.id) ?? []).length,
+      };
+    });
+  }
+
+  async createFeedback(userId: string, message: string, page: string | null) {
+    const user = this.state.users.get(userId);
+    this.state.feedback.unshift({
+      id: randomUUID(),
+      userId,
+      email: user?.email ?? "",
+      displayName: user?.displayName ?? null,
+      message,
+      page,
+      createdAt: new Date().toISOString(),
+    });
+  }
+
+  async listFeedback() {
+    return this.state.feedback;
+  }
+
+  async createAnnouncement(
+    authorId: string,
+    title: string,
+    body: string,
+    audienceUserIds: string[],
+  ) {
+    this.state.announcements.unshift({
+      id: randomUUID(),
+      title,
+      body,
+      createdAt: new Date().toISOString(),
+      createdBy: authorId,
+      audienceUserIds,
+    });
+  }
+
+  async listAnnouncements(): Promise<AnnouncementRecord[]> {
+    return this.state.announcements.map((item) => ({
+      id: item.id,
+      title: item.title,
+      body: item.body,
+      createdAt: item.createdAt,
+      audienceUserIds: item.audienceUserIds,
+    }));
+  }
+
+  async listVisibleAnnouncements(userId: string): Promise<VisibleAnnouncement[]> {
+    return this.state.announcements
+      .filter(
+        (item) =>
+          !this.state.dismissals.some(
+            (d) => d.announcementId === item.id && d.userId === userId,
+          ) &&
+          (item.audienceUserIds.length === 0 ||
+            item.audienceUserIds.includes(userId)),
+      )
+      .map((item) => ({
+        id: item.id,
+        title: item.title,
+        body: item.body,
+        createdAt: item.createdAt,
+      }));
+  }
+
+  async dismissAnnouncement(userId: string, announcementId: string) {
+    if (
+      this.state.dismissals.some(
+        (d) => d.announcementId === announcementId && d.userId === userId,
+      )
+    ) {
+      return;
+    }
+    this.state.dismissals.push({ announcementId, userId });
   }
 }

@@ -99,11 +99,11 @@ export function PlannerView() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight">
+          <h1 className="font-display text-[1.7rem] font-semibold tracking-[-0.04em]">
             Planner
           </h1>
           <p className="mt-0.5 text-sm text-text-secondary">
-            Reusable day templates · stored on your device
+            A day you can reuse. Stored on this device only.
           </p>
         </div>
         <Button size="sm" onClick={startNew}>
@@ -168,40 +168,51 @@ function Timeline({
   template: PlanTemplate;
   onEdit: () => void;
 }) {
+  const first = template.blocks.find((block) => block.time)?.time;
+  const last = [...template.blocks].reverse().find((block) => block.time)?.time;
+
   return (
-    <div className="rounded-lg border border-border bg-surface p-5 shadow-card">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-          <span className="text-xl">{template.emoji}</span>
-          {template.name}
-        </h2>
+    <div className="space-y-3">
+      <div className="flex items-end justify-between gap-3 px-1">
+        <div>
+          <h2 className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight">
+            <span className="text-2xl">{template.emoji}</span>
+            {template.name}
+          </h2>
+          <p className="mt-1 text-sm text-text-secondary">
+            {template.blocks.length} blocks
+            {first && last ? ` · ${first} → ${last}` : ""}
+          </p>
+        </div>
         <Button variant="secondary" size="sm" onClick={onEdit}>
           <Pencil className="h-4 w-4" />
           Edit
         </Button>
       </div>
 
-      <ol className="relative ml-1 space-y-1 border-l border-border pl-5">
+      <ol className="space-y-2">
         {template.blocks.map((b, i) => {
           const { icon: Icon, tone } = blockStyle(b.activity);
           return (
             <motion.li
               key={b.id}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: Math.min(i * 0.03, 0.4) }}
-              className="relative flex items-baseline gap-3 py-1.5"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min(i * 0.025, 0.35) }}
+              className="flex items-start gap-3 rounded-2xl border border-border/80 bg-surface px-3 py-3 shadow-card"
             >
               <span
-                className="absolute -left-[26px] flex h-5 w-5 items-center justify-center rounded-full ring-4 ring-surface"
+                className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
                 style={{ backgroundColor: tone }}
               >
-                <Icon className="h-3 w-3 text-white" />
+                <Icon className="h-4 w-4" />
               </span>
-              <span className="w-32 shrink-0 font-mono text-xs tabular-nums text-text-secondary">
-                {b.time}
-              </span>
-              <span className="text-sm">{b.activity}</span>
+              <div className="min-w-0">
+                <p className="font-mono text-[11px] uppercase tracking-wide text-text-secondary">
+                  {b.time || "Anytime"}
+                </p>
+                <p className="mt-0.5 text-sm font-medium leading-snug">{b.activity}</p>
+              </div>
             </motion.li>
           );
         })}
@@ -254,32 +265,38 @@ function TemplateEditor({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="flex items-center gap-2"
+              className="rounded-2xl border border-border bg-surface-elevated/40 p-3"
             >
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-[11px] font-medium uppercase tracking-wide text-text-secondary">
+                  Block
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() =>
+                    onChange({
+                      ...template,
+                      blocks: template.blocks.filter((x) => x.id !== b.id),
+                    })
+                  }
+                  aria-label="Remove block"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
               <Input
                 value={b.time}
                 onChange={(e) => setBlock(b.id, { time: e.target.value })}
                 placeholder="06:00 – 07:20 am"
-                className="w-36 shrink-0 font-mono text-xs"
+                className="mb-2 font-mono text-xs"
               />
               <Input
                 value={b.activity}
                 onChange={(e) => setBlock(b.id, { activity: e.target.value })}
-                placeholder="Activity"
+                placeholder="What happens here"
               />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() =>
-                  onChange({
-                    ...template,
-                    blocks: template.blocks.filter((x) => x.id !== b.id),
-                  })
-                }
-                aria-label="Remove block"
-              >
-                <X className="h-4 w-4" />
-              </Button>
             </motion.div>
           ))}
         </AnimatePresence>

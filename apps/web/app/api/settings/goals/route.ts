@@ -8,13 +8,16 @@ export const dynamic = "force-dynamic";
 
 export const GET = withErrorHandling(async () => {
   const user = await requireUser();
-  const { calorieTarget, proteinTarget, gymDaysPerWeek, weightGoalKg } =
-    await getRepo().getSettings(user.id);
+  const settings = await getRepo().getSettings(user.id);
   return NextResponse.json({
-    calorieTarget,
-    proteinTarget,
-    gymDaysPerWeek,
-    weightGoalKg,
+    calorieTarget: settings.calorieTarget,
+    proteinTarget: settings.proteinTarget,
+    gymDaysPerWeek: settings.gymDaysPerWeek,
+    weightGoalKg: settings.weightGoalKg,
+    carbsTarget: settings.carbsTarget ?? null,
+    fatsTarget: settings.fatsTarget ?? null,
+    waterTargetMl: settings.waterTargetMl ?? null,
+    diarySections: settings.diarySections ?? null,
   });
 });
 

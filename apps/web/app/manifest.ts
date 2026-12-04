@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LifeOS",
-    short_name: "LifeOS",
+    name: "Safar",
+    short_name: "Safar",
     description:
-      "Your private, AI-powered life operating system — nutrition, prayers, gym, mood, and productivity.",
+      "A private diary for the journey — nutrition, prayers, mood, and focus.",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#0A0A0B",
-    theme_color: "#0A0A0B",
+    background_color: "#F4F7F4",
+    theme_color: "#18B566",
     orientation: "portrait",
     icons: [
       {

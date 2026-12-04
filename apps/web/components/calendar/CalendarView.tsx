@@ -114,10 +114,13 @@ export function CalendarView({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">
-          Calendar
-        </h1>
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-display text-[1.7rem] font-semibold tracking-[-0.04em]">
+            Calendar
+          </h1>
+          <p className="mt-1 text-sm text-text-secondary">A month of days, colored by how they went.</p>
+        </div>
         <Tabs value={basis} onValueChange={(v) => setBasis(v as Basis)}>
           <TabsList className="h-9">
             <TabsTrigger value="overall" className="px-2.5 text-xs">All</TabsTrigger>
@@ -128,7 +131,7 @@ export function CalendarView({
         </Tabs>
       </div>
 
-      <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
+      <div className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <Button
             variant="ghost"
@@ -150,7 +153,7 @@ export function CalendarView({
           </Button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5">
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
           {WEEKDAYS.map((weekday, i) => (
             <span
               key={`${weekday}-${i}`}
@@ -177,7 +180,7 @@ export function CalendarView({
                   animate={{ opacity: isFuture ? 0.25 : 1, scale: 1 }}
                   transition={{ delay: i * 0.008, duration: 0.2 }}
                   className={cn(
-                    "relative flex aspect-square min-h-[40px] w-full items-center justify-center rounded-md text-xs font-medium transition-transform",
+                    "relative flex aspect-square min-h-[40px] w-full items-center justify-center rounded-xl text-xs font-medium transition-transform",
                     !isFuture && "cursor-pointer hover:scale-105 active:scale-95",
                     isToday && "ring-2 ring-accent-primary ring-offset-2 ring-offset-surface",
                   )}

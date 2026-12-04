@@ -19,17 +19,16 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { computePrayerStats } from "@/lib/analytics/prayers";
 import type { AnalyticsData } from "@/lib/services/analytics";
-import { CorrelationMatrix } from "./CorrelationMatrix";
 import { PrayerAnalytics } from "./PrayerAnalytics";
 
 type Range = 30 | 90 | 365;
 
 const CATEGORY_TABS = [
-  { key: "nutrition", label: "Nutrition", color: "#34D399" },
-  { key: "prayer", label: "Prayers", color: "#6366F1" },
-  { key: "gym", label: "Gym", color: "#FBBF24" },
-  { key: "mood", label: "Mood", color: "#EC4899" },
-  { key: "productivity", label: "Productivity", color: "#818CF8" },
+  { key: "nutrition", label: "Nutrition", color: "#18B566" },
+  { key: "prayer", label: "Prayers", color: "#0E7A68" },
+  { key: "gym", label: "Gym", color: "#C4892A" },
+  { key: "mood", label: "Mood", color: "#D4654F" },
+  { key: "productivity", label: "Focus", color: "#3D6B8A" },
 ] as const;
 
 function prettyFactor(name: string): string {
@@ -72,9 +71,14 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">
-          Analytics
-        </h1>
+        <div>
+          <h1 className="font-display text-[1.7rem] font-semibold tracking-[-0.04em]">
+            Analytics
+          </h1>
+          <p className="mt-1 text-sm text-text-secondary">
+            How the days move, without the noise.
+          </p>
+        </div>
         <Tabs value={String(range)} onValueChange={(v) => setRange(Number(v) as Range)}>
           <TabsList className="h-9">
             <TabsTrigger value="30" className="px-2.5 text-xs">30d</TabsTrigger>
@@ -107,18 +111,6 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
                   Not enough data in this range yet.
                 </p>
               )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Correlation matrix</CardTitle>
-              <CardDescription>
-                How your categories move together, day by day.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <CorrelationMatrix cells={data.matrix} />
             </CardContent>
           </Card>
 

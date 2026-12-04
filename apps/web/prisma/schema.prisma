@@ -28,12 +28,25 @@ model User {
   // user-authored "about me" for the AI (AES-256-GCM, server-side)
   aboutEncrypted Bytes?   @map("about_encrypted")
 
+  // Presence — filled from the sign-in request (Vercel geo headers). All
+  // nullable so existing accounts stay valid with no backfill.
+  lastLoginAt   DateTime? @map("last_login_at") @db.Timestamptz()
+  lastCountry   String?   @map("last_country")
+  lastCity      String?   @map("last_city")
+  lastRegion    String?   @map("last_region")
+  signupCountry String?   @map("signup_country")
+  signupCity    String?   @map("signup_city")
+
   entries     DailyEntry[]
   summaries   AiMemorySummary[]
   profile     AiUserProfile?
   insights    AiInsight[]
   settings    UserSettings?
   credentials WebauthnCredential[]
+  feedback    Feedback[]
+  announcementsAuthored Announcement[] @relation("AnnouncementAuthor")
+  announcementAudiences AnnouncementAudience[]
+  announcementDismissals AnnouncementDismissal[]
 
   @@map("users")
 }
@@ -174,6 +187,13 @@ model UserSettings {
   proteinTarget      Int?    @map("protein_target")
   gymDaysPerWeek     Int?    @map("gym_days_per_week")
   weightGoalKg       Decimal? @map("weight_goal_kg") @db.Decimal(5, 2)
+  // Optional extra targets. Null means "not set" — never overwrites calories/protein.
+  carbsTarget        Int?     @map("carbs_target")
+  fatsTarget         Int?     @map("fats_target")
+  waterTargetMl      Int?     @map("water_target_ml")
+  // JSON array of section ids. Database NULL means "show every section"
+  // so existing diaries do not shrink. Prisma cannot model a nullable list.
+  diarySections      Json?    @map("diary_sections")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -192,4 +212,57 @@ model WebauthnCredential {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("webauthn_credentials")
+}
+
+// Notes a person sends to the builder from the dashboard. Additive table.
+model Feedback {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  message   String
+  page      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("feedback")
+}
+
+// Broadcast or personal note from the owner. No audience rows = everyone.
+model Announcement {
+  id        String   @id @default(uuid()) @db.Uuid
+  title     String
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  createdBy String?  @map("created_by") @db.Uuid
+
+  author     User?                    @relation("AnnouncementAuthor", fields: [createdBy], references: [id], onDelete: SetNull)
+  audiences  AnnouncementAudience[]
+  dismissals AnnouncementDismissal[]
+
+  @@index([createdAt])
+  @@map("announcements")
+}
+
+model AnnouncementAudience {
+  announcementId String @map("announcement_id") @db.Uuid
+  userId         String @map("user_id") @db.Uuid
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([announcementId, userId])
+  @@map("announcement_audiences")
+}
+
+model AnnouncementDismissal {
+  announcementId String   @map("announcement_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  dismissedAt    DateTime @default(now()) @map("dismissed_at") @db.Timestamptz()
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([announcementId, userId])
+  @@map("announcement_dismissals")
 }

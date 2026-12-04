@@ -6,6 +6,46 @@ import type {
   SessionUser,
   UserSettings,
 } from "@lifeos/shared-types";
+import type { RequestGeo } from "@/lib/geo";
+
+export interface AdminUserRecord {
+  id: string;
+  email: string;
+  displayName: string | null;
+  createdAt: string;
+  lastLoginAt: string | null;
+  country: string | null;
+  city: string | null;
+  region: string | null;
+  hasPasskey: boolean;
+  daysLogged: number;
+}
+
+export interface FeedbackRecord {
+  id: string;
+  userId: string;
+  email: string;
+  displayName: string | null;
+  message: string;
+  page: string | null;
+  createdAt: string;
+}
+
+export interface AnnouncementRecord {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  /** Empty means the note is for everyone. */
+  audienceUserIds: string[];
+}
+
+export interface VisibleAnnouncement {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: string;
+}
 
 export interface StoredInsight {
   id: string;
@@ -126,4 +166,23 @@ export interface Repo {
 
   // data ownership
   exportAll(userId: string): Promise<Record<string, unknown>>;
+
+  /** Sign-in presence. Must not create, delete, or rewrite diary rows. */
+  recordPresence(
+    userId: string,
+    geo: RequestGeo,
+    signup: boolean,
+  ): Promise<void>;
+  listAdminUsers(): Promise<AdminUserRecord[]>;
+  createFeedback(userId: string, message: string, page: string | null): Promise<void>;
+  listFeedback(): Promise<FeedbackRecord[]>;
+  createAnnouncement(
+    authorId: string,
+    title: string,
+    body: string,
+    audienceUserIds: string[],
+  ): Promise<void>;
+  listAnnouncements(): Promise<AnnouncementRecord[]>;
+  listVisibleAnnouncements(userId: string): Promise<VisibleAnnouncement[]>;
+  dismissAnnouncement(userId: string, announcementId: string): Promise<void>;
 }

@@ -9,7 +9,9 @@ import type {
   CategoryScores,
   DailyEntry,
   DailyEntryInput,
+  DiarySection,
   Mood,
+  UserSettings,
 } from "@lifeos/shared-types";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -39,6 +41,7 @@ import {
   summarizeQuranReading,
 } from "@/lib/quran";
 import { useKeyStore } from "@/lib/encryption/key-store";
+import { resolveDiarySections } from "@/lib/diary";
 import { formatDisplayDate, shiftDate } from "@/lib/utils/dates";
 import { CategoryCard } from "./CategoryCard";
 import { GymSection } from "./GymSection";
@@ -56,6 +59,12 @@ interface EntryFormProps {
   previousQuranEntry: DailyEntry | null;
   /** true when editing today (vs backfilling a past day) — drives redirect. */
   isToday: boolean;
+  /** Null settings mean every section stays visible. */
+  diarySections?: UserSettings["diarySections"];
+  targets?: Pick<
+    UserSettings,
+    "calorieTarget" | "proteinTarget" | "carbsTarget" | "fatsTarget" | "waterTargetMl"
+  >;
 }
 
 /** "today at 3:42 PM" / "Jun 12 at 9:10 AM" style for the last-edited line. */
@@ -106,6 +115,8 @@ export function EntryForm({
   initialEntry,
   previousQuranEntry,
   isToday,
+  diarySections = null,
+  targets,
 }: EntryFormProps) {
   const router = useRouter();
   const { key, status: keyStatus } = useKeyStore();
@@ -300,15 +311,22 @@ export function EntryForm({
     }
   }
 
+  const sections = resolveDiarySections(diarySections);
+  const show = (id: DiarySection) => sections.includes(id);
+  const filledCount = sections.filter((id) => Boolean(summaries[id])).length;
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight">
-            Daily Entry
+          <h1 className="font-display text-[1.7rem] font-semibold tracking-[-0.04em]">
+            Daily log
           </h1>
           <p className="mt-0.5 text-sm text-text-secondary">
             {formatDisplayDate(date)}
+          </p>
+          <p className="mt-1 text-xs font-medium text-[#0d6b40]">
+            {filledCount} of {sections.length} sections touched
           </p>
           {initialEntry?.updatedAt && (
             <p className="mt-0.5 flex items-center gap-1 text-xs text-text-secondary/80">
@@ -345,9 +363,10 @@ export function EntryForm({
 
       <Accordion
         type="multiple"
-        defaultValue={["nutrition", "prayers", "gym", "mood", "quran", "learning"]}
+        defaultValue={sections.filter((id) => id !== "notes")}
         className="space-y-3"
       >
+        {show("nutrition") && (
         <CategoryCard
           value="nutrition"
           title="Nutrition"
@@ -360,9 +379,18 @@ export function EntryForm({
             value={form}
             onChange={patch}
             detailed={detailed}
+            targets={{
+              calories: targets?.calorieTarget,
+              proteinG: targets?.proteinTarget,
+              carbsG: targets?.carbsTarget,
+              fatsG: targets?.fatsTarget,
+              waterMl: targets?.waterTargetMl,
+            }}
           />
         </CategoryCard>
+        )}
 
+        {show("prayers") && (
         <CategoryCard
           value="prayers"
           title="Prayers"
@@ -376,7 +404,9 @@ export function EntryForm({
             onChange={(prayers) => patch({ prayers })}
           />
         </CategoryCard>
+        )}
 
+        {show("gym") && (
         <CategoryCard
           value="gym"
           title="Gym"
@@ -387,7 +417,9 @@ export function EntryForm({
         >
           <GymSection gym={form.gym ?? null} onChange={(gym) => patch({ gym })} />
         </CategoryCard>
+        )}
 
+        {show("mood") && (
         <CategoryCard
           value="mood"
           title="Mood"
@@ -401,7 +433,9 @@ export function EntryForm({
             onChange={(mood) => patch({ mood })}
           />
         </CategoryCard>
+        )}
 
+        {show("quran") && (
         <CategoryCard
           value="quran"
           title="Quran"
@@ -416,7 +450,9 @@ export function EntryForm({
             sequence={quranSequence}
           />
         </CategoryCard>
+        )}
 
+        {show("productivity") && (
         <CategoryCard
           value="productivity"
           title="Productivity"
@@ -431,7 +467,9 @@ export function EntryForm({
             detailed={detailed}
           />
         </CategoryCard>
+        )}
 
+        {show("learning") && (
         <CategoryCard
           value="learning"
           title="Learning"
@@ -442,8 +480,9 @@ export function EntryForm({
         >
           <LearningSection value={form} onChange={patch} />
         </CategoryCard>
+        )}
 
-        {detailed && (
+        {show("notes") && (
           <CategoryCard
             value="notes"
             title="Notes"
@@ -490,7 +529,7 @@ export function EntryForm({
       </AnimatePresence>
 
       {/* Sticky save */}
-      <div className="sticky bottom-20 z-30 pt-2 md:bottom-6">
+      <div className="sticky bottom-28 z-30 pt-2">
         <Button
           size="lg"
           className="w-full shadow-glow"

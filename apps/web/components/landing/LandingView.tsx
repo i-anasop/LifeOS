@@ -1,134 +1,82 @@
 "use client";
 
-/** Landing — hero, privacy promise, feature highlights, CTA
- *  (docs/UI_DESIGN_SYSTEM.md pages table). */
 import { motion } from "framer-motion";
-import {
-  Brain,
-  CalendarDays,
-  Dumbbell,
-  LockKeyhole,
-  Moon,
-  Sparkles,
-  UtensilsCrossed,
-} from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import Link from "next/link";
-import { LogoMark } from "@/components/brand/Logo";
-import { ScoreRing } from "@/components/dashboard/ScoreRing";
+import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 
-const FEATURES = [
+const POINTS = [
   {
-    icon: UtensilsCrossed,
-    title: "Nutrition",
-    text: "Calories, protein, water — scored against your targets.",
+    title: "One honest day",
+    text: "Log what mattered — food, salah, mood, focus — in about a minute.",
   },
   {
-    icon: Moon,
-    title: "Prayers",
-    text: "All five, every day. Streaks and consistency heatmaps.",
+    title: "A clear score",
+    text: "The day folds into a single number, weighted the way you decide.",
   },
   {
-    icon: Dumbbell,
-    title: "Gym",
-    text: "Sessions, splits, and recovery patterns over time.",
-  },
-  {
-    icon: Brain,
-    title: "Productivity",
-    text: "Deep work, goals, and focus — one honest number.",
-  },
-  {
-    icon: Sparkles,
-    title: "AI insights",
-    text: "A perceptive daily observation, grounded in your own data.",
-  },
-  {
-    icon: CalendarDays,
-    title: "Your history",
-    text: "Color-coded calendar of every day you've lived with intention.",
+    title: "A quiet memory",
+    text: "Notes stay encrypted on your device. Insights never become a feed.",
   },
 ];
 
 export function LandingView() {
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-16">
+    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 pb-16">
+      <header className="flex items-center justify-between py-5">
+        <Logo size={36} />
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/login">Sign in</Link>
+        </Button>
+      </header>
+
       <motion.section
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.21, 1.02, 0.73, 1] }}
-        className="flex flex-col items-center gap-6 pt-16 text-center md:pt-24"
+        transition={{ duration: 0.55, ease: [0.21, 1.02, 0.73, 1] }}
+        className="flex flex-1 flex-col items-center justify-center pb-10 pt-8 text-center md:pt-16"
       >
-        <LogoMark size={80} />
-        <span className="flex items-center gap-2 rounded-full border border-accent-primary/30 bg-accent-primary/10 px-4 py-1.5 text-xs font-medium text-accent-primary">
-          <LockKeyhole className="h-3 w-3" />
-          Private by design — end-to-end encrypted
+        <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#18B566]/25 bg-white/80 px-3 py-1 text-xs font-medium text-[#0d6b40] shadow-sm">
+          <LockKeyhole className="h-3.5 w-3.5" />
+          Private by design
         </span>
-        <h1 className="font-display text-5xl font-semibold leading-tight tracking-tight md:text-6xl">
-          Your life,
-          <br />
-          <span className="bg-mood-gradient bg-clip-text text-transparent">
-            operating at 100
-          </span>
+        <h1 className="max-w-xl font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.045em] text-text-primary md:text-6xl">
+          A quieter record of the days that shape you.
         </h1>
-        <p className="max-w-md text-balance text-base text-text-secondary">
-          Log your day in 90 seconds — nutrition, prayers, gym, mood, and
-          productivity. LifeOS scores it, remembers it, and tells you what it
-          means.
+        <p className="mt-5 max-w-md text-balance text-base leading-relaxed text-text-secondary md:text-lg">
+          Safar means journey. Log the day, see it clearly, and carry only what
+          is worth remembering.
         </p>
-        <div className="flex items-center gap-3">
+        <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
           <Button asChild size="lg">
-            <Link href="/login">Get started</Link>
+            <Link href="/login">Begin your Safar</Link>
           </Button>
-          <Button asChild variant="outline" size="lg">
-            <Link href="/login">See the demo</Link>
+          <Button asChild size="lg" variant="secondary">
+            <Link href="/login">I already have an account</Link>
           </Button>
         </div>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="pt-4"
-        >
-          <ScoreRing score={87} label="today" size={190} />
-        </motion.div>
       </motion.section>
 
-      <section className="mt-20 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
-        {FEATURES.map((feature, i) => (
-          <motion.div
-            key={feature.title}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ delay: i * 0.06, duration: 0.4 }}
-            className="rounded-lg border border-border bg-surface p-5 shadow-card"
+      <section className="grid gap-3 md:grid-cols-3">
+        {POINTS.map((point) => (
+          <div
+            key={point.title}
+            className="rounded-2xl border border-black/5 bg-white/80 p-5 text-left shadow-card"
           >
-            <feature.icon className="h-5 w-5 text-accent-primary" />
-            <h3 className="mt-3 font-display text-base font-semibold">
-              {feature.title}
-            </h3>
-            <p className="mt-1 text-sm text-text-secondary">{feature.text}</p>
-          </motion.div>
+            <h2 className="font-display text-base font-semibold tracking-tight">
+              {point.title}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+              {point.text}
+            </p>
+          </div>
         ))}
       </section>
 
-      <section className="mt-20 rounded-lg border border-border bg-surface p-8 text-center shadow-card">
-        <LockKeyhole className="mx-auto h-6 w-6 text-accent-success" />
-        <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight">
-          The privacy promise
-        </h2>
-        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-text-secondary">
-          Your notes are encrypted on your device with a key only you hold —
-          we couldn&apos;t read them if we wanted to. AI insights are generated
-          from ephemeral context that is never logged or retained. Export or
-          erase everything with one click, anytime.
-        </p>
-      </section>
-
-      <footer className="mt-16 text-center text-xs text-text-secondary">
-        LifeOS — built for one user: you.
-      </footer>
+      <p className="pt-10 text-center text-xs text-text-secondary">
+        Built for one person. No feed, no sharing.
+      </p>
     </main>
   );
 }

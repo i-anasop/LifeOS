@@ -8,7 +8,9 @@ import {
   Dumbbell,
   Flame,
   Globe,
+  History,
   ImagePlus,
+  LayoutDashboard,
   Loader2,
   LogOut,
   Mail,
@@ -80,6 +82,7 @@ export function ProfileView({
   displayName,
   avatar,
   isDemo,
+  isAdmin = false,
   goals,
 }: {
   email: string;
@@ -87,10 +90,14 @@ export function ProfileView({
   displayName: string | null;
   avatar: string | null;
   isDemo: boolean;
+  isAdmin?: boolean;
   goals: {
     calorieTarget: number | null;
     proteinTarget: number | null;
     gymDaysPerWeek: number | null;
+    carbsTarget?: number | null;
+    fatsTarget?: number | null;
+    waterTargetMl?: number | null;
   };
 }) {
   const router = useRouter();
@@ -321,6 +328,15 @@ export function ProfileView({
             { icon: UtensilsCrossed, label: "Calories", value: goals.calorieTarget, unit: "kcal" },
             { icon: Flame, label: "Protein", value: goals.proteinTarget, unit: "g" },
             { icon: Dumbbell, label: "Gym/week", value: goals.gymDaysPerWeek, unit: "days" },
+            ...(goals.carbsTarget != null
+              ? [{ icon: UtensilsCrossed, label: "Carbs", value: goals.carbsTarget, unit: "g" }]
+              : []),
+            ...(goals.fatsTarget != null
+              ? [{ icon: Flame, label: "Fat", value: goals.fatsTarget, unit: "g" }]
+              : []),
+            ...(goals.waterTargetMl != null
+              ? [{ icon: Dumbbell, label: "Water", value: goals.waterTargetMl, unit: "ml" }]
+              : []),
           ].map((g) => (
             <div
               key={g.label}
@@ -338,12 +354,28 @@ export function ProfileView({
         </CardContent>
       </Card>
 
-      <Button asChild variant="ghost" className="w-full justify-start">
-        <Link href="/settings">
-          <Settings className="h-4 w-4" />
-          Scoring weights, goals & encryption
-        </Link>
-      </Button>
+      <div className="grid gap-2">
+        <Button asChild variant="secondary" className="w-full justify-start">
+          <Link href="/settings">
+            <Settings className="h-4 w-4" />
+            Settings, targets, and encryption
+          </Link>
+        </Button>
+        <Button asChild variant="secondary" className="w-full justify-start">
+          <Link href="/memory-timeline">
+            <History className="h-4 w-4" />
+            Memory timeline
+          </Link>
+        </Button>
+        {isAdmin && (
+          <Button asChild variant="secondary" className="w-full justify-start">
+            <Link href="/admin">
+              <LayoutDashboard className="h-4 w-4" />
+              Studio
+            </Link>
+          </Button>
+        )}
+      </div>
 
       {/* Data ownership */}
       <Card>

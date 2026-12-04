@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { BarChart3, Sparkles } from "lucide-react";
+import { BarChart3, History, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { HeatmapCalendar, type HeatmapDatum } from "@/components/charts/HeatmapCalendar";
 import { TrendChart, type TrendPoint } from "@/components/charts/TrendChart";
@@ -42,16 +42,29 @@ export function InsightsView({
 }) {
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">
-          Insights
-        </h1>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/analytics">
-            <BarChart3 className="h-4 w-4" />
-            Analytics
-          </Link>
-        </Button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-[1.7rem] font-semibold tracking-[-0.04em]">
+            Insights
+          </h1>
+          <p className="mt-1 max-w-sm text-sm text-text-secondary">
+            Reviews, a short trend, and the memory of how you&apos;ve been.
+          </p>
+        </div>
+        <div className="flex gap-1">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/memory-timeline">
+              <History className="h-4 w-4" />
+              Memory
+            </Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/analytics">
+              <BarChart3 className="h-4 w-4" />
+              Analytics
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Ask LifeOS chat (RAG) */}
@@ -111,7 +124,7 @@ export function InsightsView({
             <div>
               <p className="font-medium">No insights yet</p>
               <p className="mt-1 max-w-xs text-sm text-text-secondary">
-                Log your day and LifeOS will start noticing patterns across
+                Log your day and Safar will start noticing patterns across
                 your prayers, gym, mood, and nutrition.
               </p>
             </div>

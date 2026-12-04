@@ -105,6 +105,19 @@ export type DailyEntryInput = Omit<
   "id" | "userId" | "dailyScore" | "createdAt" | "updatedAt"
 >;
 
+/** Sections a person can show or hide in the daily diary. */
+export const DIARY_SECTIONS = [
+  "nutrition",
+  "mood",
+  "quran",
+  "productivity",
+  "learning",
+  "notes",
+  "prayers",
+  "gym",
+] as const;
+export type DiarySection = (typeof DIARY_SECTIONS)[number];
+
 export interface UserSettings {
   nutritionWeight: number;
   prayerWeight: number;
@@ -115,6 +128,14 @@ export interface UserSettings {
   proteinTarget?: number | null;
   gymDaysPerWeek?: number | null;
   weightGoalKg?: number | null;
+  carbsTarget?: number | null;
+  fatsTarget?: number | null;
+  waterTargetMl?: number | null;
+  /**
+   * Null (or omitted) means every section stays visible. An array is an
+   * explicit choice and may be shorter — existing rows stay null.
+   */
+  diarySections?: DiarySection[] | null;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -127,6 +148,10 @@ export const DEFAULT_SETTINGS: UserSettings = {
   proteinTarget: 120,
   gymDaysPerWeek: 5,
   weightGoalKg: null,
+  carbsTarget: null,
+  fatsTarget: null,
+  waterTargetMl: null,
+  diarySections: null,
 };
 
 export interface CategoryScores {

@@ -20,9 +20,11 @@ const config: Config = {
           primary: "hsl(var(--text-primary))",
           secondary: "hsl(var(--text-secondary))",
         },
+        brand: "hsl(var(--brand))",
         accent: {
           DEFAULT: "hsl(var(--accent-primary))",
           primary: "hsl(var(--accent-primary))",
+          foreground: "hsl(var(--accent-foreground))",
           success: "hsl(var(--accent-success))",
           warning: "hsl(var(--accent-warning))",
           danger: "hsl(var(--accent-danger))",
@@ -43,7 +45,7 @@ const config: Config = {
         },
         primary: {
           DEFAULT: "hsl(var(--accent-primary))",
-          foreground: "hsl(0 0% 100%)",
+          foreground: "hsl(var(--accent-foreground))",
         },
         secondary: {
           DEFAULT: "hsl(var(--surface-elevated))",
@@ -79,13 +81,13 @@ const config: Config = {
         sm: "8px",
       },
       backgroundImage: {
-        "mood-gradient": "linear-gradient(135deg, #6366F1, #EC4899)",
+        "mood-gradient": "linear-gradient(135deg, #18B566, #7DDBA8)",
         "ai-glass":
-          "linear-gradient(135deg, rgba(99,102,241,0.14), rgba(236,72,153,0.08))",
+          "linear-gradient(160deg, rgba(24,181,102,0.14), rgba(255,255,255,0.4))",
       },
       boxShadow: {
-        glow: "0 0 24px rgba(99, 102, 241, 0.25)",
-        card: "0 1px 2px rgba(0,0,0,0.35), 0 8px 24px -12px rgba(0,0,0,0.45)",
+        glow: "0 10px 28px rgba(24, 181, 102, 0.22)",
+        card: "0 1px 2px rgba(16, 32, 24, 0.04), 0 16px 40px -24px rgba(16, 32, 24, 0.18)",
       },
       keyframes: {
         "accordion-down": {

@@ -1,16 +1,14 @@
 "use client";
 
 /**
- * Bottom tab navigation (mobile) + side rail (desktop) —
- * docs/UI_DESIGN_SYSTEM.md mobile requirements: Dashboard, Entry (center,
- * prominent), Calendar, Insights, Profile. 44px+ targets, safe-area aware.
+ * Floating dock — icons only, on every screen size. Memory stays out of the
+ * dock and is reached from Profile and Insights.
  */
 import { motion } from "framer-motion";
 import {
   BarChart3,
   CalendarDays,
   CircleUserRound,
-  History,
   LayoutDashboard,
   ListChecks,
   Plus,
@@ -18,26 +16,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils/cn";
 
-const TABS = [
+const LINKS = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
-  { href: "/entry", label: "Log", icon: Plus, primary: true },
-  { href: "/insights", label: "Insights", icon: Sparkles },
-  { href: "/profile", label: "Profile", icon: CircleUserRound },
-] as const;
-
-// Desktop rail shows the full map, including V2 pages
-const DESKTOP_LINKS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/entry", label: "Daily Entry", icon: Plus },
-  { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/planner", label: "Planner", icon: ListChecks },
+  { href: "/entry", label: "Log today", icon: Plus },
   { href: "/insights", label: "Insights", icon: Sparkles },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/memory-timeline", label: "Memory", icon: History },
   { href: "/profile", label: "Profile", icon: CircleUserRound },
 ] as const;
 
@@ -45,81 +32,39 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <>
-      {/* Mobile bottom bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/85 backdrop-blur-xl pb-safe md:hidden">
-        <div className="mx-auto flex h-16 max-w-md items-stretch justify-around px-2">
-          {TABS.map((tab) => {
-            const active = pathname.startsWith(tab.href);
-            if ("primary" in tab && tab.primary) {
-              return (
-                <Link
-                  key={tab.href}
-                  href={tab.href}
-                  aria-label={tab.label}
-                  className="flex w-14 items-center justify-center"
-                >
-                  <motion.span
-                    whileTap={{ scale: 0.9 }}
-                    className={cn(
-                      "flex h-12 w-12 -translate-y-3 items-center justify-center rounded-full bg-accent-primary text-white shadow-glow transition-colors",
-                      active && "bg-accent-primary/90 ring-2 ring-accent-primary/40",
-                    )}
-                  >
-                    <tab.icon className="h-6 w-6" />
-                  </motion.span>
-                </Link>
-              );
-            }
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
+    <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.85rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3">
+      <nav
+        aria-label="Primary"
+        className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[22px] border border-black/5 bg-white/80 px-1.5 py-1.5 shadow-[0_10px_40px_-12px_rgba(16,32,24,0.28)] backdrop-blur-xl scrollbar-none dark:border-white/10 dark:bg-[#121a16]/80"
+      >
+        {LINKS.map((link) => {
+          const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-label={link.label}
+              aria-current={active ? "page" : undefined}
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+            >
+              {active && (
+                <motion.span
+                  layoutId="safar-dock"
+                  className="absolute inset-0 rounded-2xl bg-[#18B566]"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <link.icon
                 className={cn(
-                  "flex min-w-[56px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors",
-                  active ? "text-accent-primary" : "text-text-secondary",
+                  "relative z-10 h-6 w-6",
+                  active ? "text-white" : "text-[#3c4d44] dark:text-[#d5e6dc]",
                 )}
-              >
-                <tab.icon className="h-5 w-5" />
-                {tab.label}
-                {active && (
-                  <motion.span
-                    layoutId="nav-dot"
-                    className="absolute bottom-1 h-1 w-1 rounded-full bg-accent-primary"
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </div>
+                strokeWidth={active ? 2.25 : 1.75}
+              />
+            </Link>
+          );
+        })}
       </nav>
-
-      {/* Desktop side rail */}
-      <nav className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-surface/50 p-4 md:flex">
-        <Link href="/dashboard" className="mb-8 flex items-center px-2 pt-2">
-          <Logo size={30} />
-        </Link>
-        <div className="flex flex-col gap-1">
-          {DESKTOP_LINKS.map((link) => {
-            const active = pathname.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-accent-primary/10 text-accent-primary"
-                    : "text-text-secondary hover:bg-surface-elevated hover:text-text-primary",
-                )}
-              >
-                <link.icon className="h-5 w-5" />
-                {link.label}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
-    </>
+    </div>
   );
 }

@@ -185,8 +185,8 @@ export function ImportCard({ onImported }: { onImported: () => void }) {
                   <div>
                     <p className="font-medium text-text-primary">JSON</p>
                     <p>
-                      An array of day objects with the same keys (a LifeOS
-                      export file also works):
+                      An array of day objects with the same keys (a Safar
+                      or older LifeOS export also works):
                     </p>
                     <pre className="mt-1 overflow-x-auto rounded bg-background/60 p-2 font-mono text-[10px] leading-relaxed">
 {`[{ "date": "2026-01-15", "protein": 130,

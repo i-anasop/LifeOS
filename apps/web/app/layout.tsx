@@ -22,20 +22,20 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: { default: "LifeOS", template: "%s · LifeOS" },
+  title: { default: "Safar", template: "%s · Safar" },
   description:
-    "Your private, AI-powered life operating system — nutrition, prayers, gym, mood, and productivity in one place.",
-  applicationName: "LifeOS",
+    "Safar is a private diary for the journey — nutrition, prayers, mood, focus, and a gentle read on how the day went.",
+  applicationName: "Safar",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
-    title: "LifeOS",
+    statusBarStyle: "default",
+    title: "Safar",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A0A0B",
+  themeColor: "#F4F7F4",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -46,12 +46,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="light" suppressHydrationWarning>
       <head>
-        {/* No-FOUC theme bootstrap — mirrors lib/theme.ts (dark is default) */}
+        {/* No-FOUC theme bootstrap — light is the default. A stored choice is kept. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("lifeos.theme");var r=t==="light"||(t==="system"&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";var c=document.documentElement.classList;c.remove("dark","light");c.add(r);document.documentElement.style.colorScheme=r;}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("lifeos.theme");var dark=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=dark?"dark":"light";var c=document.documentElement.classList;c.remove("dark","light");c.add(r);document.documentElement.style.colorScheme=r;}catch(e){}})();`,
           }}
         />
       </head>

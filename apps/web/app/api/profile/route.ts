@@ -11,9 +11,9 @@ export const PUT = withErrorHandling(async (request: NextRequest) => {
   const user = await requireUser();
   const patch = profileSchema.parse(await request.json());
   const updated = await getRepo().updateProfile(user.id, {
-    displayName: patch.displayName ?? null,
-    avatar: patch.avatar ?? null,
-    timezone: patch.timezone,
+    ...("displayName" in patch ? { displayName: patch.displayName ?? null } : {}),
+    ...("avatar" in patch ? { avatar: patch.avatar ?? null } : {}),
+    ...(patch.timezone ? { timezone: patch.timezone } : {}),
   });
   return NextResponse.json({ user: updated });
 });

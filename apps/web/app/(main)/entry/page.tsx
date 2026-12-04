@@ -24,9 +24,10 @@ export default async function EntryPage({
       : today;
 
   const repo = getRepo();
-  const [entry, previousEntries] = await Promise.all([
+  const [entry, previousEntries, settings] = await Promise.all([
     repo.getEntry(user.id, date),
     repo.getEntries(user.id, "1970-01-01", date <= today ? date : today),
+    repo.getSettings(user.id),
   ]);
   const previousQuranEntry = getLatestQuranEntry(
     previousEntries.filter((item) => item.entryDate < date),
@@ -38,6 +39,8 @@ export default async function EntryPage({
       initialEntry={entry}
       previousQuranEntry={previousQuranEntry}
       isToday={date === today}
+      diarySections={settings.diarySections ?? null}
+      targets={settings}
     />
   );
 }

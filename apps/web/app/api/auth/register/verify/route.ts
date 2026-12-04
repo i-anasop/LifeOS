@@ -4,6 +4,7 @@ import { withErrorHandling } from "@/lib/api";
 import { createSession } from "@/lib/auth/session";
 import { verifyRegistration } from "@/lib/auth/webauthn";
 import { getRepo } from "@/lib/db";
+import { rememberVisit } from "@/lib/presence";
 import { generateSaltB64 } from "@/lib/server-salt";
 
 export const dynamic = "force-dynamic";
@@ -32,5 +33,6 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   });
 
   await createSession(user.id);
+  await rememberVisit(user.id, request, true);
   return NextResponse.json({ user });
 });

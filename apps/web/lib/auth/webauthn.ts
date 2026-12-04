@@ -21,7 +21,10 @@ const CHALLENGE_COOKIE = "lifeos_webauthn_challenge";
 export function rpConfig() {
   return {
     rpID: process.env.WEBAUTHN_RP_ID ?? "localhost",
-    rpName: process.env.WEBAUTHN_RP_NAME ?? "LifeOS",
+    rpName:
+      !process.env.WEBAUTHN_RP_NAME || process.env.WEBAUTHN_RP_NAME === "LifeOS"
+        ? "Safar"
+        : process.env.WEBAUTHN_RP_NAME,
     origin: process.env.WEBAUTHN_ORIGIN ?? "http://localhost:3000",
   };
 }
@@ -61,13 +64,17 @@ export async function consumeChallenge(): Promise<{
   }
 }
 
-export async function registrationOptions(email: string) {
+export async function registrationOptions(
+  email: string,
+  exclude: { id: string }[] = [],
+) {
   const { rpID, rpName } = rpConfig();
   const options = await generateRegistrationOptions({
     rpID,
     rpName,
     userName: email,
     attestationType: "none",
+    excludeCredentials: exclude.map((credential) => ({ id: credential.id })),
     authenticatorSelection: {
       residentKey: "preferred",
       userVerification: "preferred",

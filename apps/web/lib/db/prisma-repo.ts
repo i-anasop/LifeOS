@@ -9,8 +9,10 @@ import {
   type ProfileUpdate,
   type SessionUser,
   type UserSettings,
+  DIARY_SECTIONS,
+  type DiarySection,
 } from "@lifeos/shared-types";
-import type { PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import { format } from "date-fns";
 import { getPrisma } from "./prisma";
 import type {
@@ -79,6 +81,15 @@ function toSessionUser(user: {
     displayName: user.displayName,
     avatar: user.avatar,
   };
+}
+
+function parseDiarySections(value: unknown): DiarySection[] | null {
+  if (value == null) return null;
+  if (!Array.isArray(value)) return null;
+  const allowed = new Set<string>(DIARY_SECTIONS);
+  return value.filter((item): item is DiarySection =>
+    typeof item === "string" && allowed.has(item),
+  );
 }
 
 function toDateString(date: Date): string {
@@ -218,6 +229,10 @@ export class PrismaRepo implements Repo {
       proteinTarget: settings.proteinTarget,
       gymDaysPerWeek: settings.gymDaysPerWeek,
       weightGoalKg: settings.weightGoalKg == null ? null : Number(settings.weightGoalKg),
+      carbsTarget: settings.carbsTarget,
+      fatsTarget: settings.fatsTarget,
+      waterTargetMl: settings.waterTargetMl,
+      diarySections: parseDiarySections(settings.diarySections),
     };
   }
 
@@ -227,10 +242,28 @@ export class PrismaRepo implements Repo {
   ): Promise<UserSettings> {
     const current = await this.getSettings(userId);
     const next = { ...current, ...patch };
+    // Write columns explicitly. diarySections stays NULL when unset so an
+    // existing diary keeps every section.
+    const data = {
+      nutritionWeight: next.nutritionWeight,
+      prayerWeight: next.prayerWeight,
+      gymWeight: next.gymWeight,
+      productivityWeight: next.productivityWeight,
+      moodWeight: next.moodWeight,
+      calorieTarget: next.calorieTarget ?? null,
+      proteinTarget: next.proteinTarget ?? null,
+      gymDaysPerWeek: next.gymDaysPerWeek ?? null,
+      weightGoalKg: next.weightGoalKg ?? null,
+      carbsTarget: next.carbsTarget ?? null,
+      fatsTarget: next.fatsTarget ?? null,
+      waterTargetMl: next.waterTargetMl ?? null,
+      diarySections:
+        next.diarySections == null ? Prisma.DbNull : next.diarySections,
+    };
     await this.db.userSettings.upsert({
       where: { userId },
-      create: { userId, ...next },
-      update: next,
+      create: { userId, ...data },
+      update: data,
     });
     return next;
   }
@@ -516,7 +549,14 @@ export class PrismaRepo implements Repo {
       take: limit,
       include: { dailyEntry: { select: { entryDate: true } } },
     });
-    return insights.map((i) => ({
+    return insights.map((i: {
+      id: string;
+      insightType: string;
+      contentEncrypted: Uint8Array | Buffer | null;
+      dailyEntryId: string | null;
+      dailyEntry: { entryDate: Date } | null;
+      createdAt: Date;
+    }) => ({
       id: i.id,
       insightType: i.insightType as InsightType,
       contentEncrypted: Buffer.from(i.contentEncrypted ?? Buffer.alloc(0)),
@@ -530,7 +570,13 @@ export class PrismaRepo implements Repo {
     const credentials = await this.db.webauthnCredential.findMany({
       where: { userId },
     });
-    return credentials.map((c) => ({
+    return credentials.map((c: {
+      id: string;
+      userId: string;
+      publicKey: Uint8Array | Buffer;
+      counter: bigint | number;
+      transports: string | null;
+    }) => ({
       id: c.id,
       userId: c.userId,
       publicKey: Buffer.from(c.publicKey),
@@ -588,7 +634,12 @@ export class PrismaRepo implements Repo {
       settings,
       entries: entries.map(toDomain),
       // AI content stays encrypted in exports — decryption happens client-side
-      insights: insights.map((i) => ({
+      insights: insights.map((i: {
+        id: string;
+        insightType: string;
+        contentEncrypted: Uint8Array | Buffer | null;
+        createdAt: Date;
+      }) => ({
         id: i.id,
         insightType: i.insightType,
         contentEncrypted: i.contentEncrypted
@@ -597,5 +648,142 @@ export class PrismaRepo implements Repo {
         createdAt: i.createdAt.toISOString(),
       })),
     };
+  }
+
+  async recordPresence(
+    userId: string,
+    geo: { country: string | null; city: string | null; region: string | null },
+    signup: boolean,
+  ): Promise<void> {
+    const existing = await this.db.user.findUnique({
+      where: { id: userId },
+      select: { signupCountry: true, signupCity: true },
+    });
+    if (!existing) return;
+    await this.db.user.update({
+      where: { id: userId },
+      data: {
+        lastLoginAt: new Date(),
+        ...(geo.country ? { lastCountry: geo.country } : {}),
+        ...(geo.city ? { lastCity: geo.city } : {}),
+        ...(geo.region ? { lastRegion: geo.region } : {}),
+        ...((signup || !existing.signupCountry) && geo.country
+          ? { signupCountry: geo.country }
+          : {}),
+        ...((signup || !existing.signupCity) && geo.city
+          ? { signupCity: geo.city }
+          : {}),
+      },
+    });
+  }
+
+  async listAdminUsers() {
+    const users = await this.db.user.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        _count: { select: { entries: true, credentials: true } },
+      },
+    });
+    return users.map((user) => ({
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      createdAt: user.createdAt.toISOString(),
+      lastLoginAt: user.lastLoginAt ? user.lastLoginAt.toISOString() : null,
+      country: user.lastCountry ?? user.signupCountry,
+      city: user.lastCity ?? user.signupCity,
+      region: user.lastRegion,
+      hasPasskey: user._count.credentials > 0,
+      daysLogged: user._count.entries,
+    }));
+  }
+
+  async createFeedback(userId: string, message: string, page: string | null) {
+    await this.db.feedback.create({
+      data: { userId, message, page },
+    });
+  }
+
+  async listFeedback() {
+    const rows = await this.db.feedback.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 200,
+      include: { user: { select: { email: true, displayName: true } } },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      userId: row.userId,
+      email: row.user.email,
+      displayName: row.user.displayName,
+      message: row.message,
+      page: row.page,
+      createdAt: row.createdAt.toISOString(),
+    }));
+  }
+
+  async createAnnouncement(
+    authorId: string,
+    title: string,
+    body: string,
+    audienceUserIds: string[],
+  ) {
+    await this.db.announcement.create({
+      data: {
+        title,
+        body,
+        createdBy: authorId,
+        audiences:
+          audienceUserIds.length > 0
+            ? { create: audienceUserIds.map((userId) => ({ userId })) }
+            : undefined,
+      },
+    });
+  }
+
+  async listAnnouncements() {
+    const rows = await this.db.announcement.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      include: { audiences: { select: { userId: true } } },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      body: row.body,
+      createdAt: row.createdAt.toISOString(),
+      audienceUserIds: row.audiences.map((item) => item.userId),
+    }));
+  }
+
+  async listVisibleAnnouncements(userId: string) {
+    const rows = await this.db.announcement.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      include: {
+        audiences: { select: { userId: true } },
+        dismissals: { where: { userId }, select: { userId: true } },
+      },
+    });
+    return rows
+      .filter(
+        (row) =>
+          row.dismissals.length === 0 &&
+          (row.audiences.length === 0 ||
+            row.audiences.some((item) => item.userId === userId)),
+      )
+      .map((row) => ({
+        id: row.id,
+        title: row.title,
+        body: row.body,
+        createdAt: row.createdAt.toISOString(),
+      }));
+  }
+
+  async dismissAnnouncement(userId: string, announcementId: string) {
+    await this.db.announcementDismissal.upsert({
+      where: { announcementId_userId: { announcementId, userId } },
+      create: { announcementId, userId },
+      update: {},
+    });
   }
 }

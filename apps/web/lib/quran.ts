@@ -142,6 +142,12 @@ const QURAN_SURAH_INDEX = new Map(
 
 export const QURAN_TOTAL_AYAHS = meta.numAyahs;
 
+export function ayahCountForSurah(name: string): number {
+  const number = getSurahNumber(name);
+  if (!number) return 7;
+  return getSurahMeta(number as never).ayahCount;
+}
+
 export function getSurahNumber(name: string | null | undefined): number | null {
   if (!name) return null;
   return QURAN_SURAH_INDEX.get(name) ?? null;
@@ -198,10 +204,19 @@ export function getSequentialQuranReading(
   const previousSurahNumber = getSurahNumber(previous.quranSurah);
   if (!previousSurahNumber) return null;
 
-  const [nextSurahNumber, nextStartAyah] = nextAyah(
-    previousSurahNumber as never,
-    previous.quranEndAyah as never,
-  );
+  let nextSurahNumber: number;
+  let nextStartAyah: number;
+  try {
+    const next = nextAyah(
+      previousSurahNumber as never,
+      previous.quranEndAyah as never,
+    );
+    nextSurahNumber = next[0];
+    nextStartAyah = next[1];
+  } catch {
+    // A stored reading can sit outside the surah (older imports). Don't crash the diary.
+    return null;
+  }
   const nextSurahMeta = getSurahMeta(nextSurahNumber as never);
   const endAyah = Math.min(
     nextSurahMeta.ayahCount,

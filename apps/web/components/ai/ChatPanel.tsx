@@ -134,38 +134,35 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
 
   return (
     <div className="glass-ai rounded-lg p-4">
-      <div className="mb-3 flex items-center gap-2">
-        <MessageCircleQuestion className="h-4 w-4 text-accent-primary" />
-        <h2 className="font-display text-base font-semibold">Ask LifeOS</h2>
-        {voiceSupported && (
-          <button
-            type="button"
-            onClick={() => {
-              setSpeak((s) => !s);
-              if (speak && typeof window !== "undefined")
-                window.speechSynthesis?.cancel();
-            }}
-            className={cn(
-              "ml-auto flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium transition-colors",
-              speak
-                ? "bg-accent-primary/15 text-accent-primary"
-                : "text-text-secondary hover:text-text-primary",
-            )}
-            aria-pressed={speak}
-            title="Read answers aloud"
-          >
-            {speak ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
-            {speak ? "Voice on" : "Voice off"}
-          </button>
-        )}
-        <span
-          className={cn(
-            "text-[10px] text-text-secondary",
-            voiceSupported ? "" : "ml-auto",
+      <div className="mb-3">
+        <div className="flex items-center gap-2">
+          <MessageCircleQuestion className="h-4 w-4 text-accent-primary" />
+          <h2 className="font-display text-base font-semibold">Ask Safar</h2>
+          {voiceSupported && (
+            <button
+              type="button"
+              onClick={() => {
+                setSpeak((s) => !s);
+                if (speak && typeof window !== "undefined")
+                  window.speechSynthesis?.cancel();
+              }}
+              className={cn(
+                "ml-auto flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium transition-colors",
+                speak
+                  ? "bg-accent-primary/15 text-accent-primary"
+                  : "text-text-secondary hover:text-text-primary",
+              )}
+              aria-pressed={speak}
+              title="Read answers aloud"
+            >
+              {speak ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
+              {speak ? "Voice on" : "Voice off"}
+            </button>
           )}
-        >
-          grounded in your data · never stored
-        </span>
+        </div>
+        <p className="mt-1 text-[11px] text-text-secondary">
+          Grounded in your data. Never stored.
+        </p>
       </div>
 
       {messages.length === 0 ? (
@@ -241,7 +238,7 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
               : "Set GEMINI_API_KEY to enable chat"
           }
           disabled={!aiEnabled || busy}
-          aria-label="Ask LifeOS"
+          aria-label="Ask Safar"
         />
         {voiceSupported && (
           <Button
@@ -250,7 +247,7 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
             variant={listening ? "default" : "secondary"}
             onClick={startListening}
             disabled={!aiEnabled || busy}
-            aria-label="Talk to LifeOS"
+            aria-label="Talk to Safar"
             aria-pressed={listening}
             className={cn(listening && "animate-pulse")}
           >

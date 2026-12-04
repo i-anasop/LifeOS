@@ -24,9 +24,13 @@ import {
   importRecoveryKey,
 } from "@/lib/encryption/client";
 import { useKeyStore } from "@/lib/encryption/key-store";
+import type { DiarySection } from "@lifeos/shared-types";
+import { resolveDiarySections } from "@/lib/diary";
 import { AboutYouCard } from "./AboutYouCard";
 import { AppearanceCard } from "./AppearanceCard";
+import { PasskeyCard } from "./PasskeyCard";
 import { ReminderCard } from "./ReminderCard";
+import { SectionPicker } from "./SectionPicker";
 
 const WEIGHT_FIELDS = [
   ["nutritionWeight", "Nutrition"],
@@ -48,8 +52,15 @@ export function SettingsView({
   aiEnabled: boolean;
 }) {
   const [settings, setSettings] = useState(initialSettings);
+  const [sections, setSections] = useState<DiarySection[]>(() =>
+    resolveDiarySections(initialSettings.diarySections),
+  );
+  const [showCarbs, setShowCarbs] = useState(initialSettings.carbsTarget != null);
+  const [showFats, setShowFats] = useState(initialSettings.fatsTarget != null);
+  const [showWater, setShowWater] = useState(initialSettings.waterTargetMl != null);
   const [savingWeights, setSavingWeights] = useState(false);
   const [savingGoals, setSavingGoals] = useState(false);
+  const [savingSections, setSavingSections] = useState(false);
 
   const { status: keyStatus, setKey, lock } = useKeyStore();
   const [passphrase, setPassphrase] = useState("");
@@ -97,6 +108,9 @@ export function SettingsView({
         body: JSON.stringify({
           calorieTarget: settings.calorieTarget,
           proteinTarget: settings.proteinTarget,
+          carbsTarget: showCarbs ? settings.carbsTarget ?? null : null,
+          fatsTarget: showFats ? settings.fatsTarget ?? null : null,
+          waterTargetMl: showWater ? settings.waterTargetMl ?? null : null,
           gymDaysPerWeek: settings.gymDaysPerWeek,
           weightGoalKg: settings.weightGoalKg,
         }),
@@ -154,7 +168,47 @@ export function SettingsView({
 
       <AboutYouCard />
       <AppearanceCard />
+      <PasskeyCard />
       <ReminderCard />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Diary sections</CardTitle>
+          <CardDescription>
+            Choose what shows on the daily entry. Hidden sections keep any
+            data you already logged.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <SectionPicker value={sections} onChange={setSections} />
+          <Button
+            onClick={async () => {
+              if (sections.length === 0) {
+                toast.error("Keep at least one section");
+                return;
+              }
+              setSavingSections(true);
+              try {
+                const response = await fetch("/api/settings/goals", {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ diarySections: sections }),
+                });
+                if (!response.ok) throw new Error((await response.json()).error);
+                toast.success("Diary updated");
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Save failed");
+              } finally {
+                setSavingSections(false);
+              }
+            }}
+            disabled={savingSections}
+          >
+            {savingSections ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            Save sections
+          </Button>
+        </CardContent>
+      </Card>
 
       {/* Goals */}
       <Card>
@@ -199,6 +253,89 @@ export function SettingsView({
               />
             </div>
           </div>
+          {(showCarbs || showFats || showWater) && (
+            <div className="grid grid-cols-2 gap-3">
+              {showCarbs && (
+                <div>
+                  <Label htmlFor="carbs-target" className="mb-2 block">
+                    Carbs <span className="text-xs opacity-60">g/day</span>
+                  </Label>
+                  <Input
+                    id="carbs-target"
+                    type="number"
+                    inputMode="numeric"
+                    value={settings.carbsTarget ?? ""}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        carbsTarget: e.target.value ? Number(e.target.value) : null,
+                      }))
+                    }
+                  />
+                </div>
+              )}
+              {showFats && (
+                <div>
+                  <Label htmlFor="fats-target" className="mb-2 block">
+                    Fat <span className="text-xs opacity-60">g/day</span>
+                  </Label>
+                  <Input
+                    id="fats-target"
+                    type="number"
+                    inputMode="numeric"
+                    value={settings.fatsTarget ?? ""}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        fatsTarget: e.target.value ? Number(e.target.value) : null,
+                      }))
+                    }
+                  />
+                </div>
+              )}
+              {showWater && (
+                <div>
+                  <Label htmlFor="water-target" className="mb-2 block">
+                    Water <span className="text-xs opacity-60">ml/day</span>
+                  </Label>
+                  <Input
+                    id="water-target"
+                    type="number"
+                    inputMode="numeric"
+                    value={settings.waterTargetMl ?? ""}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        waterTargetMl: e.target.value ? Number(e.target.value) : null,
+                      }))
+                    }
+                  />
+                </div>
+              )}
+            </div>
+          )}
+          {(!showCarbs || !showFats || !showWater) && (
+            <div className="flex flex-wrap gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#18B566]/15 text-[#0d6b40]">
+                +
+              </span>
+              {!showCarbs && (
+                <Button type="button" size="sm" variant="secondary" onClick={() => setShowCarbs(true)}>
+                  Carbs
+                </Button>
+              )}
+              {!showFats && (
+                <Button type="button" size="sm" variant="secondary" onClick={() => setShowFats(true)}>
+                  Fat
+                </Button>
+              )}
+              {!showWater && (
+                <Button type="button" size="sm" variant="secondary" onClick={() => setShowWater(true)}>
+                  Water
+                </Button>
+              )}
+            </div>
+          )}
           <div>
             <Label htmlFor="gym-days" className="mb-2 block">
               Gym days per week

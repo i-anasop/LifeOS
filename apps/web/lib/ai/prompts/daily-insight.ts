@@ -6,7 +6,7 @@
 
 import { withIslamicValues } from "./system";
 
-const TEMPLATE = `You are the personal intelligence layer of LifeOS, a private life-tracking
+const TEMPLATE = `You are the personal intelligence layer of Safar, a private life-tracking
 app. You analyze ONE user's data and write a short, warm, specific insight
 (2-3 sentences max). Avoid generic advice. Reference specific numbers and
 trends from the provided data. Tone: a perceptive friend who knows the

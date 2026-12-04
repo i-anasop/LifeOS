@@ -8,7 +8,7 @@ import {
 } from "@simplewebauthn/browser";
 import { motion } from "framer-motion";
 import { Fingerprint, Loader2, Sparkles, UserPlus } from "lucide-react";
-import { LogoMark } from "@/components/brand/Logo";
+import { Logo } from "@/components/brand/Logo";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -107,18 +107,18 @@ export function LoginView({ demoAvailable }: { demoAvailable: boolean }) {
         className="w-full max-w-sm space-y-6"
       >
         <div className="flex flex-col items-center gap-3 text-center">
-          <LogoMark size={60} />
+          <Logo size={52} />
           <div>
-            <h1 className="font-display text-2xl font-semibold tracking-tight">
-              Welcome to LifeOS
+            <h1 className="font-display text-3xl font-semibold tracking-[-0.04em]">
+              Welcome to Safar
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
-              Private by design. No passwords, ever.
+              A passkey to enter. No password to lose.
             </p>
           </div>
         </div>
 
-        <div className="space-y-3 rounded-lg border border-border bg-surface p-5 shadow-card">
+        <div className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-card">
           <div>
             <Label htmlFor="email" className="mb-2 block">
               Email

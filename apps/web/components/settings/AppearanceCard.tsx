@@ -1,6 +1,6 @@
 "use client";
 
-/** Theme selector — dark (default) / light / system. */
+/** Theme selector — light (default) / dark / system. */
 import { Monitor, Moon, Sun } from "lucide-react";
 import {
   Card,
@@ -13,8 +13,8 @@ import { useThemeStore, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils/cn";
 
 const OPTIONS: { value: Theme; label: string; icon: typeof Moon }[] = [
-  { value: "dark", label: "Dark", icon: Moon },
   { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
   { value: "system", label: "System", icon: Monitor },
 ];
 
@@ -25,7 +25,7 @@ export function AppearanceCard() {
     <Card>
       <CardHeader>
         <CardTitle>Appearance</CardTitle>
-        <CardDescription>Dark is the LifeOS default.</CardDescription>
+        <CardDescription>Light is the Safar default. Dark stays available.</CardDescription>
       </CardHeader>
       <CardContent>
         <div

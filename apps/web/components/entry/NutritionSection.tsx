@@ -16,6 +16,7 @@ interface NutritionSectionProps {
   value: NutritionFields;
   onChange: (patch: Partial<NutritionFields>) => void;
   detailed: boolean;
+  targets?: Partial<NutritionFields>;
 }
 
 interface FieldDef {
@@ -43,8 +44,10 @@ const PRESETS: { label: string; values: Partial<NutritionFields> }[] = [
   { label: "Reset", values: { calories: null, proteinG: null, carbsG: null, fatsG: null, waterMl: null, weightKg: null } },
 ];
 
-export function NutritionSection({ value, onChange, detailed }: NutritionSectionProps) {
-  const fields = FIELDS.filter((f) => detailed || !f.detailedOnly);
+export function NutritionSection({ value, onChange, detailed, targets }: NutritionSectionProps) {
+  const fields = FIELDS.filter(
+    (f) => detailed || !f.detailedOnly || (targets?.[f.key] != null),
+  );
 
   const setField = (key: keyof NutritionFields, next: number | null) =>
     onChange({ [key]: next } as Partial<NutritionFields>);
@@ -82,8 +85,13 @@ export function NutritionSection({ value, onChange, detailed }: NutritionSection
                   {field.label}
                   <span className="ml-1 text-xs text-text-secondary/70">{field.unit}</span>
                 </Label>
-                <span className="font-mono text-sm font-semibold tabular-nums text-text-primary">
+                <span className="text-right font-mono text-sm font-semibold tabular-nums text-text-primary">
                   {current ?? "–"}
+                  {targets?.[field.key] != null && (
+                    <span className="block text-[10px] font-sans font-medium text-text-secondary">
+                      of {targets[field.key]}
+                    </span>
+                  )}
                 </span>
               </div>
               <div className="flex items-center gap-2">

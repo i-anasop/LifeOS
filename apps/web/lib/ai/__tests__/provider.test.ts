@@ -7,21 +7,21 @@ import { getAiProvider } from "../provider";
 
 describe("getAiProvider", () => {
   it("defaults to gemini", () => {
-    expect(getAiProvider({} as NodeJS.ProcessEnv).name).toBe("gemini");
+    expect(getAiProvider({} as unknown as NodeJS.ProcessEnv).name).toBe("gemini");
     expect(
-      getAiProvider({ AI_PROVIDER: "gemini" } as NodeJS.ProcessEnv).name,
+      getAiProvider({ AI_PROVIDER: "gemini" } as unknown as NodeJS.ProcessEnv).name,
     ).toBe("gemini");
   });
 
   it("selects ollama when AI_PROVIDER=ollama", () => {
     expect(
-      getAiProvider({ AI_PROVIDER: "ollama" } as NodeJS.ProcessEnv).name,
+      getAiProvider({ AI_PROVIDER: "ollama" } as unknown as NodeJS.ProcessEnv).name,
     ).toBe("ollama");
   });
 
   it("falls back to gemini for unknown values", () => {
     expect(
-      getAiProvider({ AI_PROVIDER: "openai" } as NodeJS.ProcessEnv).name,
+      getAiProvider({ AI_PROVIDER: "openai" } as unknown as NodeJS.ProcessEnv).name,
     ).toBe("gemini");
   });
 });

@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
+import { AnnouncementBanner } from "@/components/nav/AnnouncementBanner";
 import { BottomNav } from "@/components/nav/BottomNav";
 import { getSessionUser } from "@/lib/auth/session";
+import { getRepo } from "@/lib/db";
+import type { VisibleAnnouncement } from "@/lib/db/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -12,10 +15,19 @@ export default async function MainLayout({
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
+  let announcements: VisibleAnnouncement[] = [];
+  try {
+    announcements = await getRepo().listVisibleAnnouncements(user.id);
+  } catch (error) {
+    console.error("[announcements] unavailable");
+    if (process.env.NODE_ENV !== "production") console.error(error);
+  }
+
   return (
-    <div className="min-h-dvh md:pl-60">
+    <div className="min-h-dvh">
       <BottomNav />
-      <main className="mx-auto w-full max-w-2xl px-4 pb-28 pt-6 md:pt-10 lg:max-w-3xl">
+      <main className="mx-auto w-full max-w-[720px] px-4 pb-32 pt-6 md:px-6 md:pt-10">
+        <AnnouncementBanner items={announcements} />
         {children}
       </main>
     </div>

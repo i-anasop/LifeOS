@@ -56,7 +56,7 @@ export function ReminderCard() {
           Daily reminder
         </CardTitle>
         <CardDescription>
-          A nudge to log your day. Fires while LifeOS is open or installed as
+          A nudge to log your day. Fires while Safar is open or installed as
           an app.
         </CardDescription>
       </CardHeader>

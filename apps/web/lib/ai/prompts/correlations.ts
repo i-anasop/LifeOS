@@ -3,7 +3,7 @@
 
 import { withIslamicValues } from "./system";
 
-const TEMPLATE = `You are the pattern-detection layer of LifeOS, a private life-tracking app.
+const TEMPLATE = `You are the pattern-detection layer of Safar, a private life-tracking app.
 Analyze ONE user's last 30 days of data and find genuine cross-domain
 correlations (e.g. protein vs mood, Fajr vs gym, sleep-adjacent patterns).
 Only report correlations actually supported by the data — fewer, stronger

@@ -1,8 +1,9 @@
 "use client";
 
-/** Theme management — dark (default), light, or system (docs/ROADMAP.md
- *  Phase 3). Tokens for both live in globals.css; the class on <html>
- *  selects the set. A no-FOUC inline script in layout.tsx mirrors this. */
+/** Theme management — light (default), dark, or system. Tokens for both
+ *  live in globals.css; the class on <html> selects the set. A no-FOUC
+ *  inline script in layout.tsx mirrors this. The storage key is unchanged
+ *  so a person who already chose dark keeps that choice. */
 import { create } from "zustand";
 
 export type Theme = "dark" | "light" | "system";
@@ -11,7 +12,7 @@ export const THEME_STORAGE_KEY = "lifeos.theme";
 
 export function resolveTheme(theme: Theme): "dark" | "light" {
   if (theme !== "system") return theme;
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   return window.matchMedia("(prefers-color-scheme: light)").matches
     ? "light"
     : "dark";
@@ -34,8 +35,8 @@ interface ThemeStore {
 }
 
 export const useThemeStore = create<ThemeStore>((set) => ({
-  theme: "dark",
-  resolved: "dark",
+  theme: "light",
+  resolved: "light",
 
   setTheme: (theme) => {
     try {
@@ -46,7 +47,7 @@ export const useThemeStore = create<ThemeStore>((set) => ({
   },
 
   hydrate: () => {
-    let stored: Theme = "dark";
+    let stored: Theme = "light";
     try {
       const raw = localStorage.getItem(THEME_STORAGE_KEY);
       if (raw === "light" || raw === "system" || raw === "dark") stored = raw;

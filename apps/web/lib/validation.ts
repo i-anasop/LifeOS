@@ -1,4 +1,5 @@
 // Zod schemas for every API boundary — CLAUDE.md code conventions.
+import { DIARY_SECTIONS } from "@lifeos/shared-types";
 import { z } from "zod";
 
 export const dateSchema = z
@@ -75,6 +76,22 @@ export const goalsSchema = z.object({
   proteinTarget: z.number().int().min(10).max(500).nullish(),
   gymDaysPerWeek: z.number().int().min(0).max(7).nullish(),
   weightGoalKg: z.number().min(20).max(500).nullish(),
+  carbsTarget: z.number().int().min(0).max(2000).nullish(),
+  fatsTarget: z.number().int().min(0).max(1000).nullish(),
+  waterTargetMl: z.number().int().min(0).max(10000).nullish(),
+  diarySections: z.array(z.enum(DIARY_SECTIONS)).max(DIARY_SECTIONS.length).nullish(),
+});
+
+export const feedbackSchema = z.object({
+  message: z.string().trim().min(2).max(2000),
+  page: z.string().trim().max(120).nullish(),
+});
+
+export const announcementSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  body: z.string().trim().min(1).max(4000),
+  /** Empty or omitted means everyone. Otherwise only these user ids. */
+  audienceUserIds: z.array(z.string().uuid()).max(500).optional(),
 });
 
 export const emailSchema = z.object({
