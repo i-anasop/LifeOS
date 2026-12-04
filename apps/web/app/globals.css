@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Safar design tokens. Accent is the logo green #18B566. Light is the default. */
+/* Sahar design tokens. Accent is the logo green #18B566. Light is the default. */
 @layer base {
   :root,
   .light {
@@ -101,11 +101,6 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Space the scrollport ends above the floating dock.
-     Dock: 0.85rem off the bottom (or the safe area) + 3.625rem tall. */
-  .h-above-dock {
-    height: calc(100dvh - 5.6rem - max(0.85rem, env(safe-area-inset-bottom, 0px)));
-  }
   .pt-safe {
     padding-top: env(safe-area-inset-top);
   }

@@ -148,7 +148,7 @@ export function QuranSection({ value, onChange, sequence }: QuranSectionProps) {
 
       {sequence && (
         <div className="rounded-lg border border-accent-success/30 bg-accent-success/8 px-3 py-2 text-xs text-text-secondary">
-          Continue from the last reading. You cannot go back, so Safar keeps the surah and start ayah locked.
+          Continue from the last reading. You cannot go back, so Sahar keeps the surah and start ayah locked.
         </div>
       )}
 

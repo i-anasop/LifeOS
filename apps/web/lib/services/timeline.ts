@@ -42,7 +42,7 @@ export async function getTimelineMoments(user: SessionUser): Promise<TimelineMom
       date: entries[0].entryDate,
       kind: "milestone",
       title: "The journey begins",
-      body: `First day logged in Safar.`,
+      body: `First day logged in Sahar.`,
     });
   }
 

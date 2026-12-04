@@ -158,7 +158,7 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
           <div className="space-y-6">
             <div>
               <h1 className="font-display text-3xl font-semibold tracking-[-0.04em]">
-                What should Safar call you?
+                What should Sahar call you?
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">
                 Just a name for the greeting. You can change it later.
@@ -192,7 +192,7 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">
                 Your passkey already signs you in. This passphrase encrypts
-                notes on this device — Safar cannot reset it, and adding a
+                notes on this device — Sahar cannot reset it, and adding a
                 passkey never touches your entries.
               </p>
             </div>
@@ -343,7 +343,7 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
             </button>
             <Button className="w-full" onClick={() => router.push("/dashboard")}>
               <Check className="h-4 w-4" />
-              I saved it — open Safar
+              I saved it — open Sahar
             </Button>
           </div>
         )}

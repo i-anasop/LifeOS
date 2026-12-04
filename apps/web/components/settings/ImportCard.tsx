@@ -73,7 +73,7 @@ export function ImportCard({ onImported }: { onImported: () => void }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "safar-import-template.csv";
+    a.download = "sahar-import-template.csv";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -185,7 +185,7 @@ export function ImportCard({ onImported }: { onImported: () => void }) {
                   <div>
                     <p className="font-medium text-text-primary">JSON</p>
                     <p>
-                      An array of day objects with the same keys (a Safar
+                      An array of day objects with the same keys (a Sahar
                       export, including one from before the rename, also works):
                     </p>
                     <pre className="mt-1 overflow-x-auto rounded bg-background/60 p-2 font-mono text-[10px] leading-relaxed">

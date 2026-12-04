@@ -1,4 +1,4 @@
-# Safar — System Architecture & Privacy
+# Sahar — System Architecture & Privacy
 
 ## Privacy Architecture Decision
 
@@ -125,7 +125,7 @@
 - Output: deep narrative + life-pattern analysis
 - Model: Gemini Flash (or Pro if quota allows)
 
-### 5. Conversational Agent ("Ask Safar")
+### 5. Conversational Agent ("Ask Sahar")
 - Trigger: user-initiated chat
 - Input: user query + relevant retrieved memory chunks (RAG via pgvector)
   + recent data

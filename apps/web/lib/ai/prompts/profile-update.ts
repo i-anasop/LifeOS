@@ -3,7 +3,7 @@
 
 import { withIslamicValues } from "./system";
 
-const TEMPLATE = `You maintain the long-term profile document for ONE user of Safar, a
+const TEMPLATE = `You maintain the long-term profile document for ONE user of Sahar, a
 private life-tracking app. The profile is a compact set of durable,
 evidence-backed observations about the user's patterns (e.g. "tends to skip
 Fajr on weekends; protein intake correlates with gym consistency").

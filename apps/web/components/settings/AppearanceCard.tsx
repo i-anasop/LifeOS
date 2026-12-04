@@ -25,7 +25,7 @@ export function AppearanceCard() {
     <Card>
       <CardHeader>
         <CardTitle>Appearance</CardTitle>
-        <CardDescription>Light is the Safar default. Dark stays available.</CardDescription>
+        <CardDescription>Light is the Sahar default. Dark stays available.</CardDescription>
       </CardHeader>
       <CardContent>
         <div

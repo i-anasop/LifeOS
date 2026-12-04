@@ -85,7 +85,7 @@ export function AdminView({
           Owner
         </p>
         <h1 className="mt-1 font-display text-3xl font-semibold tracking-[-0.04em]">
-          Safar studio
+          Sahar studio
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
           People, feedback, and notes you want them to see. Location is estimated
@@ -109,7 +109,7 @@ export function AdminView({
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Registered</th>
                 <th className="px-4 py-3 font-medium">Last sign-in</th>
-                <th className="px-4 py-3 font-medium">Using Safar</th>
+                <th className="px-4 py-3 font-medium">Using Sahar</th>
                 <th className="px-4 py-3 font-medium">Place</th>
               </tr>
             </thead>
@@ -155,7 +155,7 @@ export function AdminView({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-text-secondary">Using Safar</dt>
+                  <dt className="text-xs text-text-secondary">Using Sahar</dt>
                   <dd>{tenure(user.createdAt)}</dd>
                 </div>
                 <div>

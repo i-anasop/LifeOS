@@ -49,12 +49,11 @@ export function LandingView() {
           A quieter record of the days that shape you.
         </h1>
         <p className="mt-5 max-w-md text-balance text-base leading-relaxed text-text-secondary md:text-lg">
-          Safar means journey. Log the day, see it clearly, and carry only what
-          is worth remembering.
+          Log the day, see it clearly, and carry only what is worth remembering.
         </p>
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
           <Button asChild size="lg">
-            <Link href="/login">Begin your Safar</Link>
+            <Link href="/login">Get started</Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
             <Link href="/login">I already have an account</Link>

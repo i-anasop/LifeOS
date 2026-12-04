@@ -1,4 +1,4 @@
-# Safar — Development Roadmap
+# Sahar — Development Roadmap
 
 ## MVP Scope (Phase 1)
 - Auth (passkeys)
@@ -19,7 +19,7 @@
 - Analytics page (full, per-category tabs)
 - Memory Timeline page
 - AI long-term profile (`ai_user_profile` table + maintenance job)
-- "Ask Safar" chat with RAG
+- "Ask Sahar" chat with RAG
 
 ## Stretch Features (Phase 3)
 - Local LLM option (Ollama) for fully offline AI

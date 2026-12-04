@@ -1,4 +1,4 @@
-# Safar — Product Requirements Document
+# Sahar — Product Requirements Document
 
 ## Vision
 A private, AI-powered personal life operating system that tracks nutrition,
@@ -42,7 +42,7 @@ cross-domain insights → user makes better decisions.
 - Monthly review (deep pattern analysis)
 - Cross-domain correlation detection
 - Long-term memory (vector store of summarized history)
-- "Ask Safar" conversational interface grounded in user's own data
+- "Ask Sahar" conversational interface grounded in user's own data
 
 ### Analytics
 - Trend charts per category (line, bar, heatmap calendar)

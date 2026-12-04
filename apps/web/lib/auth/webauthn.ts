@@ -18,13 +18,19 @@ import { getRepo } from "@/lib/db";
 
 const CHALLENGE_COOKIE = "lifeos_webauthn_challenge";
 
+/** Name shown in the system passkey sheet. The relying party id is unchanged. */
+function passkeyDisplayName(): string {
+  const configured = process.env.WEBAUTHN_RP_NAME;
+  if (!configured || configured === "LifeOS" || configured === "Safar" || configured === "Sahar") {
+    return "Sahar";
+  }
+  return configured;
+}
+
 export function rpConfig() {
   return {
     rpID: process.env.WEBAUTHN_RP_ID ?? "localhost",
-    rpName:
-      !process.env.WEBAUTHN_RP_NAME || process.env.WEBAUTHN_RP_NAME === "LifeOS"
-        ? "Safar"
-        : process.env.WEBAUTHN_RP_NAME,
+    rpName: passkeyDisplayName(),
     origin: process.env.WEBAUTHN_ORIGIN ?? "http://localhost:3000",
   };
 }

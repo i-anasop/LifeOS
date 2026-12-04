@@ -114,7 +114,7 @@ export function LoginView({ demoAvailable }: { demoAvailable: boolean }) {
           <Logo size={52} />
           <div>
             <h1 className="font-display text-3xl font-semibold tracking-[-0.04em]">
-              Welcome to Safar
+              Welcome to Sahar
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
               A passkey to enter. No password to lose.

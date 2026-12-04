@@ -541,12 +541,12 @@ export function SettingsView({
         <CardHeader>
           <CardTitle>AI provider</CardTitle>
           <CardDescription>
-            Insights and reviews, when they&apos;re turned on for this Safar.
+            Insights and reviews, when they&apos;re turned on for this Sahar.
             Your notes still never leave this device unencrypted.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-between">
-          <span className="text-sm capitalize">{aiProvider === "ollama" ? "On this device" : "Safar"}</span>
+          <span className="text-sm capitalize">{aiProvider === "ollama" ? "On this device" : "Sahar"}</span>
           <span
             className={
               aiEnabled

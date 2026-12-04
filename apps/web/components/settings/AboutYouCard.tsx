@@ -53,7 +53,7 @@ export function AboutYouCard() {
           About you
         </CardTitle>
         <CardDescription>
-          Tell Safar who you are — your goals, routine, what you&apos;re working
+          Tell Sahar who you are — your goals, routine, what you&apos;re working
           on, what matters to you. Every AI insight, review, and chat answer
           will use this. Stored encrypted; only you and the AI ever see it.
         </CardDescription>

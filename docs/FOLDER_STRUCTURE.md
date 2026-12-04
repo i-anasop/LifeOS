@@ -1,7 +1,7 @@
-# Safar — Folder Structure
+# Sahar — Folder Structure
 
 ```
-safar/
+./
 ├── apps/
 │   └── web/
 │       ├── app/

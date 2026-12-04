@@ -2,7 +2,7 @@ import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Safar mark — the green rounded square and white abstract path Momin chose.
+ * Sahar mark — the green rounded square and white abstract path Momin chose.
  * Paths match the supplied logo.svg (#18B566).
  */
 export function LogoMark({
@@ -15,7 +15,7 @@ export function LogoMark({
   tile?: boolean;
 }) {
   const rawId = useId().replace(/:/g, "");
-  const edge = `safar-edge-${rawId}`;
+  const edge = `mark-edge-${rawId}`;
   return (
     <svg
       width={size}
@@ -25,7 +25,7 @@ export function LogoMark({
       xmlns="http://www.w3.org/2000/svg"
       className={cn("shrink-0", className)}
       role="img"
-      aria-label="Safar"
+      aria-label="Sahar"
     >
       <rect x="0.5" y="0.36" width="44" height="44" rx="9.5" fill="#18B566" />
       <rect
@@ -53,7 +53,7 @@ export function LogoMark({
   );
 }
 
-/** Mark + wordmark, matching the Safar lockup. */
+/** Mark + wordmark, matching the Sahar lockup. */
 export function Logo({
   size = 32,
   className,
@@ -75,7 +75,7 @@ export function Logo({
             wordClassName,
           )}
         >
-          Safar
+          Sahar
         </span>
       )}
     </span>

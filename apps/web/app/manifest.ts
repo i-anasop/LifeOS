@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Safar",
-    short_name: "Safar",
+    name: "Sahar",
+    short_name: "Sahar",
     description:
       "A private diary for the journey — nutrition, prayers, mood, and focus.",
     start_url: "/dashboard",

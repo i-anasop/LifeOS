@@ -1,4 +1,4 @@
-# Safar — Scoring Engine
+# Sahar — Scoring Engine
 
 ## Daily Score (0–100)
 

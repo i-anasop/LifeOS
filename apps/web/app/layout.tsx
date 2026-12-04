@@ -22,15 +22,15 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Safar", template: "%s · Safar" },
+  title: { default: "Sahar", template: "%s · Sahar" },
   description:
-    "Safar is a private diary for the journey — nutrition, prayers, mood, focus, and a gentle read on how the day went.",
-  applicationName: "Safar",
+    "Sahar is a private diary for the journey — nutrition, prayers, mood, focus, and a gentle read on how the day went.",
+  applicationName: "Sahar",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Safar",
+    title: "Sahar",
   },
 };
 

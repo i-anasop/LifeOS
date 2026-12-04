@@ -32,11 +32,10 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.85rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3">
-      <nav
-        aria-label="Primary"
-        className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[22px] border border-black/5 bg-white/80 px-1.5 py-1.5 shadow-[0_10px_40px_-12px_rgba(16,32,24,0.28)] backdrop-blur-xl scrollbar-none dark:border-white/10 dark:bg-[#121a16]/80"
-      >
+    <nav
+      aria-label="Primary"
+      className="mx-auto flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-[22px] border border-black/5 bg-white/80 px-1.5 py-1.5 shadow-[0_10px_40px_-12px_rgba(16,32,24,0.28)] backdrop-blur-xl scrollbar-none dark:border-white/10 dark:bg-[#121a16]/80"
+    >
         {LINKS.map((link) => {
           const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
           return (
@@ -49,7 +48,7 @@ export function BottomNav() {
             >
               {active && (
                 <motion.span
-                  layoutId="safar-dock"
+                  layoutId="dock"
                   className="absolute inset-0 rounded-2xl bg-[#18B566]"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
@@ -64,7 +63,6 @@ export function BottomNav() {
             </Link>
           );
         })}
-      </nav>
-    </div>
+    </nav>
   );
 }

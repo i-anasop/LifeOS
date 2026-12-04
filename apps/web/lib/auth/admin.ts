@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth/session";
 
 /**
  * Owner allow-list. The commit identity on this repo is the account that
- * ships Safar. SAFAR_ADMIN_EMAILS can add more addresses without a code
+ * ships Sahar. SAFAR_ADMIN_EMAILS can add more addresses without a code
  * change; it is optional, so the owner can open the panel before any new
  * environment variable is set.
  */
@@ -12,7 +12,9 @@ const OWNER_EMAILS = ["anasbhai8580@gmail.com"];
 export function isAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   const normalized = email.trim().toLowerCase();
-  const extras = (process.env.SAFAR_ADMIN_EMAILS ?? "")
+  const extras = [process.env.SAFAR_ADMIN_EMAILS, process.env.SAHAR_ADMIN_EMAILS]
+    .filter((value): value is string => Boolean(value))
+    .join(",")
     .split(/[,;\s]+/)
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);

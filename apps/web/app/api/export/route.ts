@@ -12,7 +12,7 @@ export const GET = withErrorHandling(async () => {
   return new NextResponse(JSON.stringify(data, null, 2), {
     headers: {
       "Content-Type": "application/json",
-      "Content-Disposition": `attachment; filename="safar-export-${
+      "Content-Disposition": `attachment; filename="sahar-export-${
         new Date().toISOString().slice(0, 10)
       }.json"`,
     },

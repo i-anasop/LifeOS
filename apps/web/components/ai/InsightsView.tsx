@@ -67,7 +67,7 @@ export function InsightsView({
         </div>
       </div>
 
-      {/* Ask Safar chat (RAG) */}
+      {/* Ask Sahar chat (RAG) */}
       <ChatPanel aiEnabled={aiEnabled} />
 
       {/* Periodic reviews */}
@@ -124,7 +124,7 @@ export function InsightsView({
             <div>
               <p className="font-medium">No insights yet</p>
               <p className="mt-1 max-w-xs text-sm text-text-secondary">
-                Log your day and Safar will start noticing patterns across
+                Log your day and Sahar will start noticing patterns across
                 your prayers, gym, mood, and nutrition.
               </p>
             </div>

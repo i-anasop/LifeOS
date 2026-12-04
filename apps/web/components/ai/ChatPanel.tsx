@@ -1,6 +1,6 @@
 "use client";
 
-/** "Ask Safar" — RAG-grounded chat over the user's own data
+/** "Ask Sahar" — RAG-grounded chat over the user's own data
  *  (docs/AI_AGENTS.md Agent 5). Conversations are ephemeral by design. */
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -137,7 +137,7 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
       <div className="mb-3">
         <div className="flex items-center gap-2">
           <MessageCircleQuestion className="h-4 w-4 text-accent-primary" />
-          <h2 className="font-display text-base font-semibold">Ask Safar</h2>
+          <h2 className="font-display text-base font-semibold">Ask Sahar</h2>
           {voiceSupported && (
             <button
               type="button"
@@ -233,7 +233,7 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder={listening ? "Listening…" : "Ask anything about your history…"}
           disabled={busy}
-          aria-label="Ask Safar"
+          aria-label="Ask Sahar"
         />
         {voiceSupported && (
           <Button
@@ -242,7 +242,7 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
             variant={listening ? "default" : "secondary"}
             onClick={startListening}
             disabled={!aiEnabled || busy}
-            aria-label="Talk to Safar"
+            aria-label="Talk to Sahar"
             aria-pressed={listening}
             className={cn(listening && "animate-pulse")}
           >

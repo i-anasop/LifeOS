@@ -227,7 +227,7 @@ export function DashboardView({
         <Card className="p-5">
           <div className="mb-2 flex items-center gap-2">
             <BrainCircuit className="h-4 w-4 text-accent-primary" />
-            <h2 className="font-display text-sm font-semibold">What Safar remembers</h2>
+            <h2 className="font-display text-sm font-semibold">What Sahar remembers</h2>
           </div>
           <p className="whitespace-pre-line text-sm leading-relaxed text-text-secondary">
             {data.aiProfile}
