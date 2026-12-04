@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo, LogoMark } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
+import { DawnField } from "@/components/landing/DawnField";
 import { HeroPreview } from "@/components/landing/HeroPreview";
 
 const WORDS = ["salah", "mood", "focus", "nutrition"] as const;
@@ -46,7 +47,8 @@ function RotatingWord() {
 
 export function LandingView() {
   return (
-    <div className="min-h-dvh">
+    <div className="relative isolate min-h-dvh">
+      <DawnField />
       <div className="sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4">
         <nav
           aria-label="Landing"
@@ -71,7 +73,7 @@ export function LandingView() {
         </nav>
       </div>
 
-      <main className="mx-auto flex max-w-6xl flex-col px-4 pb-20 sm:px-6">
+      <main className="relative z-10 mx-auto flex max-w-6xl flex-col px-4 pb-20 sm:px-6">
         <motion.section
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
