@@ -76,16 +76,27 @@ export function LandingView() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.21, 1.02, 0.73, 1] }}
-          className="mx-auto max-w-3xl pb-10 pt-12 text-center sm:pt-16"
+          className="mx-auto min-w-0 max-w-3xl pb-10 pt-12 text-center sm:pt-16"
         >
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-text-secondary">
             A private diary
           </p>
-          <h1 className="mt-4 font-display text-[2.55rem] font-semibold leading-[0.98] tracking-[-0.045em] text-text-primary sm:text-6xl lg:text-[4.4rem]">
-            A quieter record of your{" "}
-            <span className="inline-flex items-center gap-2 align-middle whitespace-nowrap">
-              <LogoMark size={42} className="h-[0.78em] w-[0.78em] sm:h-[0.72em] sm:w-[0.72em]" />
-              <RotatingWord />
+          <h1 className="mt-4 font-display text-[2.15rem] font-semibold leading-[1.05] tracking-[-0.045em] text-text-primary sm:text-6xl sm:leading-[0.98] lg:text-[4.4rem]">
+            <span className="sm:hidden">
+              A quieter record of
+              <br />
+              <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap align-middle">
+                your
+                <LogoMark size={36} className="h-[0.72em] w-[0.72em]" />
+                <RotatingWord />
+              </span>
+            </span>
+            <span className="hidden sm:inline">
+              A quieter record of your{" "}
+              <span className="inline-flex items-center gap-2 whitespace-nowrap align-middle">
+                <LogoMark size={42} className="h-[0.72em] w-[0.72em]" />
+                <RotatingWord />
+              </span>
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-md text-balance text-base leading-relaxed text-text-secondary sm:text-lg">
