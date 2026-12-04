@@ -316,7 +316,7 @@ export function SettingsView({
           )}
           {(!showCarbs || !showFats || !showWater) && (
             <div className="flex flex-wrap gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#18B566]/15 text-[#0d6b40]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#18B566]/15 text-[#0d6b40] dark:text-[#8ee0b0]">
                 +
               </span>
               {!showCarbs && (

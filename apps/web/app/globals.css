@@ -55,6 +55,14 @@
     background-attachment: fixed;
   }
 
+  html.dark body {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(900px 480px at 100% -20%, rgba(24, 181, 102, 0.18), transparent 55%),
+      radial-gradient(640px 360px at -10% 0%, rgba(24, 181, 102, 0.08), transparent 50%);
+    background-attachment: fixed;
+  }
+
   /* Tabular figures for all score numerals */
   .tabular-nums,
   .font-mono {

@@ -325,7 +325,7 @@ export function EntryForm({
           <p className="mt-0.5 text-sm text-text-secondary">
             {formatDisplayDate(date)}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#0d6b40]">
+          <p className="mt-1 text-xs font-medium text-[#0d6b40] dark:text-[#8ee0b0]">
             {filledCount} of {sections.length} sections touched
           </p>
           {initialEntry?.updatedAt && (

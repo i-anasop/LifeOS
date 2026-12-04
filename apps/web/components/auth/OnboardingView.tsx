@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
+import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { SectionPicker } from "@/components/settings/SectionPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -130,12 +131,15 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-8">
-      <Logo size={32} />
+      <div className="flex items-center justify-between">
+        <Logo size={32} />
+        <ThemeToggle />
+      </div>
       <div className="mt-8 flex gap-1.5" aria-hidden>
         {STEPS.map((label, index) => (
           <span
             key={label}
-            className={`h-1 flex-1 rounded-full ${index <= step ? "bg-[#18B566]" : "bg-black/10"}`}
+            className={`h-1 flex-1 rounded-full ${index <= step ? "bg-[#18B566]" : "bg-black/10 dark:bg-white/15"}`}
           />
         ))}
       </div>
@@ -264,7 +268,7 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
               <div className="space-y-2">
                 <button
                   type="button"
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#18B566]/50 text-sm font-medium text-[#0d6b40]"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#18B566]/50 text-sm font-medium text-[#0d6b40] dark:text-[#8ee0b0]"
                   onClick={() => setAdding(adding ? null : "carbs")}
                 >
                   <Plus className="h-4 w-4" />
@@ -326,7 +330,7 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
             </div>
             <button
               type="button"
-              className="w-full rounded-2xl bg-[#18B566]/10 px-4 py-4 text-left font-mono text-sm leading-relaxed text-[#0d6b40]"
+              className="w-full rounded-2xl bg-[#18B566]/10 px-4 py-4 text-left font-mono text-sm leading-relaxed text-[#0d6b40] dark:text-[#8ee0b0]"
               onClick={() => {
                 void navigator.clipboard.writeText(recoveryKey);
                 toast.success("Recovery key copied");
@@ -353,7 +357,7 @@ function Choice({ children, onClick }: { children: string; onClick: () => void }
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full border border-border bg-white px-3 py-1.5 text-sm"
+      className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm"
     >
       {children}
     </button>

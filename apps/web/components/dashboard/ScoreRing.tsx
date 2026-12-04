@@ -81,7 +81,7 @@ export function ScoreRing({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         {score == null ? (
-          <span className="max-w-[6.75rem] px-2 text-center text-[13px] font-medium leading-snug text-text-secondary">
+          <span className="max-w-[6.75rem] px-2 text-center text-[13px] font-medium leading-snug text-text-primary">
             Not logged yet
           </span>
         ) : (

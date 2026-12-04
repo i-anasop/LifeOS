@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { AnnouncementBanner } from "@/components/nav/AnnouncementBanner";
 import { BottomNav } from "@/components/nav/BottomNav";
 import { getSessionUser } from "@/lib/auth/session";
@@ -27,7 +28,10 @@ export default async function MainLayout({
     <div className="min-h-dvh">
       <BottomNav />
       <div className="relative mx-auto h-above-dock w-full max-w-[720px]">
-        <main className="h-full overflow-y-auto overscroll-y-contain px-4 pb-6 pt-6 md:px-6 md:pt-10">
+        <main className="h-full overflow-y-auto overscroll-y-contain px-4 pb-6 pt-4 md:px-6 md:pt-8">
+          <div className="mb-3 flex justify-end">
+            <ThemeToggle />
+          </div>
           <AnnouncementBanner items={announcements} />
           {children}
         </main>

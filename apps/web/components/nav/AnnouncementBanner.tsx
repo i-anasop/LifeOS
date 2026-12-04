@@ -36,7 +36,7 @@ export function AnnouncementBanner({
       <button
         type="button"
         onClick={dismiss}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-white/70"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface"
         aria-label="Dismiss announcement"
       >
         <X className="h-4 w-4" />

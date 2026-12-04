@@ -81,7 +81,7 @@ export function AdminView({
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0d6b40]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0d6b40] dark:text-[#8ee0b0]">
           Owner
         </p>
         <h1 className="mt-1 font-display text-3xl font-semibold tracking-[-0.04em]">

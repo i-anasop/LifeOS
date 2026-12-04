@@ -63,11 +63,11 @@ export function TimelineView({ moments }: { moments: TimelineMoment[] }) {
                 <time className="text-xs text-text-secondary">
                   {formatDisplayDate(moment.date)}
                 </time>
-                <h3 className="mt-0.5 font-display text-base font-semibold">
+                <h3 className="mt-0.5 break-words font-display text-base font-semibold">
                   {moment.title}
                 </h3>
                 {moment.body && (
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-text-secondary">
+                  <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-text-secondary">
                     {moment.body}
                   </p>
                 )}

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { Button } from "@/components/ui/button";
 
 const POINTS = [
@@ -26,9 +27,12 @@ export function LandingView() {
     <main className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 pb-16">
       <header className="flex items-center justify-between py-5">
         <Logo size={36} />
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/login">Sign in</Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/login">Sign in</Link>
+          </Button>
+        </div>
       </header>
 
       <motion.section
@@ -37,7 +41,7 @@ export function LandingView() {
         transition={{ duration: 0.55, ease: [0.21, 1.02, 0.73, 1] }}
         className="flex flex-1 flex-col items-center justify-center pb-10 pt-8 text-center md:pt-16"
       >
-        <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#18B566]/25 bg-white/80 px-3 py-1 text-xs font-medium text-[#0d6b40] shadow-sm">
+        <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#18B566]/25 bg-surface/80 px-3 py-1 text-xs font-medium text-[#0d6b40] shadow-sm dark:text-[#8ee0b0]">
           <LockKeyhole className="h-3.5 w-3.5" />
           Private by design
         </span>
@@ -62,7 +66,7 @@ export function LandingView() {
         {POINTS.map((point) => (
           <div
             key={point.title}
-            className="rounded-2xl border border-black/5 bg-white/80 p-5 text-left shadow-card"
+            className="rounded-2xl border border-black/5 bg-surface/80 p-5 text-left shadow-card dark:border-white/10"
           >
             <h2 className="font-display text-base font-semibold tracking-tight">
               {point.title}

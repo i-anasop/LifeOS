@@ -97,8 +97,8 @@ export function PlannerView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="font-display text-[1.7rem] font-semibold tracking-[-0.04em]">
             Planner
           </h1>

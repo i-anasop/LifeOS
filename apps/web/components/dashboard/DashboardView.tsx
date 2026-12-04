@@ -90,7 +90,7 @@ export function DashboardView({
           <p className="mt-1 font-display text-lg font-semibold tracking-tight">{focus.title}</p>
           <p className="mt-1 max-w-sm text-sm leading-relaxed text-[#06281a]/80">{focus.detail}</p>
         </div>
-        <Button asChild variant="secondary" size="sm" className="shrink-0 bg-white">
+        <Button asChild variant="secondary" size="sm" className="shrink-0 bg-white text-[#06281a] hover:bg-white/90">
           <Link href={focus.href}>{focus.cta}</Link>
         </Button>
       </motion.section>

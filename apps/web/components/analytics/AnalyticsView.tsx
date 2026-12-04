@@ -76,7 +76,7 @@ export function AnalyticsView({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-[1.7rem] font-semibold tracking-[-0.04em]">
             Analytics
@@ -95,7 +95,7 @@ export function AnalyticsView({
       </div>
 
       <Tabs defaultValue="overview">
-        <TabsList className="w-full justify-start overflow-x-auto scrollbar-none">
+        <TabsList className="w-full min-w-0 justify-start overflow-x-auto scrollbar-none">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           {CATEGORY_TABS.map((tab) => (
             <TabsTrigger key={tab.key} value={tab.key}>

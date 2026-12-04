@@ -180,7 +180,7 @@ export function CalendarView({
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: i * 0.008, duration: 0.2 }}
                   className={cn(
-                    "relative flex aspect-square min-h-[40px] w-full items-center justify-center rounded-xl text-xs font-medium transition-transform",
+                    "relative flex aspect-square min-h-[40px] w-full items-center justify-center rounded-[22%] text-xs font-medium transition-transform",
                     !isFuture && "cursor-pointer hover:scale-105 active:scale-95",
                     isToday && "ring-2 ring-accent-primary ring-offset-2 ring-offset-surface",
                   )}

@@ -26,11 +26,11 @@ const AccordionTrigger = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
 >(({ className, children, ...props }, ref) => (
-  <AccordionPrimitive.Header className="flex">
+  <AccordionPrimitive.Header className="flex min-w-0">
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex flex-1 items-center justify-between gap-3 p-4 text-left font-medium transition-all min-h-[56px] [&[data-state=open]>svg]:rotate-180",
+        "flex min-w-0 flex-1 items-center justify-between gap-3 p-4 text-left font-medium transition-all min-h-[56px] [&[data-state=open]>svg]:rotate-180",
         className,
       )}
       {...props}
