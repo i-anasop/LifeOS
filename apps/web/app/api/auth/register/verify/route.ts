@@ -18,7 +18,7 @@ const bodySchema = z.object({
 export const POST = withErrorHandling(async (request: NextRequest) => {
   const { email, timezone, response } = bodySchema.parse(await request.json());
 
-  const info = await verifyRegistration(email, response);
+  const info = await verifyRegistration(email, response, request);
 
   const repo = getRepo();
   const user = await repo.createUser(email, generateSaltB64(), timezone);

@@ -14,7 +14,7 @@ const bodySchema = z.object({
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
   const { email, response } = bodySchema.parse(await request.json());
-  const user = await verifyAuthentication(email, response);
+  const user = await verifyAuthentication(email, response, request);
   await createSession(user.id);
   await rememberVisit(user.id, request, false);
   return NextResponse.json({ user });

@@ -18,7 +18,30 @@ import { getRepo } from "@/lib/db";
 
 const CHALLENGE_COOKIE = "lifeos_webauthn_challenge";
 
-/** Name shown in the system passkey sheet. The relying party id is unchanged. */
+/**
+ * Hosts that are public suffixes. A passkey RP ID cannot be one of these,
+ * and cannot be shared across sibling sites (mysahar.vercel.app is not a
+ * child of lifeos-diary.vercel.app).
+ */
+const PUBLIC_SUFFIXES = new Set([
+  "vercel.app",
+  "netlify.app",
+  "github.io",
+  "pages.dev",
+  "fly.dev",
+  "herokuapp.com",
+]);
+
+export interface RelyingParty {
+  rpID: string;
+  origin: string;
+}
+
+export interface HeaderSource {
+  headers: { get(name: string): string | null };
+}
+
+/** Name shown in the system passkey sheet. The relying party id follows the host. */
 function passkeyDisplayName(): string {
   const configured = process.env.WEBAUTHN_RP_NAME;
   if (!configured || configured === "LifeOS" || configured === "Safar" || configured === "Sahar") {
@@ -27,12 +50,78 @@ function passkeyDisplayName(): string {
   return configured;
 }
 
-export function rpConfig() {
-  return {
-    rpID: process.env.WEBAUTHN_RP_ID ?? "localhost",
-    rpName: passkeyDisplayName(),
-    origin: process.env.WEBAUTHN_ORIGIN ?? "http://localhost:3000",
-  };
+/**
+ * Pick an RP ID the browser will accept for this request.
+ * The configured id is used when it actually covers the host, so a passkey
+ * created on lifeos-diary.vercel.app still works there. On any other host,
+ * including mysahar.vercel.app, the host itself is the RP ID. Stored
+ * credential rows are not read or changed here.
+ */
+export function resolveRelyingParty(input: {
+  envRpID?: string | null;
+  envOrigin?: string | null;
+  hostHeader?: string | null;
+  forwardedHost?: string | null;
+  forwardedProto?: string | null;
+}): RelyingParty {
+  const envRpID = (input.envRpID || "localhost").trim().toLowerCase();
+  const envOrigin = (input.envOrigin || "http://localhost:3000").trim();
+
+  const rawHost = (input.forwardedHost || input.hostHeader || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const hostname = rawHost.split(":")[0];
+  if (!isUsableHostname(hostname)) {
+    return { rpID: envRpID, origin: envOrigin };
+  }
+
+  const protoHeader = (input.forwardedProto || "").split(",")[0].trim().toLowerCase();
+  const proto =
+    protoHeader === "http" || protoHeader === "https"
+      ? protoHeader
+      : hostname === "localhost"
+        ? "http"
+        : "https";
+  const origin = `${proto}://${rawHost}`;
+
+  if (hostname === "localhost") {
+    return { rpID: "localhost", origin };
+  }
+  if (rpIdCoversHost(envRpID, hostname)) {
+    return { rpID: envRpID, origin };
+  }
+  return { rpID: hostname, origin };
+}
+
+function isUsableHostname(hostname: string): boolean {
+  if (hostname === "localhost") return true;
+  if (!hostname || hostname.includes(":") || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) {
+    return false;
+  }
+  return (
+    /^[a-z0-9.-]+$/.test(hostname) &&
+    hostname.includes(".") &&
+    !hostname.startsWith(".") &&
+    !hostname.endsWith(".")
+  );
+}
+
+function rpIdCoversHost(rpID: string, hostname: string): boolean {
+  if (rpID === hostname) return true;
+  if (!rpID || PUBLIC_SUFFIXES.has(rpID)) return false;
+  return hostname.endsWith(`.${rpID}`);
+}
+
+export function rpConfig(source?: HeaderSource) {
+  const resolved = resolveRelyingParty({
+    envRpID: process.env.WEBAUTHN_RP_ID,
+    envOrigin: process.env.WEBAUTHN_ORIGIN,
+    hostHeader: source?.headers.get("host"),
+    forwardedHost: source?.headers.get("x-forwarded-host"),
+    forwardedProto: source?.headers.get("x-forwarded-proto"),
+  });
+  return { ...resolved, rpName: passkeyDisplayName() };
 }
 
 function challengeSecret(): Uint8Array {
@@ -73,8 +162,9 @@ export async function consumeChallenge(): Promise<{
 export async function registrationOptions(
   email: string,
   exclude: { id: string }[] = [],
+  source?: HeaderSource,
 ) {
-  const { rpID, rpName } = rpConfig();
+  const { rpID, rpName } = rpConfig(source);
   const options = await generateRegistrationOptions({
     rpID,
     rpName,
@@ -93,12 +183,13 @@ export async function registrationOptions(
 export async function verifyRegistration(
   email: string,
   response: RegistrationResponseJSON,
+  source?: HeaderSource,
 ) {
   const stored = await consumeChallenge();
   if (!stored || stored.email !== email) {
     throw new Error("Challenge expired — try again");
   }
-  const { rpID, origin } = rpConfig();
+  const { rpID, origin } = rpConfig(source);
   const verification = await verifyRegistrationResponse({
     response,
     expectedChallenge: stored.challenge,
@@ -111,7 +202,7 @@ export async function verifyRegistration(
   return verification.registrationInfo;
 }
 
-export async function authenticationOptions(email: string) {
+export async function authenticationOptions(email: string, source?: HeaderSource) {
   const repo = getRepo();
   const user = await repo.getUserByEmail(email);
   if (!user) throw Object.assign(new Error("No account found"), { status: 404 });
@@ -121,7 +212,7 @@ export async function authenticationOptions(email: string) {
     throw Object.assign(new Error("No passkeys registered"), { status: 404 });
   }
 
-  const { rpID } = rpConfig();
+  const { rpID } = rpConfig(source);
   const options = await generateAuthenticationOptions({
     rpID,
     userVerification: "preferred",
@@ -139,6 +230,7 @@ export async function authenticationOptions(email: string) {
 export async function verifyAuthentication(
   email: string,
   response: AuthenticationResponseJSON,
+  source?: HeaderSource,
 ) {
   const stored = await consumeChallenge();
   if (!stored || stored.email !== email) {
@@ -153,7 +245,7 @@ export async function verifyAuthentication(
     throw new Error("Unknown passkey");
   }
 
-  const { rpID, origin } = rpConfig();
+  const { rpID, origin } = rpConfig(source);
   const verification = await verifyAuthenticationResponse({
     response,
     expectedChallenge: stored.challenge,

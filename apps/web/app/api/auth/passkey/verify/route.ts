@@ -16,7 +16,7 @@ const bodySchema = z.object({ response: z.any() });
 export const POST = withErrorHandling(async (request: NextRequest) => {
   const user = await requireUser();
   const { response } = bodySchema.parse(await request.json());
-  const info = await verifyRegistration(user.email, response);
+  const info = await verifyRegistration(user.email, response, request);
   const repo = getRepo();
   const already = await repo.getCredential(info.credential.id);
   if (already) {

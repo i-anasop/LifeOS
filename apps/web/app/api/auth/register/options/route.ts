@@ -14,5 +14,5 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
       status: 409,
     });
   }
-  return NextResponse.json(await registrationOptions(email));
+  return NextResponse.json(await registrationOptions(email, [], request));
 });
