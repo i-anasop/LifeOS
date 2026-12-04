@@ -93,9 +93,10 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Clears the floating dock (icon row + lift off the screen edge + safe area). */
-  .pb-dock {
-    padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px));
+  /* Space the scrollport ends above the floating dock.
+     Dock: 0.85rem off the bottom (or the safe area) + 3.625rem tall. */
+  .h-above-dock {
+    height: calc(100dvh - 5.6rem - max(0.85rem, env(safe-area-inset-bottom, 0px)));
   }
   .pt-safe {
     padding-top: env(safe-area-inset-top);

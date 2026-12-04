@@ -75,7 +75,7 @@ export function LandingView() {
       </section>
 
       <p className="pt-10 text-center text-xs text-text-secondary">
-        Built for one person. No feed, no sharing.
+        Private by design. No feed, no sharing.
       </p>
     </main>
   );

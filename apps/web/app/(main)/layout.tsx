@@ -26,7 +26,7 @@ export default async function MainLayout({
   return (
     <div className="min-h-dvh">
       <BottomNav />
-      <main className="mx-auto w-full max-w-[720px] px-4 pb-dock pt-6 md:px-6 md:pt-10">
+      <main className="mx-auto h-above-dock w-full max-w-[720px] overflow-y-auto overscroll-y-contain px-4 pb-6 pt-6 md:px-6 md:pt-10">
         <AnnouncementBanner items={announcements} />
         {children}
       </main>

@@ -55,7 +55,7 @@ export function ScoreRing({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={score ?? undefined}
-      aria-label={label ?? "Score"}
+      aria-label={score == null ? "Not logged yet" : label ?? "Score"}
     >
       <svg width={size} height={size} className="-rotate-90">
         <circle
@@ -81,7 +81,9 @@ export function ScoreRing({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         {score == null ? (
-          <span className="font-mono text-2xl text-text-secondary">–</span>
+          <span className="max-w-[6.75rem] px-2 text-center text-[13px] font-medium leading-snug text-text-secondary">
+            Not logged yet
+          </span>
         ) : (
           <motion.span
             className="font-mono font-semibold tabular-nums"
@@ -90,7 +92,7 @@ export function ScoreRing({
             {displayed}
           </motion.span>
         )}
-        {label && (
+        {label && score != null && (
           <span className="mt-0.5 text-xs uppercase tracking-widest text-text-secondary">
             {label}
           </span>

@@ -324,7 +324,7 @@ export function ProfileView({
             </Link>
           </Button>
         </CardHeader>
-        <CardContent className="grid grid-cols-3 gap-3">
+        <CardContent className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             { icon: UtensilsCrossed, label: "Calories", value: goals.calorieTarget, unit: "kcal" },
             { icon: Flame, label: "Protein", value: goals.proteinTarget, unit: "g" },
@@ -347,7 +347,7 @@ export function ProfileView({
               <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums">
                 {g.value ?? "—"}
               </p>
-              <p className="text-[10px] text-text-secondary">
+              <p className="whitespace-nowrap text-[11px] leading-tight text-text-secondary">
                 {g.label}
                 {g.unit && g.value != null ? ` ${g.unit}` : ""}
               </p>
