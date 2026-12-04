@@ -67,7 +67,9 @@ export function DawnField() {
       const phone = w < 720;
       const dark = document.documentElement.classList.contains("dark");
       const t = animate ? now : 5200;
-      const cap = phone ? 5 : 22;
+      const capX = phone ? 12 : 22;
+      const capY = phone ? 4 : 22;
+      const lattice = phone ? 4 : spacing;
       ctx.clearRect(0, 0, w, h);
 
       if (animate) {
@@ -79,23 +81,23 @@ export function DawnField() {
           shape.vy += -shape.dy * 0.045 * step;
           shape.vx *= Math.pow(0.9, step);
           shape.vy *= Math.pow(0.9, step);
-          shape.dx = clamp(shape.dx + shape.vx * step, -cap, cap);
-          shape.dy = clamp(shape.dy + shape.vy * step, -cap, cap);
+          shape.dx = clamp(shape.dx + shape.vx * step, -capX, capX);
+          shape.dy = clamp(shape.dy + shape.vy * step, -capY, capY);
         }
       }
 
       const normal: Dot[] = [];
       const hotDots: Dot[] = [];
-      const mark = coarse ? 3.2 : 3.05;
+      const mark = phone ? 2.15 : coarse ? 3.2 : 3.05;
 
       for (const shape of shapes) {
         const pose = place(shape, t, w, h);
         if (!pose) continue;
-        const xStart = firstGrid(pose.cx - pose.reach, spacing);
-        const yStart = firstGrid(pose.cy - pose.reach, spacing);
+        const xStart = firstGrid(pose.cx - pose.reach, lattice);
+        const yStart = firstGrid(pose.cy - pose.reach, lattice);
 
-        for (let y = yStart; y < pose.cy + pose.reach && y < h; y += spacing) {
-          for (let x = xStart; x < pose.cx + pose.reach && x < w; x += spacing) {
+        for (let y = yStart; y < pose.cy + pose.reach && y < h; y += lattice) {
+          for (let x = xStart; x < pose.cx + pose.reach && x < w; x += lattice) {
             if (!covers(shape.kind, x - pose.cx, y - pose.cy, pose)) continue;
 
             let ox = 0;
@@ -107,11 +109,12 @@ export function DawnField() {
               const pd = Math.hypot(pdx, pdy) || 0.001;
               if (pd < 42) {
                 hot = Math.exp(-(pd * pd) / (2 * 18 * 18));
-                ox = (pdx / pd) * hot * 2.4;
-                oy = (pdy / pd) * hot * 2.4;
+                const nudge = phone ? 0.6 : 2.4;
+                ox = (pdx / pd) * hot * nudge;
+                oy = (pdy / pd) * hot * nudge;
               }
             }
-            const size = mark * (1 + hot * 0.16);
+            const size = mark * (1 + hot * (phone ? 0.4 : 0.16));
             const dot = { x: x + ox - size / 2, y: y + oy - size / 2, s: size };
             if (hot > 0.55) hotDots.push(dot);
             else normal.push(dot);
@@ -143,7 +146,7 @@ export function DawnField() {
           shapeNear(shapes, event.clientX, event.clientY, now, w, h);
         if (nearest) {
           const len = Math.hypot(movedX, movedY) || 1;
-          const push = w < 720 ? 3.2 : 9;
+          const push = w < 720 ? 7 : 9;
           nearest.vx += (movedX / len) * push;
           nearest.vy += (movedY / len) * push;
           swipeLock = now;
@@ -211,6 +214,8 @@ type Pose = {
   radius: number;
   outer: number;
   cloud: number;
+  rayLen?: number;
+  rayHalf?: number;
 };
 
 function place(shape: Shape, t: number, w: number, h: number): Pose | null {
@@ -219,20 +224,28 @@ function place(shape: Shape, t: number, w: number, h: number): Pose | null {
   if (phone && shape.kind === "cloud") return null;
 
   if (phone && shape.kind === "sun") {
-    return poseAt(52 + Math.cos(ang) * 3 + shape.dx, h * 0.389 + Math.sin(ang * 0.9) * 3 + shape.dy, {
-      reach: 40,
-      rot: ang * 0.55,
-      radius: 24,
+    const cy0 = h * 0.389;
+    const cx = clamp(58 + Math.cos(ang) * 8 + shape.dx, 48, 72);
+    const cy = clamp(cy0 + Math.sin(ang * 0.9) * 3 + shape.dy, cy0 - 3, cy0 + 3);
+    return poseAt(cx, cy, {
+      reach: 42,
+      rot: ang * 0.7,
+      radius: 26,
       outer: 0,
       cloud: 0,
+      rayLen: 13,
+      rayHalf: 5,
     });
   }
   if (phone && shape.kind === "moon") {
-    return poseAt(w - 56 + Math.cos(ang) * 3 + shape.dx, h * 0.389 + Math.sin(ang) * 3 + shape.dy, {
-      reach: 36,
-      rot: 0,
+    const cy0 = h * 0.389;
+    const cx = clamp(w - 64 + Math.cos(ang) * 6 + shape.dx, w - 76, w - 52);
+    const cy = clamp(cy0 + Math.sin(ang) * 3 + shape.dy, cy0 - 3, cy0 + 3);
+    return poseAt(cx, cy, {
+      reach: 34,
+      rot: 0.12 * Math.sin(ang),
       radius: 0,
-      outer: 30,
+      outer: 28,
       cloud: 0,
     });
   }
@@ -261,22 +274,21 @@ function covers(kind: Kind, lx: number, ly: number, pose: Pose) {
   const sin = Math.sin(pose.rot);
   const x = lx * cos + ly * sin;
   const y = -lx * sin + ly * cos;
-  if (kind === "sun") return sunMask(x, y, pose.radius);
+  if (kind === "sun") return sunMask(x, y, pose.radius, pose.rayLen, pose.rayHalf);
   if (kind === "moon") return moonMask(x, y, pose.outer);
   return cloudMask(x, y, pose.cloud);
 }
 
 /** Solid disk plus eight equal short rays. */
-function sunMask(x: number, y: number, radius: number) {
+function sunMask(x: number, y: number, radius: number, rayLen = radius * 0.36, rayHalf = 9) {
   const dist = Math.hypot(x, y);
   if (dist <= radius) return true;
-  const rayLen = radius * 0.36;
   if (dist > radius + rayLen) return false;
   const step = (Math.PI * 2) / SUN_RAYS;
   let delta = Math.atan2(y, x) % step;
   if (delta < 0) delta += step;
   if (delta > step / 2) delta -= step;
-  return Math.abs(delta) * Math.max(dist, 1) <= 9;
+  return Math.abs(delta) * Math.max(dist, 1) <= rayHalf;
 }
 
 /**
