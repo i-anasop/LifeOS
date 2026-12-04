@@ -528,8 +528,7 @@ export function EntryForm({
         )}
       </AnimatePresence>
 
-      {/* Sticky save */}
-      <div className="sticky bottom-28 z-30 pt-2">
+      <div className="pt-2">
         <Button
           size="lg"
           className="w-full shadow-glow"

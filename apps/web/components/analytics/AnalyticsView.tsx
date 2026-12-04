@@ -35,7 +35,13 @@ function prettyFactor(name: string): string {
   return name.replace(/_/g, " ");
 }
 
-export function AnalyticsView({ data }: { data: AnalyticsData }) {
+export function AnalyticsView({
+  data,
+  aiEnabled,
+}: {
+  data: AnalyticsData;
+  aiEnabled: boolean;
+}) {
   const router = useRouter();
   const [range, setRange] = useState<Range>(90);
   const [running, setRunning] = useState(false);
@@ -125,6 +131,7 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
                   Cross-domain correlations from your last 30 days.
                 </CardDescription>
               </div>
+              {aiEnabled && (
               <Button
                 variant="secondary"
                 size="sm"
@@ -139,12 +146,14 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
                 )}
                 Run
               </Button>
+              )}
             </CardHeader>
             <CardContent className="space-y-3">
               {data.aiCorrelations.length === 0 ? (
                 <p className="text-sm text-text-secondary">
-                  No findings yet — run the analysis (requires a Gemini API
-                  key and 10+ logged days).
+                  {aiEnabled
+                    ? "No findings yet. Run this after a couple of weeks of logging."
+                    : "Pattern notes aren't available right now."}
                 </p>
               ) : (
                 data.aiCorrelations.map((c, i) => (

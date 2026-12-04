@@ -1,4 +1,4 @@
-# LifeOS — AI Agent Specifications (Gemini)
+# Safar — AI Agent Specifications (Gemini)
 
 ## Provider
 **Google Gemini API (free tier)** — replaces Claude API in original design.
@@ -18,7 +18,7 @@ Embeddings: `text-embedding-004` (768-dim) for pgvector storage.
 
 ### System Prompt Template
 ```
-You are the personal intelligence layer of LifeOS, a private life-tracking
+You are the personal intelligence layer of Safar, a private life-tracking
 app. You analyze ONE user's data and write a short, warm, specific insight
 (2-3 sentences max). Avoid generic advice. Reference specific numbers and
 trends from the provided data. Tone: a perceptive friend who knows the
@@ -64,7 +64,7 @@ Output: plain text, 2-3 sentences, no preamble.
 - **Output:** deep narrative + life-pattern analysis
 - **Model:** Gemini Flash (or Pro if quota allows)
 
-## Agent 5 — Conversational Agent ("Ask LifeOS")
+## Agent 5 — Conversational Agent ("Ask Safar")
 - **Trigger:** user-initiated chat
 - **Input:** user query + retrieved memory chunks (RAG via pgvector) +
   recent data

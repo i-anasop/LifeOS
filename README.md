@@ -11,7 +11,7 @@
 [![Postgres](https://img.shields.io/badge/Postgres-pgvector-336791?style=for-the-badge&logo=postgresql)](https://www.postgresql.org)
 [![PWA](https://img.shields.io/badge/Installable-PWA-18B566?style=for-the-badge)](#local-development)
 
-[![Repository](https://img.shields.io/badge/GitHub-i--anasop%2FLifeOS-181717?style=for-the-badge&logo=github)](https://github.com/i-anasop/LifeOS)
+[![Repository](https://img.shields.io/badge/GitHub-Safar-181717?style=for-the-badge&logo=github)](https://github.com/i-anasop/LifeOS)
 
 </div>
 
@@ -118,7 +118,7 @@ It does not `UPDATE`, `DELETE`, `TRUNCATE`, or `DROP` existing rows. A null `dia
 
 ## Importing past data
 
-Profile → **Your data → Import past data** reads JSON or CSV. Re-importing a date overwrites that date. A Safar export and an older LifeOS export both import.
+Profile → **Your data → Import past data** reads JSON or CSV. Re-importing a date overwrites that date. A Safar export still imports, including a file saved before the rename.
 
 CSV, one row per day. Only `date` (`YYYY-MM-DD`) is required:
 

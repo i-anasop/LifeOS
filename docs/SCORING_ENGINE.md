@@ -1,4 +1,4 @@
-# LifeOS — Scoring Engine
+# Safar — Scoring Engine
 
 ## Daily Score (0–100)
 

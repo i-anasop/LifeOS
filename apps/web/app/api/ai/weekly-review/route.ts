@@ -30,7 +30,7 @@ export const POST = withErrorHandling(async () => {
   const user = await requireUser();
   if (!isAiEnabled()) {
     return NextResponse.json(
-      { error: "AI is not configured — set GEMINI_API_KEY or AI_PROVIDER=ollama" },
+      { error: "AI isn't available right now" },
       { status: 503 },
     );
   }

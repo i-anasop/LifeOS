@@ -1,6 +1,6 @@
 "use client";
 
-/** "Ask LifeOS" — RAG-grounded chat over the user's own data
+/** "Ask Safar" — RAG-grounded chat over the user's own data
  *  (docs/AI_AGENTS.md Agent 5). Conversations are ephemeral by design. */
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -165,7 +165,7 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
         </p>
       </div>
 
-      {messages.length === 0 ? (
+      {!aiEnabled ? null : messages.length === 0 ? (
         <div className="flex flex-wrap gap-2 pb-3">
           {SUGGESTIONS.map((s) => (
             <button
@@ -220,6 +220,7 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
         </div>
       )}
 
+      {aiEnabled ? (
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -230,14 +231,8 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={
-            aiEnabled
-              ? listening
-                ? "Listening…"
-                : "Ask anything about your history…"
-              : "Set GEMINI_API_KEY to enable chat"
-          }
-          disabled={!aiEnabled || busy}
+          placeholder={listening ? "Listening…" : "Ask anything about your history…"}
+          disabled={busy}
           aria-label="Ask Safar"
         />
         {voiceSupported && (
@@ -257,12 +252,15 @@ export function ChatPanel({ aiEnabled }: { aiEnabled: boolean }) {
         <Button
           type="submit"
           size="icon"
-          disabled={!aiEnabled || busy || !input.trim()}
+          disabled={busy || !input.trim()}
           aria-label="Send"
         >
           <SendHorizonal className="h-4 w-4" />
         </Button>
       </form>
+      ) : (
+        <p className="text-sm text-text-secondary">AI chat isn&apos;t available right now.</p>
+      )}
     </div>
   );
 }

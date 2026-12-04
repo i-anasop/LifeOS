@@ -30,7 +30,7 @@ const uid = () =>
 /** A starter template (the user's own study-day plan) so the page isn't empty. */
 export function defaultTemplates(): PlanTemplate[] {
   const blocks: [string, string][] = [
-    ["05:15 am", "﷽ — wake"],
+    ["05:15 am", "Bismillah — wake"],
     ["05:20 – 05:50 am", "Freshen up + water + Fajr"],
     ["06:00 – 07:20 am", "Deep study"],
     ["07:25 – 07:35 am", "Break"],

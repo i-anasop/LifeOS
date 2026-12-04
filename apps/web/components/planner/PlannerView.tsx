@@ -161,6 +161,11 @@ export function PlannerView() {
   );
 }
 
+/** The bismillah ligature (U+FDFD) paints far outside its box and overlaps the line. */
+function readableActivity(activity: string): string {
+  return activity.replaceAll("\uFDFD", "Bismillah");
+}
+
 function Timeline({
   template,
   onEdit,
@@ -192,7 +197,8 @@ function Timeline({
 
       <ol className="space-y-2">
         {template.blocks.map((b, i) => {
-          const { icon: Icon, tone } = blockStyle(b.activity);
+          const activity = readableActivity(b.activity);
+          const { icon: Icon, tone } = blockStyle(activity);
           return (
             <motion.li
               key={b.id}
@@ -207,11 +213,13 @@ function Timeline({
               >
                 <Icon className="h-4 w-4" />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="font-mono text-[11px] uppercase tracking-wide text-text-secondary">
                   {b.time || "Anytime"}
                 </p>
-                <p className="mt-0.5 text-sm font-medium leading-snug">{b.activity}</p>
+                <p className="mt-0.5 text-sm font-medium leading-snug break-words">
+                  {activity}
+                </p>
               </div>
             </motion.li>
           );

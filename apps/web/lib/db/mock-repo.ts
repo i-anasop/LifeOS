@@ -56,7 +56,7 @@ interface MockAnnouncement {
 }
 
 export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
-const DEMO_EMAIL = "demo@lifeos.app";
+const DEMO_EMAIL = "demo@safar.app";
 const DEMO_TIMEZONE = "Asia/Karachi";
 // Fixed salt so the demo passphrase always derives the same key
 const DEMO_SALT = "TGlmZU9TRGVtb1NhbHQh";

@@ -541,14 +541,12 @@ export function SettingsView({
         <CardHeader>
           <CardTitle>AI provider</CardTitle>
           <CardDescription>
-            Set server-side via <span className="font-mono">AI_PROVIDER</span>{" "}
-            — <span className="font-mono">gemini</span> (cloud, ephemeral
-            context) or <span className="font-mono">ollama</span> (fully local,
-            nothing leaves your machine).
+            Insights and reviews, when they&apos;re turned on for this Safar.
+            Your notes still never leave this device unencrypted.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-between">
-          <span className="font-mono text-sm capitalize">{aiProvider}</span>
+          <span className="text-sm capitalize">{aiProvider === "ollama" ? "On this device" : "Safar"}</span>
           <span
             className={
               aiEnabled
@@ -556,7 +554,7 @@ export function SettingsView({
                 : "rounded-full bg-accent-warning/15 px-3 py-1 text-xs font-medium text-accent-warning"
             }
           >
-            {aiEnabled ? "Active" : "Not configured"}
+            {aiEnabled ? "Available" : "Not available right now"}
           </span>
         </CardContent>
       </Card>

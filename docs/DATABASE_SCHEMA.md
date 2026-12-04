@@ -1,4 +1,4 @@
-# LifeOS — Database Schema
+# Safar — Database Schema
 
 ```sql
 -- Users

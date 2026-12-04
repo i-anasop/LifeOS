@@ -1,7 +1,7 @@
-# LifeOS — Engineering Guide for Claude Fable 5
+# Safar — Engineering Guide for Claude Fable 5
 
 ## Project Identity
-LifeOS is a privacy-first, AI-powered personal life tracking system covering
+Safar is a privacy-first, AI-powered personal life tracking system covering
 nutrition, prayers, gym, mood, productivity, and daily reflection. The
 product must feel premium (Apple/Linear/Arc-tier UI). UI/UX quality is a
 primary success metric — never ship visually mediocre interfaces.

@@ -1,4 +1,4 @@
-# LifeOS — UI Design System
+# Safar — UI Design System
 
 ## Design Principle
 Apple-level polish combined with Linear, Notion, and Arc Browser. A
@@ -91,7 +91,7 @@ emotionally engaging.
 | Daily Entry | Logging | Accordion form for all 6 categories, quick-log toggle |
 | Calendar | History | Month heatmap, day drill-down |
 | Analytics | Deep exploration | Trend charts, correlations, per-category tabs |
-| AI Insights | Insight feed | Chronological feed + "Ask LifeOS" chat |
+| AI Insights | Insight feed | Chronological feed + "Ask Safar" chat |
 | Memory Timeline | Highlights | Vertical timeline of significant moments/milestones |
 | History | Raw log | Searchable/filterable list of past entries, edit access |
 | Settings | Configuration | Scoring weights, goals, encryption key mgmt, AI provider, notifications |

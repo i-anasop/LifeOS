@@ -67,7 +67,7 @@ export function InsightsView({
         </div>
       </div>
 
-      {/* Ask LifeOS chat (RAG) */}
+      {/* Ask Safar chat (RAG) */}
       <ChatPanel aiEnabled={aiEnabled} />
 
       {/* Periodic reviews */}

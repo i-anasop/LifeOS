@@ -55,12 +55,12 @@ export function ReviewCard({ kind, review, period, aiEnabled }: ReviewCardProps)
           </CardTitle>
           {period && <CardDescription>{period}</CardDescription>}
         </div>
+        {aiEnabled && (
         <Button
           variant="secondary"
           size="sm"
           onClick={generate}
-          disabled={busy || !aiEnabled}
-          title={aiEnabled ? undefined : "Set GEMINI_API_KEY to enable"}
+          disabled={busy}
         >
           {busy ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -69,6 +69,7 @@ export function ReviewCard({ kind, review, period, aiEnabled }: ReviewCardProps)
           )}
           {review ? "Refresh" : "Generate"}
         </Button>
+        )}
       </CardHeader>
       <CardContent>
         {review ? (
@@ -83,7 +84,7 @@ export function ReviewCard({ kind, review, period, aiEnabled }: ReviewCardProps)
           <p className="text-sm text-text-secondary">
             {aiEnabled
               ? `No ${kind} review yet — generate one from your logged days.`
-              : "AI reviews need a Gemini API key (free at aistudio.google.com)."}
+              : "A written review isn't available right now."}
           </p>
         )}
       </CardContent>

@@ -2,7 +2,7 @@
 
 /** Voice-to-text for daily notes via the Web Speech API
  *  (docs/ROADMAP.md Phase 3). Renders nothing when unsupported.
- *  Speech is processed by the browser; nothing is sent to LifeOS servers. */
+ *  Speech is processed by the browser; nothing is sent to Safar servers. */
 import { Mic, MicOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";

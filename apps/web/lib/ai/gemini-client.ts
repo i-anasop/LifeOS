@@ -86,7 +86,7 @@ function toFriendlyError(error: unknown): Error {
     message = "AI service is temporarily unavailable";
   } else if (raw.includes("API key") || raw.includes("PERMISSION_DENIED")) {
     status = 503;
-    message = "AI is misconfigured — check GEMINI_API_KEY";
+    message = "AI isn't available right now";
   }
   return Object.assign(new Error(message), { status });
 }

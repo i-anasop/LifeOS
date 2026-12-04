@@ -92,6 +92,11 @@
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
   }
+
+  /* Clears the floating dock (icon row + lift off the screen edge + safe area). */
+  .pb-dock {
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px));
+  }
   .pt-safe {
     padding-top: env(safe-area-inset-top);
   }

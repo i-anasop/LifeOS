@@ -1,7 +1,7 @@
-# LifeOS — Folder Structure
+# Safar — Folder Structure
 
 ```
-lifeos/
+safar/
 ├── apps/
 │   └── web/
 │       ├── app/

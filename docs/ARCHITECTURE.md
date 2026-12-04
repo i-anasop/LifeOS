@@ -1,4 +1,4 @@
-# LifeOS — System Architecture & Privacy
+# Safar — System Architecture & Privacy
 
 ## Privacy Architecture Decision
 
@@ -125,7 +125,7 @@
 - Output: deep narrative + life-pattern analysis
 - Model: Gemini Flash (or Pro if quota allows)
 
-### 5. Conversational Agent ("Ask LifeOS")
+### 5. Conversational Agent ("Ask Safar")
 - Trigger: user-initiated chat
 - Input: user query + relevant retrieved memory chunks (RAG via pgvector)
   + recent data

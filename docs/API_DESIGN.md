@@ -1,4 +1,4 @@
-# LifeOS — API Design
+# Safar — API Design
 
 ```
 POST   /api/entries              # create/update today's entry
