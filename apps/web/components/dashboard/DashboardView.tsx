@@ -103,6 +103,9 @@ export function DashboardView({
         className="flex flex-col items-center gap-2"
       >
         <ScoreRing score={data.todayScore} label="today" size={156} />
+        {data.todayScore == null && (
+          <p className="text-xs font-medium text-text-secondary">Not logged yet</p>
+        )}
         <p className="text-sm text-text-secondary">
           {data.week.daysLogged} of 7 days logged
           {data.week.average != null ? ` · week ${data.week.average}` : ""}

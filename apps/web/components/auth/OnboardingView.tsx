@@ -285,7 +285,7 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
                 )}
               </div>
             )}
-            <NumberField id="ob-gym" label="Gym days per week" unit="days" value={gymDaysPerWeek} onChange={setGymDaysPerWeek} />
+            <NumberField id="ob-gym" label="Gym days per week" value={gymDaysPerWeek} onChange={setGymDaysPerWeek} />
             <Button className="w-full" onClick={() => setStep(3)}>
               <ArrowRight className="h-4 w-4" />
               Continue
@@ -369,14 +369,15 @@ function NumberField({
 }: {
   id: string;
   label: string;
-  unit: string;
+  unit?: string;
   value: number | "";
   onChange: (value: number) => void;
 }) {
   return (
     <div>
       <Label htmlFor={id} className="mb-2 block">
-        {label} <span className="text-xs text-text-secondary">{unit}</span>
+        {label}
+        {unit ? <span className="text-xs text-text-secondary"> {unit}</span> : null}
       </Label>
       <Input
         id={id}

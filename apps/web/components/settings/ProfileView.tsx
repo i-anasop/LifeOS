@@ -5,6 +5,7 @@
 import {
   Check,
   Download,
+  Droplets,
   Dumbbell,
   Flame,
   Globe,
@@ -327,7 +328,7 @@ export function ProfileView({
           {[
             { icon: UtensilsCrossed, label: "Calories", value: goals.calorieTarget, unit: "kcal" },
             { icon: Flame, label: "Protein", value: goals.proteinTarget, unit: "g" },
-            { icon: Dumbbell, label: "Gym/week", value: goals.gymDaysPerWeek, unit: "days" },
+            { icon: Dumbbell, label: "Gym days / week", value: goals.gymDaysPerWeek, unit: "" },
             ...(goals.carbsTarget != null
               ? [{ icon: UtensilsCrossed, label: "Carbs", value: goals.carbsTarget, unit: "g" }]
               : []),
@@ -335,7 +336,7 @@ export function ProfileView({
               ? [{ icon: Flame, label: "Fat", value: goals.fatsTarget, unit: "g" }]
               : []),
             ...(goals.waterTargetMl != null
-              ? [{ icon: Dumbbell, label: "Water", value: goals.waterTargetMl, unit: "ml" }]
+              ? [{ icon: Droplets, label: "Water", value: goals.waterTargetMl, unit: "ml" }]
               : []),
           ].map((g) => (
             <div
@@ -347,7 +348,8 @@ export function ProfileView({
                 {g.value ?? "—"}
               </p>
               <p className="text-[10px] text-text-secondary">
-                {g.label} {g.value != null ? g.unit : ""}
+                {g.label}
+                {g.unit && g.value != null ? ` ${g.unit}` : ""}
               </p>
             </div>
           ))}
