@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Full-width faint dotted field for the hero. It is sized to the section
- * (not position:fixed) so it scrolls away. Three ellipses circle the headline.
+ * Full-width faint dotted field for the hero. It scrolls with the section.
+ * Motion stays on the left and right edges and the top corners.
  */
 export function DawnField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -36,53 +36,10 @@ export function DawnField() {
       const dark = document.documentElement.classList.contains("dark");
       const phone = w < 720;
       const spacing = phone ? 11 : 13;
-      const t = reduced ? 0.8 : now / 1000;
-      const cx = w / 2;
-      const cy = h * 0.46;
-      const orbits = [
-        { rx: phone ? w * 0.58 : 340, ry: phone ? 96 : 150, speed: 0.45, phase: 0.5 },
-        { rx: phone ? w * 0.82 : 490, ry: phone ? 128 : 205, speed: -0.3, phase: 2.1 },
-        { rx: phone ? w * 1.08 : 650, ry: phone ? 160 : 255, speed: 0.2, phase: 3.6 },
-      ];
-
-      const point = (orbit: (typeof orbits)[number], ang: number) => ({
-        x: cx + Math.cos(ang) * orbit.rx,
-        y: cy + Math.sin(ang) * orbit.ry,
-      });
-
-      const planets = orbits.map((orbit) => {
-        const ang = t * orbit.speed + orbit.phase;
-        let pos = point(orbit, ang);
-        if (pointer.inside) {
-          const dx = pos.x - pointer.x;
-          const dy = pos.y - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 140 && dist > 0.01) {
-            const ease = (1 - dist / 140) * 10;
-            pos = { x: pos.x + (dx / dist) * ease, y: pos.y + (dy / dist) * ease };
-          }
-        }
-        const trail = [1, 2, 3, 4, 5, 6].map((step) => ({
-          ...point(orbit, ang - step * 0.07 * Math.sign(orbit.speed || 1)),
-          fade: 1 - step / 7,
-        }));
-        return { ...pos, trail };
-      });
-
-      const base = dark ? "rgba(186, 224, 204, 0.16)" : "rgba(40, 92, 64, 0.14)";
-      const orbitInk = dark ? "rgba(130, 220, 170, 0.42)" : "rgba(22, 148, 88, 0.34)";
-      const planetInk = dark ? "rgba(186, 255, 214, A)" : "rgba(16, 150, 86, A)";
-
-      for (const orbit of orbits) {
-        const steps = Math.max(48, Math.round((orbit.rx + orbit.ry) / 7));
-        for (let i = 0; i < steps; i++) {
-          const p = point(orbit, (i / steps) * Math.PI * 2);
-          ctx.fillStyle = orbitInk;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 1.35, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+      const t = reduced ? 1.2 : now / 1000;
+      const edge = phone ? w * 0.18 : Math.min(168, w * 0.13);
+      const base = dark ? "rgba(186, 224, 204, 0.15)" : "rgba(40, 92, 64, 0.13)";
+      const waveInk = dark ? "rgba(170, 245, 205, A)" : "rgba(18, 150, 88, A)";
 
       const origin = spacing * 0.5;
       const x0 = origin + Math.ceil((0 - origin) / spacing) * spacing;
@@ -90,18 +47,18 @@ export function DawnField() {
 
       for (let y = y0; y < h; y += spacing) {
         for (let x = x0; x < w; x += spacing) {
-          let glow = 0;
-          if (!reduced) {
-            for (const planet of planets) {
-              const samples = [{ x: planet.x, y: planet.y, fade: 1 }, ...planet.trail];
-              for (const sample of samples) {
-                const dist = Math.hypot(x - sample.x, y - sample.y);
-                if (dist < 28) {
-                  glow = Math.max(glow, Math.exp(-(dist * dist) / (2 * 10 * 10)) * sample.fade);
-                }
-              }
-            }
+          const fromLeft = x / edge;
+          const fromRight = (w - x) / edge;
+          const side = Math.min(fromLeft, fromRight);
+          const inCenter = x > w * 0.3 && x < w * 0.7;
+          let wave = 0;
+          if (!inCenter && side < 1) {
+            const along = fromLeft < fromRight ? y : -y;
+            const travel = reduced ? 0.55 : 0.5 + 0.5 * Math.sin(along * (phone ? 0.035 : 0.028) - t * 1.35);
+            const corner = y < h * 0.22 ? 0.35 : 0;
+            wave = Math.max(0, (1 - side) * travel + corner * (1 - side));
           }
+
           let px = x;
           let py = y;
           let pointerGlow = 0;
@@ -109,29 +66,19 @@ export function DawnField() {
             const dx = x - pointer.x;
             const dy = y - pointer.y;
             const dist = Math.hypot(dx, dy);
-            if (dist < 46 && dist > 0.01) {
-              pointerGlow = Math.exp(-(dist * dist) / (2 * 16 * 16));
-              px += (dx / dist) * pointerGlow * 1.4;
-              py += (dy / dist) * pointerGlow * 1.4;
+            if (dist < 42 && dist > 0.01) {
+              pointerGlow = Math.exp(-(dist * dist) / (2 * 15 * 15));
+              px += (dx / dist) * pointerGlow * 1.2;
+              py += (dy / dist) * pointerGlow * 1.2;
             }
           }
-          const energy = Math.max(glow, pointerGlow * 0.8);
-          ctx.fillStyle = energy > 0.08 ? planetInk.replace("A", (0.25 + energy * 0.7).toFixed(3)) : base;
-          ctx.beginPath();
-          ctx.arc(px, py, 0.7 + energy * 1.35, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
 
-      if (!reduced) {
-        for (const planet of planets) {
-          const marks = [{ x: planet.x, y: planet.y, fade: 1, r: 2.2 }, ...planet.trail.map((sample) => ({ ...sample, r: 1.3 }))];
-          for (const mark of marks) {
-            ctx.fillStyle = planetInk.replace("A", (0.35 + mark.fade * 0.55).toFixed(3));
-            ctx.beginPath();
-            ctx.arc(mark.x, mark.y, mark.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          const energy = Math.max(wave * (phone ? 0.72 : 1), pointerGlow * 0.75);
+          ctx.fillStyle =
+            energy > 0.12 ? waveInk.replace("A", (0.22 + energy * 0.62).toFixed(3)) : base;
+          ctx.beginPath();
+          ctx.arc(px, py, 0.7 + energy * (phone ? 1 : 1.25), 0, Math.PI * 2);
+          ctx.fill();
         }
       }
     };

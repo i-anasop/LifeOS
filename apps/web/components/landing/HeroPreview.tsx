@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 
 const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
@@ -44,16 +44,21 @@ export function HeroPreview() {
   const day = DAYS.find((item) => item.id === dayId) ?? DAYS[0];
   const [prayers, setPrayers] = useState<boolean[]>([...day.prayers]);
   const [mood, setMood] = useState<(typeof MOODS)[number]>(day.mood);
-  const [kcal, setKcal] = useState<number>(day.kcal);
+  const [barIn, setBarIn] = useState(false);
+  const kcal = 2320;
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setBarIn(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   function selectDay(next: (typeof DAYS)[number]) {
     setDayId(next.id);
     setPrayers([...next.prayers]);
     setMood(next.mood);
-    setKcal(next.kcal);
   }
 
-  const ratio = Math.max(0.08, Math.min(1, kcal / KCAL_TARGET));
+  const ratio = Math.max(0.08, Math.min(1, day.kcal / KCAL_TARGET));
   const dash = 2 * Math.PI * 52;
   const prayed = prayers.filter(Boolean).length;
   const score = useMemo(() => {
@@ -121,16 +126,12 @@ export function HeroPreview() {
             <p className="mt-1 font-mono text-sm tabular-nums">
               {kcal.toLocaleString()} / {KCAL_TARGET.toLocaleString()} kcal
             </p>
-            <input
-              aria-label="Preview calories"
-              type="range"
-              min={1600}
-              max={3200}
-              step={20}
-              value={kcal}
-              onChange={(event) => setKcal(Number(event.target.value))}
-              className="mt-2 w-full accent-[#18B566]"
-            />
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10" aria-hidden>
+              <div
+                className="h-full rounded-full bg-[#18B566] transition-[width] duration-700 ease-out"
+                style={{ width: barIn ? `${(kcal / KCAL_TARGET) * 100}%` : "0%" }}
+              />
+            </div>
             <p className="text-xs text-text-secondary">{day.protein}g protein</p>
           </div>
         </div>
