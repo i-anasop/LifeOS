@@ -12,7 +12,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     await request.json(),
   );
   await getRepo().createAnnouncement(
-    admin.id,
+    admin?.id ?? null,
     title,
     body,
     audienceUserIds ?? [],

@@ -87,6 +87,7 @@ model DailyEntry {
   arabicMinutes   Int? @map("arabic_minutes")
   tajweedMinutes  Int? @map("tajweed_minutes")
   aiMinutes       Int? @map("ai_minutes")
+  learningLog     Json? @map("learning_log")
 
   // scoring
   dailyScore Int? @map("daily_score")
@@ -194,6 +195,9 @@ model UserSettings {
   // JSON array of section ids. Database NULL means "show every section"
   // so existing diaries do not shrink. Prisma cannot model a nullable list.
   diarySections      Json?    @map("diary_sections")
+  learningTopics     Json?    @map("learning_topics")
+  mainGoal           String?  @map("main_goal")
+  customTargets      Json?    @map("custom_targets")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

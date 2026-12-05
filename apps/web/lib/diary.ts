@@ -16,7 +16,7 @@ export const DIARY_SECTION_META: DiarySectionMeta[] = [
   { id: "mood", label: "Mood", hint: "How the day actually felt" },
   { id: "quran", label: "Quran", hint: "What you read" },
   { id: "productivity", label: "Productivity", hint: "Focus and goals" },
-  { id: "learning", label: "Learning", hint: "Arabic, tajweed, study" },
+  { id: "learning", label: "Learning", hint: "Topics you choose" },
   { id: "notes", label: "Notes", hint: "Private, encrypted on device" },
   { id: "prayers", label: "Prayers", hint: "The five daily salah" },
   { id: "gym", label: "Gym", hint: "Training or a rest day" },

@@ -51,7 +51,7 @@ interface MockAnnouncement {
   title: string;
   body: string;
   createdAt: string;
-  createdBy: string;
+  createdBy: string | null;
   audienceUserIds: string[];
 }
 
@@ -468,7 +468,10 @@ export class MockRepo implements Repo {
   }
 
   async updateSettings(userId: string, patch: Partial<UserSettings>) {
-    const next = { ...(await this.getSettings(userId)), ...patch };
+    const defined = Object.fromEntries(
+      Object.entries(patch).filter(([, value]) => value !== undefined),
+    ) as Partial<UserSettings>;
+    const next = { ...(await this.getSettings(userId)), ...defined };
     this.state.settings.set(userId, next);
     return next;
   }
@@ -725,7 +728,7 @@ export class MockRepo implements Repo {
   }
 
   async createAnnouncement(
-    authorId: string,
+    authorId: string | null,
     title: string,
     body: string,
     audienceUserIds: string[],

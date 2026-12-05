@@ -25,7 +25,7 @@ const POINTS = [
   },
 ];
 
-function RotatingWord() {
+function HeroCopy() {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -36,26 +36,78 @@ function RotatingWord() {
     return () => window.clearInterval(timer);
   }, []);
 
+  const word = WORDS[index];
+
   return (
-    <span className="inline-grid min-w-[9.2ch] text-left text-[#128a4e] dark:text-[#3dce86]">
-      <span key={WORDS[index]} className="col-start-1 row-start-1">
-        {WORDS[index]}
-      </span>
-    </span>
+    <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pb-8 pt-8 text-center sm:px-6 sm:pb-10 sm:pt-12">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-text-secondary">
+        A private diary
+      </p>
+      <h1 className="mt-4 w-full font-display text-[2.15rem] font-semibold leading-[1.05] tracking-[-0.045em] text-text-primary sm:text-6xl sm:leading-[0.98] lg:text-[4.4rem]">
+        <span className="sm:hidden">
+          A quieter record of
+          <br />
+          <span className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap align-middle">
+            your
+            <LogoMark size={36} className="h-[0.72em] w-[0.72em]" />
+            <span className="inline-grid min-w-[8.6ch] place-items-center text-center text-[#128a4e] dark:text-[#3dce86]">
+              <span key={word}>{word}</span>
+            </span>
+          </span>
+        </span>
+        <span className="hidden sm:inline">
+          A quieter record of your{" "}
+          <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap align-middle">
+            <LogoMark size={42} className="h-[0.72em] w-[0.72em]" />
+            <span className="inline-grid min-w-[8.6ch] place-items-center text-center text-[#128a4e] dark:text-[#3dce86]">
+              <span key={word}>{word}</span>
+            </span>
+          </span>
+        </span>
+      </h1>
+      <p className="mx-auto mt-5 max-w-md text-balance text-base leading-relaxed text-text-secondary sm:text-lg">
+        A quieter record of your nutrition, salah, and mood.
+      </p>
+      <ul className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        {WORDS.map((item, itemIndex) => (
+          <li
+            key={item}
+            className={
+              itemIndex === index
+                ? "rounded-full bg-[#18B566] px-3 py-1 text-xs font-medium text-[#06281a]"
+                : "rounded-full bg-black/[0.05] px-3 py-1 text-xs text-text-secondary dark:bg-white/[0.08]"
+            }
+          >
+            {item}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-8">
+        <Link
+          href="/login"
+          className="inline-flex items-center rounded-full bg-[#101814] px-6 py-3 text-sm font-medium text-white shadow-[0_10px_30px_-16px_rgba(16,32,24,0.8)] dark:bg-white dark:text-[#101814]"
+        >
+          Get started
+          <span aria-hidden className="ml-2">
+            →
+          </span>
+        </Link>
+        <p className="mt-3 text-xs text-text-secondary">A passkey to enter. No password to lose.</p>
+      </div>
+    </div>
   );
 }
 
 export function LandingView() {
   return (
-    <div className="relative isolate min-h-dvh">
-      <DawnField />
-      <div className="sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4">
+    <div className="scrollbar-none relative isolate min-h-dvh overflow-x-hidden">
+      <div className="sticky top-0 z-30 px-4 pt-4 sm:px-6">
         <nav
           aria-label="Landing"
-          className="mx-auto flex w-fit max-w-full items-center gap-1 rounded-full border border-white/10 bg-[#101814] py-1 pl-2 pr-1.5 text-white shadow-[0_12px_40px_-18px_rgba(16,32,24,0.65)] dark:border-black/10 dark:bg-white dark:text-[#101814] sm:gap-2 sm:pl-2.5 sm:pr-2"
+          className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 rounded-full border border-white/10 bg-[#101814] py-1.5 pl-3 pr-1.5 text-white shadow-[0_12px_40px_-18px_rgba(16,32,24,0.65)] dark:border-black/10 dark:bg-white dark:text-[#101814] sm:pl-4 sm:pr-2"
         >
           <Logo size={28} wordClassName="text-[1.05rem] text-current" />
-          <div className="ml-1 flex items-center gap-0.5 sm:ml-3 sm:gap-1">
+          <div className="flex items-center gap-0.5 sm:gap-1">
             <ThemeToggle className="h-9 w-9 border-white/15 bg-white/10 text-white shadow-none dark:border-black/10 dark:bg-black/5 dark:text-[#101814]" />
             <Link
               href="/login"
@@ -73,51 +125,15 @@ export function LandingView() {
         </nav>
       </div>
 
-      <main className="relative z-10 mx-auto flex max-w-6xl flex-col px-4 pb-20 sm:px-6">
+      <main className="relative z-10 mx-auto flex max-w-[1200px] flex-col px-4 pb-20 sm:px-6">
         <motion.section
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.21, 1.02, 0.73, 1] }}
-          className="mx-auto min-w-0 max-w-3xl pb-10 pt-12 text-center sm:pt-16"
+          className="relative mt-6"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-text-secondary">
-            A private diary
-          </p>
-          <h1 className="mt-4 font-display text-[2.15rem] font-semibold leading-[1.05] tracking-[-0.045em] text-text-primary sm:text-6xl sm:leading-[0.98] lg:text-[4.4rem]">
-            <span className="sm:hidden">
-              A quieter record of
-              <br />
-              <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap align-middle">
-                your
-                <LogoMark size={36} className="h-[0.72em] w-[0.72em]" />
-                <RotatingWord />
-              </span>
-            </span>
-            <span className="hidden sm:inline">
-              A quieter record of your{" "}
-              <span className="inline-flex items-center gap-2 whitespace-nowrap align-middle">
-                <LogoMark size={42} className="h-[0.72em] w-[0.72em]" />
-                <RotatingWord />
-              </span>
-            </span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-md text-balance text-base leading-relaxed text-text-secondary sm:text-lg">
-            Log the day, see it clearly, and carry only what is worth remembering.
-          </p>
-          <div className="mt-8">
-            <Link
-              href="/login"
-              className="inline-flex items-center rounded-full bg-[#101814] px-6 py-3 text-sm font-medium text-white shadow-[0_10px_30px_-16px_rgba(16,32,24,0.8)] dark:bg-white dark:text-[#101814]"
-            >
-              Get started
-              <span aria-hidden className="ml-2">
-                →
-              </span>
-            </Link>
-            <p className="mt-3 text-xs text-text-secondary">
-              A passkey to enter. No password to lose.
-            </p>
-          </div>
+          <DawnField />
+          <HeroCopy />
         </motion.section>
 
         <HeroPreview />
@@ -128,17 +144,13 @@ export function LandingView() {
               key={point.title}
               className="rounded-2xl border border-black/5 bg-surface/80 p-5 text-left shadow-card dark:border-white/10"
             >
-              <h2 className="font-display text-base font-semibold tracking-tight">
-                {point.title}
-              </h2>
+              <h2 className="font-display text-base font-semibold tracking-tight">{point.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">{point.text}</p>
             </div>
           ))}
         </section>
 
-        <p className="pt-12 text-center text-xs text-text-secondary">
-          Private by design. No feed, no sharing.
-        </p>
+        <p className="pt-12 text-center text-xs text-text-secondary">Private by design. No feed, no sharing.</p>
       </main>
     </div>
   );

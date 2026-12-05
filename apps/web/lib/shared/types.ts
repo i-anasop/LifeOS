@@ -90,6 +90,8 @@ export interface DailyEntry {
   arabicMinutes?: number | null;
   tajweedMinutes?: number | null;
   aiMinutes?: number | null;
+  /** Minutes keyed by the person's learning topics. Legacy columns stay. */
+  learningLog?: Record<string, number> | null;
 
   prayers: PrayerLog[];
   gym?: GymLog | null;
@@ -118,6 +120,12 @@ export const DIARY_SECTIONS = [
 ] as const;
 export type DiarySection = (typeof DIARY_SECTIONS)[number];
 
+export interface CustomTarget {
+  name: string;
+  unit: string;
+  value: number;
+}
+
 export interface UserSettings {
   nutritionWeight: number;
   prayerWeight: number;
@@ -136,6 +144,9 @@ export interface UserSettings {
    * explicit choice and may be shorter — existing rows stay null.
    */
   diarySections?: DiarySection[] | null;
+  learningTopics?: string[] | null;
+  mainGoal?: string | null;
+  customTargets?: CustomTarget[] | null;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -152,6 +163,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
   fatsTarget: null,
   waterTargetMl: null,
   diarySections: null,
+  learningTopics: null,
+  mainGoal: null,
+  customTargets: null,
 };
 
 export interface CategoryScores {

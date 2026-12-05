@@ -22,7 +22,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Sahar", template: "%s · Sahar" },
+  title: { default: "Sahar - Private daily diary", template: "%s · Sahar" },
   description:
     "Sahar is a private diary for the journey — nutrition, prayers, mood, focus, and a gentle read on how the day went.",
   applicationName: "Sahar",

@@ -36,10 +36,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { decryptText, encryptText } from "@/lib/encryption/client";
-import {
-  getSequentialQuranReading,
-  summarizeQuranReading,
-} from "@/lib/quran";
+import { getSequentialQuranReading, summarizeQuranReading } from "@/lib/quran";
+import { minutesForTopic } from "@/lib/learning";
 import { useKeyStore } from "@/lib/encryption/key-store";
 import { resolveDiarySections } from "@/lib/diary";
 import { formatDisplayDate, shiftDate } from "@/lib/utils/dates";
@@ -51,16 +49,15 @@ import { NutritionSection } from "./NutritionSection";
 import { PrayerSection } from "./PrayerSection";
 import { ProductivitySection } from "./ProductivitySection";
 import { QuranSection } from "./QuranSection";
-import { VoiceDictation } from "./VoiceDictation";
 
 interface EntryFormProps {
   date: string;
   initialEntry: DailyEntry | null;
-  previousQuranEntry: DailyEntry | null;
   /** true when editing today (vs backfilling a past day) — drives redirect. */
   isToday: boolean;
   /** Null settings mean every section stays visible. */
   diarySections?: UserSettings["diarySections"];
+  learningTopics?: string[] | null;
   targets?: Pick<
     UserSettings,
     "calorieTarget" | "proteinTarget" | "carbsTarget" | "fatsTarget" | "waterTargetMl"
@@ -105,6 +102,7 @@ function toInput(date: string, entry: DailyEntry | null): DailyEntryInput {
     arabicMinutes: entry?.arabicMinutes ?? null,
     tajweedMinutes: entry?.tajweedMinutes ?? null,
     aiMinutes: entry?.aiMinutes ?? null,
+    learningLog: entry?.learningLog ?? null,
     prayers: entry?.prayers ?? [],
     gym: entry?.gym ?? null,
   };
@@ -113,9 +111,9 @@ function toInput(date: string, entry: DailyEntry | null): DailyEntryInput {
 export function EntryForm({
   date,
   initialEntry,
-  previousQuranEntry,
   isToday,
   diarySections = null,
+  learningTopics = null,
   targets,
 }: EntryFormProps) {
   const router = useRouter();
@@ -131,10 +129,7 @@ export function EntryForm({
   const [insight, setInsight] = useState<string | null>(null);
   const [insightLoading, setInsightLoading] = useState(false);
   const [copying, setCopying] = useState(false);
-  const quranSequence = useMemo(() => {
-    if (form.quranSurah || form.quranStartAyah || form.quranEndAyah) return null;
-    return getSequentialQuranReading(previousQuranEntry, previousQuranEntry?.quranAyahs ?? 75);
-  }, [form.quranEndAyah, form.quranStartAyah, form.quranSurah, previousQuranEntry]);
+  const topics = useMemo(() => learningTopics ?? [], [learningTopics]);
 
   async function copyYesterday() {
     setCopying(true);
@@ -228,19 +223,16 @@ export function EntryForm({
               .filter(Boolean)
               .join(" · ")
           : null,
-      learning:
-        form.arabicMinutes || form.tajweedMinutes || form.aiMinutes
-          ? [
-              form.arabicMinutes != null && `Arabic ${form.arabicMinutes} min`,
-              form.tajweedMinutes != null && `Tajweed ${form.tajweedMinutes} min`,
-              form.aiMinutes != null && `AI ${form.aiMinutes} min`,
-            ]
-              .filter(Boolean)
-              .join(" · ")
-          : null,
+      learning: topics
+        .map((topic) => {
+          const minutes = minutesForTopic(topic, form);
+          return minutes != null ? `${topic} ${minutes} min` : null;
+        })
+        .filter(Boolean)
+        .join(" · ") || null,
       notes: notes ? `${notes.length} characters · encrypted` : null,
     };
-  }, [form, notes]);
+  }, [form, notes, topics]);
 
   async function save() {
     setSaving(true);
@@ -444,11 +436,7 @@ export function EntryForm({
           summary={summaries.quran}
           filled={!!summaries.quran}
         >
-          <QuranSection
-            value={form}
-            onChange={patch}
-            sequence={quranSequence}
-          />
+          <QuranSection value={form} onChange={patch} />
         </CategoryCard>
         )}
 
@@ -478,7 +466,7 @@ export function EntryForm({
           summary={summaries.learning}
           filled={!!summaries.learning}
         >
-          <LearningSection value={form} onChange={patch} />
+          <LearningSection topics={topics} value={form} onChange={patch} />
         </CategoryCard>
         )}
 
@@ -492,19 +480,12 @@ export function EntryForm({
             filled={!!notes}
           >
             <div className="space-y-2">
-              <div className="flex items-start gap-2">
-                <Textarea
-                  placeholder="How was your day, really?"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  disabled={!notesLoaded}
-                />
-                <VoiceDictation
-                  onTranscript={(text) =>
-                    setNotes((prev) => (prev ? `${prev} ${text}` : text))
-                  }
-                />
-              </div>
+              <Textarea
+                placeholder="How was your day, really?"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                disabled={!notesLoaded}
+              />
               <p className="flex items-center gap-1.5 text-xs text-text-secondary">
                 <LockKeyhole className="h-3 w-3" />
                 {keyStatus === "unlocked"

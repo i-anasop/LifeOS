@@ -30,6 +30,7 @@ import { AboutYouCard } from "./AboutYouCard";
 import { AppearanceCard } from "./AppearanceCard";
 import { PasskeyCard } from "./PasskeyCard";
 import { ReminderCard } from "./ReminderCard";
+import { LearningTopicsCard } from "./LearningTopicsCard";
 import { SectionPicker } from "./SectionPicker";
 
 const WEIGHT_FIELDS = [
@@ -166,6 +167,10 @@ export function SettingsView({
         Settings
       </h1>
 
+      <LearningTopicsCard
+        initialTopics={initialSettings.learningTopics ?? null}
+        initialGoal={initialSettings.mainGoal ?? null}
+      />
       <AboutYouCard />
       <AppearanceCard />
       <PasskeyCard />

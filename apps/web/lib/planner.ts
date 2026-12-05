@@ -27,35 +27,9 @@ const uid = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2);
 
-/** A starter template (the user's own study-day plan) so the page isn't empty. */
+/** New devices start empty. A saved plan in localStorage is left as-is. */
 export function defaultTemplates(): PlanTemplate[] {
-  const blocks: [string, string][] = [
-    ["05:15 am", "Bismillah — wake"],
-    ["05:20 – 05:50 am", "Freshen up + water + Fajr"],
-    ["06:00 – 07:20 am", "Deep study"],
-    ["07:25 – 07:35 am", "Break"],
-    ["07:40 – 09:00 am", "Deep study"],
-    ["09:10 – 10:00 am", "Breakfast"],
-    ["10:10 – 11:10 am", "Study"],
-    ["11:15 – 11:25 am", "Break + water"],
-    ["11:30 – 12:30 pm", "Study"],
-    ["12:40 – 02:00 pm", "Dhuhr + break"],
-    ["02:15 – 03:00 pm", "Milkshake"],
-    ["03:00 – 04:45 pm", "Study"],
-    ["04:50 – 07:00 pm", "Asr + water + Maghrib + break"],
-    ["07:00 – 08:00 pm", "Planning for tomorrow"],
-    ["08:00 – 09:30 pm", "Isha + dinner"],
-    ["09:30 – 10:00 pm", "Quick day review"],
-    ["10:00 pm", "Sleep (≈ 7 hrs · study ≈ 7–8 hrs)"],
-  ];
-  return [
-    {
-      id: uid(),
-      name: "Off-Day Study Plan",
-      emoji: "📖",
-      blocks: blocks.map(([time, activity]) => ({ id: uid(), time, activity })),
-    },
-  ];
+  return [];
 }
 
 export function loadTemplates(): PlanTemplate[] {

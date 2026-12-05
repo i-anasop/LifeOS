@@ -18,6 +18,9 @@ export const GET = withErrorHandling(async () => {
     fatsTarget: settings.fatsTarget ?? null,
     waterTargetMl: settings.waterTargetMl ?? null,
     diarySections: settings.diarySections ?? null,
+    learningTopics: settings.learningTopics ?? null,
+    mainGoal: settings.mainGoal ?? null,
+    customTargets: settings.customTargets ?? null,
   });
 });
 

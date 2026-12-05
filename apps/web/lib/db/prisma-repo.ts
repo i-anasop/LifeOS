@@ -11,6 +11,7 @@ import {
   type UserSettings,
   DIARY_SECTIONS,
   type DiarySection,
+  type CustomTarget,
 } from "@lifeos/shared-types";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { format } from "date-fns";
@@ -48,6 +49,7 @@ type EntryWithRelations = {
   arabicMinutes: number | null;
   tajweedMinutes: number | null;
   aiMinutes: number | null;
+  learningLog: unknown;
   dailyScore: number | null;
   createdAt: Date;
   updatedAt: Date;
@@ -81,6 +83,43 @@ function toSessionUser(user: {
     displayName: user.displayName,
     avatar: user.avatar,
   };
+}
+
+function parseStringList(value: unknown, max: number): string[] | null {
+  if (value == null) return null;
+  if (!Array.isArray(value)) return null;
+  return value
+    .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    .map((item) => item.trim().slice(0, 32))
+    .slice(0, max);
+}
+
+function parseCustomTargets(value: unknown): CustomTarget[] | null {
+  if (value == null) return null;
+  if (!Array.isArray(value)) return null;
+  return value
+    .filter(
+      (item): item is CustomTarget =>
+        !!item &&
+        typeof item === "object" &&
+        typeof (item as CustomTarget).name === "string" &&
+        typeof (item as CustomTarget).value === "number",
+    )
+    .map((item) => ({
+      name: item.name.slice(0, 32),
+      unit: typeof item.unit === "string" ? item.unit.slice(0, 16) : "",
+      value: item.value,
+    }))
+    .slice(0, 8);
+}
+
+function parseLearningLog(value: unknown): Record<string, number> | null {
+  if (value == null || typeof value !== "object" || Array.isArray(value)) return null;
+  const next: Record<string, number> = {};
+  for (const [key, minutes] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof minutes === "number" && Number.isFinite(minutes)) next[key.slice(0, 32)] = minutes;
+  }
+  return next;
 }
 
 function parseDiarySections(value: unknown): DiarySection[] | null {
@@ -130,6 +169,7 @@ function toDomain(entry: EntryWithRelations): DailyEntry {
     arabicMinutes: entry.arabicMinutes,
     tajweedMinutes: entry.tajweedMinutes,
     aiMinutes: entry.aiMinutes,
+    learningLog: parseLearningLog(entry.learningLog),
     prayers: entry.prayers.map(
       (p): PrayerLog => ({
         prayerName: p.prayerName as PrayerLog["prayerName"],
@@ -233,6 +273,9 @@ export class PrismaRepo implements Repo {
       fatsTarget: settings.fatsTarget,
       waterTargetMl: settings.waterTargetMl,
       diarySections: parseDiarySections(settings.diarySections),
+      learningTopics: parseStringList(settings.learningTopics, 12),
+      mainGoal: settings.mainGoal,
+      customTargets: parseCustomTargets(settings.customTargets),
     };
   }
 
@@ -241,7 +284,10 @@ export class PrismaRepo implements Repo {
     patch: Partial<UserSettings>,
   ): Promise<UserSettings> {
     const current = await this.getSettings(userId);
-    const next = { ...current, ...patch };
+    const defined = Object.fromEntries(
+      Object.entries(patch).filter(([, value]) => value !== undefined),
+    ) as Partial<UserSettings>;
+    const next = { ...current, ...defined };
     // Write columns explicitly. diarySections stays NULL when unset so an
     // existing diary keeps every section.
     const data = {
@@ -259,6 +305,13 @@ export class PrismaRepo implements Repo {
       waterTargetMl: next.waterTargetMl ?? null,
       diarySections:
         next.diarySections == null ? Prisma.DbNull : next.diarySections,
+      learningTopics:
+        next.learningTopics == null ? Prisma.DbNull : next.learningTopics,
+      mainGoal: next.mainGoal ?? null,
+      customTargets:
+        next.customTargets == null
+          ? Prisma.DbNull
+          : (next.customTargets as unknown as Prisma.InputJsonValue),
     };
     await this.db.userSettings.upsert({
       where: { userId },
@@ -299,6 +352,7 @@ export class PrismaRepo implements Repo {
       arabicMinutes: input.arabicMinutes ?? null,
       tajweedMinutes: input.tajweedMinutes ?? null,
       aiMinutes: input.aiMinutes ?? null,
+      learningLog: input.learningLog == null ? Prisma.DbNull : input.learningLog,
       dailyScore,
     };
 
@@ -722,7 +776,7 @@ export class PrismaRepo implements Repo {
   }
 
   async createAnnouncement(
-    authorId: string,
+    authorId: string | null,
     title: string,
     body: string,
     audienceUserIds: string[],

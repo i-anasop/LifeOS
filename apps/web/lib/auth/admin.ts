@@ -1,30 +1,16 @@
 import type { SessionUser } from "@lifeos/shared-types";
-import { requireUser } from "@/lib/auth/session";
+import { cookies } from "next/headers";
+import { ADMIN_COOKIE, adminCookieValid } from "@/lib/auth/admin-gate";
+import { getSessionUser } from "@/lib/auth/session";
 
 /**
- * Owner allow-list. The commit identity on this repo is the account that
- * ships Sahar. SAFAR_ADMIN_EMAILS can add more addresses without a code
- * change; it is optional, so the owner can open the panel before any new
- * environment variable is set.
+ * Admin routes require the signed ADMIN_KEY cookie. An email allow-list is
+ * not a grant: without the cookie the caller gets 404.
  */
-const OWNER_EMAILS = ["anasbhai8580@gmail.com"];
-
-export function isAdminEmail(email: string | null | undefined): boolean {
-  if (!email) return false;
-  const normalized = email.trim().toLowerCase();
-  const extras = [process.env.SAFAR_ADMIN_EMAILS, process.env.SAHAR_ADMIN_EMAILS]
-    .filter((value): value is string => Boolean(value))
-    .join(",")
-    .split(/[,;\s]+/)
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-  return OWNER_EMAILS.includes(normalized) || extras.includes(normalized);
-}
-
-export async function requireAdmin(): Promise<SessionUser> {
-  const user = await requireUser();
-  if (!isAdminEmail(user.email)) {
-    throw Object.assign(new Error("Forbidden"), { status: 403 });
+export async function requireAdmin(): Promise<SessionUser | null> {
+  const token = cookies().get(ADMIN_COOKIE)?.value;
+  if (!(await adminCookieValid(token))) {
+    throw Object.assign(new Error("Not found"), { status: 404 });
   }
-  return user;
+  return getSessionUser();
 }

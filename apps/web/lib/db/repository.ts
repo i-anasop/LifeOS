@@ -177,7 +177,7 @@ export interface Repo {
   createFeedback(userId: string, message: string, page: string | null): Promise<void>;
   listFeedback(): Promise<FeedbackRecord[]>;
   createAnnouncement(
-    authorId: string,
+    authorId: string | null,
     title: string,
     body: string,
     audienceUserIds: string[],

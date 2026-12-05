@@ -76,9 +76,7 @@ Most trackers hand you a chart and leave. Sahar is a short loop:
 
 ## Studio
 
-The owner studio (`/admin`) is not in the dock. It opens from Profile only when the signed-in email is the owner, or is listed in `SAHAR_ADMIN_EMAILS`. Everyone else is sent back to the dashboard. The API returns 403.
-
-It shows each account's name, registration date, last sign-in, how long they've been using Sahar, and a city and country estimated from the platform's IP headers (`x-vercel-ip-country`, `x-vercel-ip-city`). The browser is never asked for location. Announcements can go to everyone or to specific people. Feedback from the dashboard lands here too.
+Owner tools stay off the dock and are not linked from the app.
 
 ## Stack
 

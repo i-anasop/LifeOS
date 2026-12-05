@@ -1,13 +1,11 @@
 "use client";
 
-/** First-run setup. Passkeys are added onto the account that already
- *  exists — this flow never creates a second user or touches past entries. */
-import type { DiarySection } from "@lifeos/shared-types";
-import { DIARY_SECTIONS } from "@lifeos/shared-types";
+/** First-run setup. This flow never creates a second user or touches past entries. */
+import type { CustomTarget, DiarySection } from "@lifeos/shared-types";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, Copy, Fingerprint, Loader2, Plus } from "lucide-react";
+import { ArrowRight, Check, Loader2, Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
@@ -15,40 +13,45 @@ import { SectionPicker } from "@/components/settings/SectionPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { addBackupPasskey } from "@/lib/auth/passkey-client";
-import {
-  deriveKey,
-  exportRawKeyB64,
-  formatRecoveryKey,
-} from "@/lib/encryption/client";
-import { useKeyStore } from "@/lib/encryption/key-store";
+import { LEARNING_SUGGESTIONS, cleanTopic } from "@/lib/learning";
 
-const STEPS = ["Name", "Security", "Targets", "Diary", "Recovery"] as const;
+const STEPS = ["Name", "About you", "Targets", "Diary"] as const;
+const GOAL_IDEAS = ["Pray on time", "Train consistently", "Eat with intention", "Feel steadier"];
 
-export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
+export function OnboardingView() {
   const router = useRouter();
-  const setKey = useKeyStore((s) => s.setKey);
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
+  const [topics, setTopics] = useState<string[]>([]);
+  const [topicDraft, setTopicDraft] = useState("");
+  const [mainGoal, setMainGoal] = useState("");
+  const [gymDaysPerWeek, setGymDaysPerWeek] = useState(3);
   const [calorieTarget, setCalorieTarget] = useState(2500);
   const [proteinTarget, setProteinTarget] = useState(120);
-  const [gymDaysPerWeek, setGymDaysPerWeek] = useState(5);
   const [showCarbs, setShowCarbs] = useState(false);
   const [showFats, setShowFats] = useState(false);
-  const [showWater, setShowWater] = useState(false);
-  const [carbsTarget, setCarbsTarget] = useState<number | "">("");
-  const [fatsTarget, setFatsTarget] = useState<number | "">("");
-  const [waterTarget, setWaterTarget] = useState<number | "">("");
-  const [adding, setAdding] = useState<"carbs" | "fats" | "water" | null>(null);
-  const [sections, setSections] = useState<DiarySection[]>([...DIARY_SECTIONS]);
-  const [passphrase, setPassphrase] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const [carbsTarget, setCarbsTarget] = useState(250);
+  const [fatsTarget, setFatsTarget] = useState(70);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customName, setCustomName] = useState("");
+  const [customUnit, setCustomUnit] = useState("");
+  const [customValue, setCustomValue] = useState("");
+  const [customTargets, setCustomTargets] = useState<CustomTarget[]>([]);
+  const [sections, setSections] = useState<DiarySection[]>(["nutrition", "gym", "prayers", "mood"]);
   const [busy, setBusy] = useState(false);
-  const [passkeyBusy, setPasskeyBusy] = useState(false);
-  const [passkeyAdded, setPasskeyAdded] = useState(false);
-  const [recoveryKey, setRecoveryKey] = useState("");
 
   const called = name.trim() || "there";
+
+  function addTopic(raw: string) {
+    const topic = cleanTopic(raw);
+    if (!topic) return;
+    setTopics((current) =>
+      current.some((item) => item.toLowerCase() === topic.toLowerCase())
+        ? current
+        : [...current, topic].slice(0, 12),
+    );
+    setTopicDraft("");
+  }
 
   async function saveName() {
     if (!name.trim()) {
@@ -71,36 +74,7 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
     }
   }
 
-  async function addPasskey() {
-    setPasskeyBusy(true);
-    try {
-      await addBackupPasskey();
-      setPasskeyAdded(true);
-      toast.success("Backup passkey added");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Passkey wasn't added");
-    } finally {
-      setPasskeyBusy(false);
-    }
-  }
-
-  async function secureAndContinue() {
-    if (passphrase.length < 8) return toast.error("Use at least 8 characters");
-    if (passphrase !== confirm) return toast.error("Passphrases don't match");
-    setBusy(true);
-    try {
-      const key = await deriveKey(passphrase, encryptionSalt);
-      await setKey(key);
-      setRecoveryKey(formatRecoveryKey(await exportRawKeyB64(key)));
-      setStep(2);
-    } catch {
-      toast.error("Key derivation failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function saveDiary() {
+  async function finish() {
     if (sections.length === 0) {
       toast.error("Keep at least one section");
       return;
@@ -114,14 +88,16 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
           calorieTarget,
           proteinTarget,
           gymDaysPerWeek,
-          carbsTarget: showCarbs && carbsTarget !== "" ? Number(carbsTarget) : null,
-          fatsTarget: showFats && fatsTarget !== "" ? Number(fatsTarget) : null,
-          waterTargetMl: showWater && waterTarget !== "" ? Number(waterTarget) : null,
+          carbsTarget: showCarbs ? carbsTarget : null,
+          fatsTarget: showFats ? fatsTarget : null,
           diarySections: sections,
+          learningTopics: topics,
+          mainGoal: mainGoal.trim() || null,
+          customTargets,
         }),
       });
       if (!response.ok) throw new Error((await response.json()).error);
-      setStep(4);
+      router.push("/dashboard");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Save failed");
     } finally {
@@ -156,16 +132,17 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
       >
         {step === 0 && (
           <div className="space-y-6">
-            <div>
-              <h1 className="font-display text-3xl font-semibold tracking-[-0.04em]">
+            <div className="rounded-[28px] border border-black/5 bg-surface p-6 shadow-card dark:border-white/10">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0d6b40] dark:text-[#8ee0b0]">
+                Welcome
+              </p>
+              <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.045em]">
                 What should Sahar call you?
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                Just a name for the greeting. You can change it later.
+                A name for the greeting. You can change it later.
               </p>
-            </div>
-            <div>
-              <Label htmlFor="ob-name" className="mb-2 block">
+              <Label htmlFor="ob-name" className="mb-2 mt-6 block">
                 Your name
               </Label>
               <Input
@@ -174,10 +151,11 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
                 value={name}
                 maxLength={40}
                 placeholder="Abdullah"
-                onChange={(e) => setName(e.target.value)}
+                className="h-12 text-base"
+                onChange={(event) => setName(event.target.value)}
               />
             </div>
-            <Button className="mt-auto w-full" onClick={saveName} disabled={busy}>
+            <Button className="w-full" onClick={saveName} disabled={busy}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
               Continue
             </Button>
@@ -188,56 +166,103 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
           <div className="space-y-5">
             <div>
               <h1 className="font-display text-3xl font-semibold tracking-[-0.04em]">
-                {called === "there" ? "Secure the account" : `${called}, let's lock this down`}
+                {called === "there" ? "A little about you" : `${called}, a little about you`}
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                Your passkey already signs you in. This passphrase encrypts
-                notes on this device — Sahar cannot reset it, and adding a
-                passkey never touches your entries.
+                Short answers. They shape learning, and nothing else is required.
               </p>
             </div>
-            <Button
-              type="button"
-              variant="secondary"
-              className="w-full"
-              onClick={addPasskey}
-              disabled={passkeyBusy || passkeyAdded}
-            >
-              {passkeyBusy ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Fingerprint className="h-4 w-4" />
-              )}
-              {passkeyAdded ? "Backup passkey saved" : "Add a backup passkey"}
-            </Button>
             <div>
-              <Label htmlFor="ob-pass" className="mb-2 block">
-                Encryption passphrase
-              </Label>
-              <Input
-                id="ob-pass"
-                type="password"
-                autoComplete="new-password"
-                placeholder="At least 8 characters"
-                value={passphrase}
-                onChange={(e) => setPassphrase(e.target.value)}
-              />
+              <Label className="mb-2 block">What do you want to learn?</Label>
+              <div className="mb-2 flex flex-wrap gap-2">
+                {topics.map((topic) => (
+                  <button
+                    key={topic}
+                    type="button"
+                    className="rounded-full bg-[#18B566]/15 px-3 py-1 text-xs font-medium"
+                    onClick={() => setTopics((current) => current.filter((item) => item !== topic))}
+                  >
+                    {topic} ×
+                  </button>
+                ))}
+              </div>
+              <form
+                className="flex gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  addTopic(topicDraft);
+                }}
+              >
+                <Input
+                  value={topicDraft}
+                  maxLength={32}
+                  placeholder="Add a topic"
+                  onChange={(event) => setTopicDraft(event.target.value)}
+                />
+                <Button type="submit" variant="secondary">
+                  Add
+                </Button>
+              </form>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {LEARNING_SUGGESTIONS.map((topic) => (
+                  <button
+                    key={topic}
+                    type="button"
+                    className="rounded-full border border-border px-2.5 py-1 text-xs text-text-secondary"
+                    onClick={() => addTopic(topic)}
+                  >
+                    {topic}
+                  </button>
+                ))}
+              </div>
             </div>
             <div>
-              <Label htmlFor="ob-confirm" className="mb-2 block">
-                Confirm passphrase
+              <Label htmlFor="ob-goal" className="mb-2 block">
+                Main goal
               </Label>
               <Input
-                id="ob-confirm"
-                type="password"
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
+                id="ob-goal"
+                value={mainGoal}
+                maxLength={160}
+                placeholder="What should Sahar help with?"
+                onChange={(event) => setMainGoal(event.target.value)}
               />
+              <div className="mt-2 flex flex-wrap gap-2">
+                {GOAL_IDEAS.map((idea) => (
+                  <button
+                    key={idea}
+                    type="button"
+                    className="rounded-full border border-border px-2.5 py-1 text-xs"
+                    onClick={() => setMainGoal(idea)}
+                  >
+                    {idea}
+                  </button>
+                ))}
+              </div>
             </div>
-            <Button className="w-full" onClick={secureAndContinue} disabled={busy}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-              {busy ? "Deriving key…" : "Continue"}
+            <div>
+              <Label className="mb-2 block">Gym days each week</Label>
+              <div className="flex flex-wrap gap-2">
+                {[0, 1, 2, 3, 4, 5, 6].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    aria-pressed={gymDaysPerWeek === count}
+                    onClick={() => setGymDaysPerWeek(count)}
+                    className={
+                      gymDaysPerWeek === count
+                        ? "h-9 w-9 rounded-full bg-[#101814] text-sm text-white dark:bg-white dark:text-[#101814]"
+                        : "h-9 w-9 rounded-full border border-border text-sm"
+                    }
+                  >
+                    {count}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Button className="w-full" onClick={() => setStep(2)}>
+              <ArrowRight className="h-4 w-4" />
+              Continue
             </Button>
           </div>
         )}
@@ -248,48 +273,66 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
               <h1 className="font-display text-3xl font-semibold tracking-[-0.04em]">
                 Targets worth keeping
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                Calories and protein are enough to start. Add carbs, fat, or
-                water only if you want them on the diary.
-              </p>
+              <p className="mt-2 text-sm text-text-secondary">Calories and protein are enough to start.</p>
             </div>
             <NumberField id="ob-calories" label="Daily calories" unit="kcal" value={calorieTarget} onChange={setCalorieTarget} />
             <NumberField id="ob-protein" label="Daily protein" unit="g" value={proteinTarget} onChange={setProteinTarget} />
-            {showCarbs && (
+            {showCarbs ? (
               <NumberField id="ob-carbs" label="Daily carbs" unit="g" value={carbsTarget} onChange={setCarbsTarget} />
-            )}
-            {showFats && (
+            ) : null}
+            {showFats ? (
               <NumberField id="ob-fats" label="Daily fat" unit="g" value={fatsTarget} onChange={setFatsTarget} />
-            )}
-            {showWater && (
-              <NumberField id="ob-water" label="Daily water" unit="ml" value={waterTarget} onChange={setWaterTarget} />
-            )}
-            {(!showCarbs || !showFats || !showWater) && (
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#18B566]/50 text-sm font-medium text-[#0d6b40] dark:text-[#8ee0b0]"
-                  onClick={() => setAdding(adding ? null : "carbs")}
-                >
-                  <Plus className="h-4 w-4" />
-                  Add another target
-                </button>
-                {adding && (
-                  <div className="flex flex-wrap gap-2">
-                    {!showCarbs && (
-                      <Choice onClick={() => { setShowCarbs(true); setAdding(null); }}>Carbs</Choice>
-                    )}
-                    {!showFats && (
-                      <Choice onClick={() => { setShowFats(true); setAdding(null); }}>Fat</Choice>
-                    )}
-                    {!showWater && (
-                      <Choice onClick={() => { setShowWater(true); setAdding(null); }}>Water</Choice>
-                    )}
-                  </div>
-                )}
+            ) : null}
+            {customTargets.map((target) => (
+              <div key={target.name} className="rounded-xl border border-border px-3 py-2 text-sm">
+                {target.name}
+                <span className="text-text-secondary">
+                  {" "}
+                  {target.value} {target.unit}
+                </span>
               </div>
-            )}
-            <NumberField id="ob-gym" label="Gym days per week" value={gymDaysPerWeek} onChange={setGymDaysPerWeek} />
+            ))}
+            <div className="flex flex-wrap gap-2">
+              {!showCarbs ? (
+                <Chip onClick={() => setShowCarbs(true)}>
+                  <Plus className="h-3.5 w-3.5" /> Carbs
+                </Chip>
+              ) : null}
+              {!showFats ? (
+                <Chip onClick={() => setShowFats(true)}>
+                  <Plus className="h-3.5 w-3.5" /> Fat
+                </Chip>
+              ) : null}
+              <Chip onClick={() => setCustomOpen((open) => !open)}>
+                <Pencil className="h-3.5 w-3.5" /> Custom
+              </Chip>
+            </div>
+            {customOpen ? (
+              <form
+                className="grid grid-cols-3 gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const name = customName.trim();
+                  const value = Number(customValue);
+                  if (!name || !Number.isFinite(value)) return;
+                  setCustomTargets((current) => [
+                    ...current.filter((item) => item.name.toLowerCase() !== name.toLowerCase()),
+                    { name, unit: customUnit.trim(), value },
+                  ]);
+                  setCustomName("");
+                  setCustomUnit("");
+                  setCustomValue("");
+                  setCustomOpen(false);
+                }}
+              >
+                <Input placeholder="Name" value={customName} maxLength={32} onChange={(event) => setCustomName(event.target.value)} />
+                <Input placeholder="Unit" value={customUnit} maxLength={16} onChange={(event) => setCustomUnit(event.target.value)} />
+                <Input placeholder="Value" type="number" value={customValue} onChange={(event) => setCustomValue(event.target.value)} />
+                <Button type="submit" variant="secondary" className="col-span-3">
+                  Add target
+                </Button>
+              </form>
+            ) : null}
             <Button className="w-full" onClick={() => setStep(3)}>
               <ArrowRight className="h-4 w-4" />
               Continue
@@ -301,49 +344,14 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
           <div className="space-y-5">
             <div>
               <h1 className="font-display text-3xl font-semibold tracking-[-0.04em]">
-                {called === "there" ? "What belongs in the diary?" : `${called}, what belongs in the diary?`}
+                What belongs in the diary?
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                Only the sections you keep will show on the daily entry. You
-                can add or remove them later in Settings. Prayers and gym stay
-                available so nothing you already use disappears.
-              </p>
+              <p className="mt-2 text-sm text-text-secondary">You can change these later in Settings.</p>
             </div>
             <SectionPicker value={sections} onChange={setSections} />
-            <Button className="w-full" onClick={saveDiary} disabled={busy}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-              Save my diary
-            </Button>
-          </div>
-        )}
-
-        {step === 4 && (
-          <div className="space-y-5">
-            <div>
-              <h1 className="font-display text-3xl font-semibold tracking-[-0.04em]">
-                Save your recovery key
-              </h1>
-              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                Shown once. If the passphrase is forgotten, this is the only
-                way back to your encrypted notes.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="w-full rounded-2xl bg-[#18B566]/10 px-4 py-4 text-left font-mono text-sm leading-relaxed text-[#0d6b40] dark:text-[#8ee0b0]"
-              onClick={() => {
-                void navigator.clipboard.writeText(recoveryKey);
-                toast.success("Recovery key copied");
-              }}
-            >
-              {recoveryKey}
-              <span className="mt-2 flex items-center gap-1 text-xs font-sans font-medium">
-                <Copy className="h-3 w-3" /> Tap to copy
-              </span>
-            </button>
-            <Button className="w-full" onClick={() => router.push("/dashboard")}>
-              <Check className="h-4 w-4" />
-              I saved it — open Sahar
+            <Button className="w-full" onClick={finish} disabled={busy}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+              Open Sahar
             </Button>
           </div>
         )}
@@ -352,12 +360,12 @@ export function OnboardingView({ encryptionSalt }: { encryptionSalt: string }) {
   );
 }
 
-function Choice({ children, onClick }: { children: string; onClick: () => void }) {
+function Chip({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm"
+      className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5 text-sm"
     >
       {children}
     </button>
@@ -374,7 +382,7 @@ function NumberField({
   id: string;
   label: string;
   unit?: string;
-  value: number | "";
+  value: number;
   onChange: (value: number) => void;
 }) {
   return (
@@ -388,7 +396,7 @@ function NumberField({
         type="number"
         inputMode="numeric"
         value={value}
-        onChange={(e) => onChange(e.target.value === "" ? 0 : Number(e.target.value))}
+        onChange={(event) => onChange(event.target.value === "" ? 0 : Number(event.target.value))}
       />
     </div>
   );

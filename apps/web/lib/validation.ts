@@ -46,6 +46,7 @@ export const dailyEntryInputSchema = z.object({
   arabicMinutes: z.number().int().min(0).max(1440).nullish(),
   tajweedMinutes: z.number().int().min(0).max(1440).nullish(),
   aiMinutes: z.number().int().min(0).max(1440).nullish(),
+  learningLog: z.record(z.string().max(32), z.number().int().min(0).max(1440)).nullish(),
   prayers: z.array(prayerLogSchema).max(5).default([]),
   gym: gymLogSchema.nullish(),
 });
@@ -80,6 +81,18 @@ export const goalsSchema = z.object({
   fatsTarget: z.number().int().min(0).max(1000).nullish(),
   waterTargetMl: z.number().int().min(0).max(10000).nullish(),
   diarySections: z.array(z.enum(DIARY_SECTIONS)).max(DIARY_SECTIONS.length).nullish(),
+  learningTopics: z.array(z.string().trim().min(1).max(32)).max(12).nullish(),
+  mainGoal: z.string().trim().max(160).nullish(),
+  customTargets: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(32),
+        unit: z.string().trim().max(16),
+        value: z.number().min(0).max(100000),
+      }),
+    )
+    .max(8)
+    .nullish(),
 });
 
 export const feedbackSchema = z.object({

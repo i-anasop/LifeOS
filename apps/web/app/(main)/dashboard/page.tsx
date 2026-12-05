@@ -3,7 +3,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getDashboardData } from "@/lib/services/dashboard";
 import { DashboardView } from "@/components/dashboard/DashboardView";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Today" };
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {

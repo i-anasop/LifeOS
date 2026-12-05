@@ -11,7 +11,6 @@ import {
   Globe,
   History,
   ImagePlus,
-  LayoutDashboard,
   Loader2,
   LogOut,
   Mail,
@@ -83,7 +82,6 @@ export function ProfileView({
   displayName,
   avatar,
   isDemo,
-  isAdmin = false,
   goals,
 }: {
   email: string;
@@ -91,7 +89,6 @@ export function ProfileView({
   displayName: string | null;
   avatar: string | null;
   isDemo: boolean;
-  isAdmin?: boolean;
   goals: {
     calorieTarget: number | null;
     proteinTarget: number | null;
@@ -369,14 +366,6 @@ export function ProfileView({
             Memory timeline
           </Link>
         </Button>
-        {isAdmin && (
-          <Button asChild variant="secondary" className="w-full justify-start">
-            <Link href="/admin">
-              <LayoutDashboard className="h-4 w-4" />
-              Studio
-            </Link>
-          </Button>
-        )}
       </div>
 
       {/* Data ownership */}
