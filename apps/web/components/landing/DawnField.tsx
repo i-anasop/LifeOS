@@ -3,17 +3,15 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Faint dotted panel for the hero only. It fills its parent (not the
- * viewport) so it scrolls away with the section. Bodies travel large
- * circles whose centres sit outside the panel; only a short arc shows.
+ * Full-width faint dotted field for the hero. It is sized to the section
+ * (not position:fixed) so it scrolls away. Three ellipses circle the headline.
  */
 export function DawnField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const parent = canvas?.parentElement;
-    if (!canvas || !parent) return;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -23,7 +21,7 @@ export function DawnField() {
     let frame = 0;
 
     const draw = (now: number) => {
-      const rect = parent.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       const w = rect.width;
       const h = rect.height;
       if (w < 2 || h < 2) return;
@@ -36,63 +34,74 @@ export function DawnField() {
       ctx.clearRect(0, 0, w, h);
 
       const dark = document.documentElement.classList.contains("dark");
-      const spacing = w < 720 ? 10 : 12;
-      const reach = Math.max(w, h);
-      const inset = w < 720 ? 18 : Math.min(96, w * 0.075);
-      const t = reduced ? 1.2 : now / 1000;
+      const phone = w < 720;
+      const spacing = phone ? 11 : 13;
+      const t = reduced ? 0.8 : now / 1000;
+      const cx = w / 2;
+      const cy = h * 0.46;
       const orbits = [
-        { cx: inset - reach * 0.55, cy: h * 0.3, r: reach * 0.55, speed: 0.34, phase: 0.4 },
-        { cx: inset - reach * 0.62, cy: h * 0.74, r: reach * 0.62, speed: -0.22, phase: 2.2 },
-        { cx: w - inset + reach * 0.52, cy: h * 0.28, r: reach * 0.52, speed: 0.27, phase: 1.15 },
-        { cx: w - inset + reach * 0.6, cy: h * 0.7, r: reach * 0.6, speed: -0.31, phase: 3.5 },
+        { rx: phone ? w * 0.58 : 340, ry: phone ? 96 : 150, speed: 0.45, phase: 0.5 },
+        { rx: phone ? w * 0.82 : 490, ry: phone ? 128 : 205, speed: -0.3, phase: 2.1 },
+        { rx: phone ? w * 1.08 : 650, ry: phone ? 160 : 255, speed: 0.2, phase: 3.6 },
       ];
 
-      const bodies = orbits.map((orbit) => {
+      const point = (orbit: (typeof orbits)[number], ang: number) => ({
+        x: cx + Math.cos(ang) * orbit.rx,
+        y: cy + Math.sin(ang) * orbit.ry,
+      });
+
+      const planets = orbits.map((orbit) => {
         const ang = t * orbit.speed + orbit.phase;
-        let x = orbit.cx + Math.cos(ang) * orbit.r;
-        let y = orbit.cy + Math.sin(ang) * orbit.r;
+        let pos = point(orbit, ang);
         if (pointer.inside) {
-          const dx = x - pointer.x;
-          const dy = y - pointer.y;
+          const dx = pos.x - pointer.x;
+          const dy = pos.y - pointer.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < 110 && dist > 0.01) {
-            const push = (1 - dist / 110) * 16;
-            x += (dx / dist) * push;
-            y += (dy / dist) * push;
+          if (dist < 140 && dist > 0.01) {
+            const ease = (1 - dist / 140) * 10;
+            pos = { x: pos.x + (dx / dist) * ease, y: pos.y + (dy / dist) * ease };
           }
         }
-        const trail = [0, 1, 2, 3, 4, 5].map((step) => {
-          const a = ang - step * 0.045 * Math.sign(orbit.speed || 1);
-          return {
-            x: orbit.cx + Math.cos(a) * orbit.r,
-            y: orbit.cy + Math.sin(a) * orbit.r,
-            fade: 1 - step / 6,
-          };
-        });
-        return { x, y, trail };
+        const trail = [1, 2, 3, 4, 5, 6].map((step) => ({
+          ...point(orbit, ang - step * 0.07 * Math.sign(orbit.speed || 1)),
+          fade: 1 - step / 7,
+        }));
+        return { ...pos, trail };
       });
+
+      const base = dark ? "rgba(186, 224, 204, 0.16)" : "rgba(40, 92, 64, 0.14)";
+      const orbitInk = dark ? "rgba(130, 220, 170, 0.42)" : "rgba(22, 148, 88, 0.34)";
+      const planetInk = dark ? "rgba(186, 255, 214, A)" : "rgba(16, 150, 86, A)";
+
+      for (const orbit of orbits) {
+        const steps = Math.max(48, Math.round((orbit.rx + orbit.ry) / 7));
+        for (let i = 0; i < steps; i++) {
+          const p = point(orbit, (i / steps) * Math.PI * 2);
+          ctx.fillStyle = orbitInk;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
       const origin = spacing * 0.5;
       const x0 = origin + Math.ceil((0 - origin) / spacing) * spacing;
       const y0 = origin + Math.ceil((0 - origin) / spacing) * spacing;
-      const base = dark ? "rgba(198, 226, 208, 0.16)" : "rgba(28, 48, 36, 0.16)";
-      const hot = dark ? "rgba(176, 245, 206, A)" : "rgba(12, 122, 70, A)";
 
       for (let y = y0; y < h; y += spacing) {
         for (let x = x0; x < w; x += spacing) {
           let glow = 0;
           if (!reduced) {
-            for (const body of bodies) {
-              const samples = [{ x: body.x, y: body.y, fade: 1 }, ...body.trail];
+            for (const planet of planets) {
+              const samples = [{ x: planet.x, y: planet.y, fade: 1 }, ...planet.trail];
               for (const sample of samples) {
                 const dist = Math.hypot(x - sample.x, y - sample.y);
-                if (dist < 34) {
-                  glow = Math.max(glow, Math.exp(-(dist * dist) / (2 * 13 * 13)) * sample.fade);
+                if (dist < 28) {
+                  glow = Math.max(glow, Math.exp(-(dist * dist) / (2 * 10 * 10)) * sample.fade);
                 }
               }
             }
           }
-
           let px = x;
           let py = y;
           let pointerGlow = 0;
@@ -100,37 +109,40 @@ export function DawnField() {
             const dx = x - pointer.x;
             const dy = y - pointer.y;
             const dist = Math.hypot(dx, dy);
-            if (dist < 48 && dist > 0.01) {
-              pointerGlow = Math.exp(-(dist * dist) / (2 * 18 * 18));
-              const nudge = pointerGlow * 1.6;
-              px += (dx / dist) * nudge;
-              py += (dy / dist) * nudge;
+            if (dist < 46 && dist > 0.01) {
+              pointerGlow = Math.exp(-(dist * dist) / (2 * 16 * 16));
+              px += (dx / dist) * pointerGlow * 1.4;
+              py += (dy / dist) * pointerGlow * 1.4;
             }
           }
-
-          const energy = Math.max(glow, pointerGlow * 0.85);
-          const size = 1.05 + energy * 1.55;
-          ctx.fillStyle =
-            energy > 0.08
-              ? hot.replace("A", (0.28 + energy * 0.7).toFixed(3))
-              : base;
+          const energy = Math.max(glow, pointerGlow * 0.8);
+          ctx.fillStyle = energy > 0.08 ? planetInk.replace("A", (0.25 + energy * 0.7).toFixed(3)) : base;
           ctx.beginPath();
-          ctx.arc(px, py, size / 2, 0, Math.PI * 2);
+          ctx.arc(px, py, 0.7 + energy * 1.35, 0, Math.PI * 2);
           ctx.fill();
+        }
+      }
+
+      if (!reduced) {
+        for (const planet of planets) {
+          const marks = [{ x: planet.x, y: planet.y, fade: 1, r: 2.2 }, ...planet.trail.map((sample) => ({ ...sample, r: 1.3 }))];
+          for (const mark of marks) {
+            ctx.fillStyle = planetInk.replace("A", (0.35 + mark.fade * 0.55).toFixed(3));
+            ctx.beginPath();
+            ctx.arc(mark.x, mark.y, mark.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
     };
 
     const onPointer = (event: PointerEvent) => {
-      const rect = parent.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
       pointer.x = x;
       pointer.y = y;
-    };
-    const onLeave = () => {
-      pointer.inside = false;
     };
 
     const loop = (now: number) => {
@@ -151,11 +163,9 @@ export function DawnField() {
     };
 
     window.addEventListener("pointermove", onPointer, { passive: true });
-    window.addEventListener("pointerdown", onPointer, { passive: true });
-    window.addEventListener("blur", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
     const observer = new ResizeObserver(() => draw(performance.now()));
-    observer.observe(parent);
+    observer.observe(canvas);
     draw(performance.now());
     if (!reduced) frame = window.requestAnimationFrame(loop);
 
@@ -163,8 +173,6 @@ export function DawnField() {
       running = false;
       window.cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("pointerdown", onPointer);
-      window.removeEventListener("blur", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       observer.disconnect();
     };
@@ -174,7 +182,7 @@ export function DawnField() {
     <canvas
       ref={canvasRef}
       aria-hidden
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute left-1/2 top-0 h-full w-screen max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_68%,transparent)]"
     />
   );
 }

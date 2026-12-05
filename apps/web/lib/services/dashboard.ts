@@ -1,10 +1,12 @@
 import type {
   CategoryScores,
   DailyEntry,
+  DiarySection,
   SessionUser,
   Streaks,
 } from "@lifeos/shared-types";
 import { getRepo } from "@/lib/db";
+import { resolveDiarySections } from "@/lib/diary";
 import { decryptForUser } from "@/lib/encryption/server";
 import { computeStreaks, dailyScore, type StreakDay } from "@/lib/scoring";
 import {
@@ -50,6 +52,7 @@ export interface DashboardData {
   latestInsight:
     | { content: string; date: string | null; title: string }
     | null;
+  sections: DiarySection[];
   /** The AI's evolving summary of who the user is (long-term profile). */
   aiProfile: string | null;
 }
@@ -197,5 +200,6 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
     streaks: computeStreaks(streakDays),
     week,
     latestInsight,
+    sections: resolveDiarySections(settings.diarySections),
   };
 }

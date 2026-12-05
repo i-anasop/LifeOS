@@ -97,20 +97,6 @@ function HeroCopy() {
       <p className="mx-auto mt-5 max-w-md text-balance text-base leading-relaxed text-text-secondary sm:text-lg">
         Nutrition, salah, mood and focus in one calm daily page.
       </p>
-      <ul className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        {WORDS.map((item, itemIndex) => (
-          <li
-            key={item}
-            className={
-              itemIndex === index
-                ? "rounded-full bg-[#18B566] px-3 py-1 text-xs font-medium text-[#06281a]"
-                : "rounded-full bg-black/[0.05] px-3 py-1 text-xs text-text-secondary dark:bg-white/[0.08]"
-            }
-          >
-            {item}
-          </li>
-        ))}
-      </ul>
       <div className="mt-8">
         <Link
           href="/login"
@@ -133,7 +119,7 @@ export function LandingView() {
       <div className="sticky top-0 z-30 px-4 pt-4 sm:px-6">
         <nav
           aria-label="Landing"
-          className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 rounded-full border border-white/10 bg-[#101814] py-1.5 pl-3 pr-1.5 text-white shadow-[0_12px_40px_-18px_rgba(16,32,24,0.65)] dark:border-black/10 dark:bg-white dark:text-[#101814] sm:pl-4 sm:pr-2"
+          className="mx-auto flex w-full max-w-[1000px] items-center justify-between gap-3 rounded-full border border-white/10 bg-[#101814] py-1.5 pl-3 pr-1.5 text-white shadow-[0_12px_40px_-18px_rgba(16,32,24,0.65)] dark:border-black/10 dark:bg-white dark:text-[#101814] sm:pl-4 sm:pr-2"
         >
           <Logo size={28} wordClassName="text-[1.05rem] text-current" />
           <div className="flex items-center gap-0.5 sm:gap-1">

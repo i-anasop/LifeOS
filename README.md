@@ -1,5 +1,9 @@
 <div align="center">
 
+<p align="center">
+  <img src="apps/web/public/logo.svg" alt="Sahar" width="72" height="72" />
+</p>
+
 # Sahar
 
 ### A quieter record of the days that shape you.
@@ -11,12 +15,15 @@
 [![Postgres](https://img.shields.io/badge/Postgres-pgvector-336791?style=for-the-badge&logo=postgresql)](https://www.postgresql.org)
 [![PWA](https://img.shields.io/badge/Installable-PWA-18B566?style=for-the-badge)](#local-development)
 
-[![Repository](https://img.shields.io/badge/GitHub-Sahar-181717?style=for-the-badge&logo=github)](https://github.com/i-anasop/LifeOS)
+[![Repository](https://img.shields.io/badge/GitHub-Sahar-181717?style=for-the-badge&logo=github)](https://github.com/i-anasop/sahar)
 
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/landing-desktop.png" alt="Sahar landing page" width="860" />
+  <img src="docs/screenshots/landing-desktop.png" alt="Sahar landing" width="280" />
+  <img src="docs/screenshots/dashboard-desktop.png" alt="Today" width="280" />
+  <img src="docs/screenshots/calendar-desktop.png" alt="Calendar" width="280" />
+  <img src="docs/screenshots/planner-desktop.png" alt="Planner" width="280" />
 </p>
 
 <p align="center">
@@ -34,8 +41,11 @@ Most trackers hand you a chart and leave. Sahar is a short loop:
 3. **Keep a memory.** Notes are encrypted on the device. Insights, weekly and monthly reviews, and a long-term profile are encrypted at rest. Nothing here is a feed.
 
 <p align="center">
-  <img src="docs/screenshots/dashboard-desktop.png" alt="Sahar dashboard" width="420" />
-  <img src="docs/screenshots/dashboard-phone.png" alt="Sahar dashboard on a phone" width="220" />
+  <img src="docs/screenshots/landing-phone.png" alt="Landing on a phone" width="160" />
+  <img src="docs/screenshots/dashboard-phone.png" alt="Today on a phone" width="160" />
+  <img src="docs/screenshots/entry-phone.png" alt="Daily log on a phone" width="160" />
+  <img src="docs/screenshots/calendar-phone.png" alt="Calendar on a phone" width="160" />
+  <img src="docs/screenshots/analytics-phone.png" alt="Analytics on a phone" width="160" />
 </p>
 
 ## The day
@@ -51,20 +61,9 @@ Most trackers hand you a chart and leave. Sahar is a short loop:
 | **Analytics** | Trends over 30, 90, and 365 days. The correlation matrix is gone; the pattern notes stay. |
 
 <p align="center">
-  <img src="docs/screenshots/entry-phone.png" alt="Daily log on a phone" width="220" />
-  <img src="docs/screenshots/planner-desktop.png" alt="Planner" width="420" />
-  <img src="docs/screenshots/calendar-desktop.png" alt="Calendar" width="420" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/onboarding-desktop.png" alt="Onboarding" width="420" />
-  <img src="docs/screenshots/insights-desktop.png" alt="Insights" width="420" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/analytics-phone.png" alt="Analytics on a phone" width="220" />
-  <img src="docs/screenshots/profile-phone.png" alt="Profile on a phone" width="220" />
-  <img src="docs/screenshots/admin-desktop.png" alt="Owner studio" width="420" />
+  <img src="docs/screenshots/onboarding-desktop.png" alt="Onboarding" width="280" />
+  <img src="docs/screenshots/insights-desktop.png" alt="Insights" width="280" />
+  <img src="docs/screenshots/profile-phone.png" alt="Profile on a phone" width="160" />
 </p>
 
 ## Privacy
@@ -73,10 +72,6 @@ Most trackers hand you a chart and leave. Sahar is a short loop:
 - **Insights and memory** are encrypted at rest with a per-user key derived from `SERVER_ENCRYPTION_MASTER_KEY`, and decrypted only for the active request.
 - **Passkeys** sign you in. Adding another passkey attaches a credential to the account you already have. It does not create a second user, rotate your salt, or touch entries.
 - **Export or delete** everything you own, anytime, from Profile.
-
-## Studio
-
-Owner tools stay off the dock and are not linked from the app.
 
 ## Stack
 
@@ -140,7 +135,7 @@ npm run build
 
 ```
 apps/web/          Next.js app
-  app/             pages, studio, API
+  app/             pages and API
   components/      dashboard, entry, planner, insights, settings, nav
   lib/             scoring, encryption, auth, diary sections
   prisma/          schema and additive migrations

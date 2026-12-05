@@ -32,12 +32,33 @@ import { formatDisplayDate } from "@/lib/utils/dates";
 import { ScoreRing, scoreColor } from "./ScoreRing";
 import { StreakBadge } from "./StreakBadge";
 
+const PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"] as const;
+
 function greeting(): string {
   const hour = new Date().getHours();
   if (hour < 5) return "Still up";
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
   return "Good evening";
+}
+
+function hijriDate(iso: string): string {
+  const date = new Date(`${iso}T12:00:00`);
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      calendar: "islamic-umalqura",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat("en-GB", {
+      calendar: "islamic",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(date);
+  }
 }
 
 const stagger = {
@@ -57,6 +78,25 @@ export function DashboardView({
   name: string;
 }) {
   const focus = dailyFocus(data);
+  const prayersOn = data.sections.includes("prayers");
+  const loggedPrayers = new Set(data.todayEntry?.prayers.map((prayer) => prayer.prayerName) ?? []);
+  const nextPrayer = PRAYERS.find((name) => !loggedPrayers.has(name));
+  const weekLine = data.sparklines.dates.slice(-7).map((_, offset) => {
+    const index = data.sparklines.dates.length - 7 + offset;
+    const values = [
+      data.sparklines.nutrition[index],
+      data.sparklines.prayer[index],
+      data.sparklines.gym[index],
+      data.sparklines.productivity[index],
+    ].filter((value): value is number => value != null);
+    return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+  });
+  const quick = [
+    data.sections.includes("nutrition") ? { href: "/entry", label: "Nutrition" } : null,
+    prayersOn ? { href: "/entry", label: "Salah" } : null,
+    data.sections.includes("mood") ? { href: "/entry", label: "Mood" } : null,
+    data.sections.includes("gym") ? { href: "/entry", label: "Gym" } : null,
+  ].filter((item): item is { href: string; label: string } => item != null);
   const categories = [
     { label: "Nutrition", icon: UtensilsCrossed, score: data.todayCategories.nutrition, spark: data.sparklines.nutrition },
     { label: "Prayers", icon: Moon, score: data.todayCategories.prayer, spark: data.sparklines.prayer },
@@ -68,8 +108,12 @@ export function DashboardView({
     <div className="space-y-6">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-text-secondary">{formatDisplayDate(data.today)}</p>
-          <h1 className="mt-1 font-display text-[1.7rem] font-semibold tracking-[-0.04em]">
+          <p className="text-sm text-text-secondary">
+            {formatDisplayDate(data.today)}
+            <span className="mx-1.5 text-text-secondary/50">·</span>
+            {hijriDate(data.today)}
+          </p>
+          <h1 className="mt-1 font-display text-[1.7rem] font-semibold tracking-[-0.04em] lg:text-4xl">
             {greeting()}, <span className="capitalize">{name}</span>
           </h1>
         </div>
@@ -100,29 +144,50 @@ export function DashboardView({
         initial="initial"
         animate="animate"
         custom={1}
-        className="flex flex-col items-center gap-2"
+        className="grid items-center gap-4 rounded-3xl border border-black/5 bg-surface px-4 py-4 shadow-card sm:grid-cols-[auto_1fr] dark:border-white/10"
       >
-        <ScoreRing score={data.todayScore} label="today" size={156} />
-        <p className="text-sm text-text-secondary">
-          {data.week.daysLogged} of 7 days logged
-          {data.week.average != null ? ` · week ${data.week.average}` : ""}
-          {data.week.consistencyBonus > 0 ? ` · +${data.week.consistencyBonus} consistency` : ""}
-        </p>
+        <div className="flex justify-center">
+          <ScoreRing score={data.todayScore} label="today" size={148} />
+        </div>
+        <div className="min-w-0 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <StreakBadge count={data.streaks.logging} label="day streak" />
+            <span className="text-sm text-text-secondary">
+              {data.week.daysLogged} of 7 logged
+            </span>
+          </div>
+          {prayersOn ? (
+            <p className="text-sm">
+              <span className="text-text-secondary">Next salah </span>
+              <span className="font-medium capitalize">{nextPrayer ?? "complete for today"}</span>
+              <span className="text-text-secondary"> · {loggedPrayers.size}/5 logged</span>
+            </p>
+          ) : null}
+          <div>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
+              This week
+            </p>
+            <Sparkline values={weekLine} width={168} height={36} />
+          </div>
+        </div>
       </motion.section>
 
-      <motion.section
-        variants={stagger}
-        initial="initial"
-        animate="animate"
-        custom={2}
-        className="flex flex-wrap justify-center gap-2"
-      >
-        <StreakBadge count={data.streaks.logging} label="logging" />
-        <StreakBadge count={data.streaks.prayer} label="prayer" />
-        <StreakBadge count={data.streaks.gym} label="gym" />
-      </motion.section>
+      {quick.length > 0 ? (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {quick.map((tile) => (
+            <Link
+              key={tile.label}
+              href={tile.href}
+              className="rounded-2xl border border-black/5 bg-surface px-3 py-3 text-sm font-medium shadow-card transition-transform hover:-translate-y-0.5 dark:border-white/10"
+            >
+              {tile.label}
+              <span className="mt-1 block text-xs font-normal text-text-secondary">Quick log</span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
 
-      <section className="grid grid-cols-2 gap-3">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {categories.map((category, i) => (
           <motion.div key={category.label} variants={stagger} initial="initial" animate="animate" custom={3 + i}>
             <Card className="flex h-full flex-col gap-3 p-4">

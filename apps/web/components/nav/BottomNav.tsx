@@ -30,11 +30,12 @@ const LINKS = [
 
 export function BottomNav() {
   const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <nav
       aria-label="Primary"
-      className="mx-auto flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-[22px] border border-black/5 bg-white/80 px-1.5 py-1.5 shadow-[0_10px_40px_-12px_rgba(16,32,24,0.28)] backdrop-blur-xl scrollbar-none dark:border-white/10 dark:bg-[#121a16]/80"
+      className="mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-[26px] border border-black/5 bg-white/85 px-2 py-2 shadow-[0_12px_40px_-16px_rgba(16,32,24,0.35)] backdrop-blur-xl scrollbar-none dark:border-white/10 dark:bg-[#121a16]/85"
     >
         {LINKS.map((link) => {
           const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
@@ -44,22 +45,27 @@ export function BottomNav() {
               href={link.href}
               aria-label={link.label}
               aria-current={active ? "page" : undefined}
-              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+              className="group relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-200 hover:scale-105 active:scale-95"
             >
               {active && (
                 <motion.span
                   layoutId="dock"
-                  className="absolute inset-0 rounded-2xl bg-[#18B566]"
+                  className="absolute inset-1 rounded-2xl bg-[#18B566]/16"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
               <link.icon
                 className={cn(
-                  "relative z-10 h-6 w-6",
-                  active ? "text-white" : "text-[#3c4d44] dark:text-[#d5e6dc]",
+                  "relative z-10 h-[22px] w-[22px] transition-colors",
+                  active
+                    ? "text-[#0d6b40] dark:text-[#8ee0b0]"
+                    : "text-[#3c4d44] group-hover:text-[#101814] dark:text-[#d5e6dc] dark:group-hover:text-white",
                 )}
-                strokeWidth={active ? 2.25 : 1.75}
+                strokeWidth={1.75}
               />
+              {active && (
+                <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-[#18B566]" />
+              )}
             </Link>
           );
         })}
