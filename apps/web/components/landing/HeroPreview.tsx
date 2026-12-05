@@ -38,6 +38,22 @@ const DAYS = [
 
 const KCAL_TARGET = 2500;
 
+const RAIL = [
+  { label: "Nutrition", detail: "2,320 kcal" },
+  { label: "Salah", detail: "5 on time" },
+  { label: "Mood", detail: "Settled" },
+  { label: "Focus", detail: "A long stretch" },
+  { label: "Quran", detail: "Ayahs read" },
+  { label: "Notes", detail: "On this device" },
+];
+
+const FACTS = [
+  { label: "Calories", value: "2,320" },
+  { label: "Protein", value: "128g" },
+  { label: "Salah", value: "5 on time" },
+  { label: "Mood", value: "Settled" },
+];
+
 /** A local preview. Taps stay in this card and are never saved. */
 export function HeroPreview() {
   const [dayId, setDayId] = useState<(typeof DAYS)[number]["id"]>("Fri");
@@ -69,7 +85,7 @@ export function HeroPreview() {
   }, [kcal, mood, prayed, prayers.length]);
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-black/[0.06] bg-white shadow-[0_30px_80px_-36px_rgba(16,32,24,0.45)] dark:border-white/10 dark:bg-[#121a16] dark:shadow-[0_30px_80px_-36px_rgba(0,0,0,0.65)]">
+    <div className="overflow-hidden rounded-[28px] border border-black/[0.06] bg-[#e7eee9]/95 shadow-[0_30px_80px_-40px_rgba(16,32,24,0.45)] backdrop-blur-md dark:border-white/10 dark:bg-[#141c18]/92">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.05] px-4 py-3 dark:border-white/10 sm:px-5">
         <div className="flex items-center gap-2">
           <LogoMark size={22} />
@@ -95,7 +111,19 @@ export function HeroPreview() {
         </div>
       </div>
 
-      <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid lg:grid-cols-[176px_minmax(0,1fr)_168px]">
+        <aside className="hidden border-r border-black/[0.06] p-4 dark:border-white/10 lg:block">
+          <p className="px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-text-secondary">Sections</p>
+          <ul className="mt-2 space-y-1">
+            {RAIL.map((item, index) => (
+              <li key={item.label} className={index === 0 ? "rounded-xl bg-white px-3 py-2 dark:bg-[#1c2822]" : "rounded-xl px-3 py-2"}>
+                <p className="text-sm font-medium">{item.label}</p>
+                <p className="text-xs text-text-secondary">{item.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </aside>
+        <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-1">
         <div className="flex items-center gap-4 lg:flex-col lg:items-start">
           <div className="relative h-36 w-36 shrink-0">
             <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden>
@@ -194,6 +222,18 @@ export function HeroPreview() {
             ))}
           </div>
         </div>
+        </div>
+        <aside className="hidden border-l border-black/[0.06] p-4 dark:border-white/10 lg:block">
+          <p className="px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-text-secondary">Today</p>
+          <ul className="mt-2 space-y-2">
+            {FACTS.map((fact) => (
+              <li key={fact.label} className="rounded-xl bg-white px-3 py-2 dark:bg-[#1c2822]">
+                <p className="text-[11px] text-text-secondary">{fact.label}</p>
+                <p className="font-mono text-sm font-semibold tabular-nums">{fact.value}</p>
+              </li>
+            ))}
+          </ul>
+        </aside>
       </div>
     </div>
   );

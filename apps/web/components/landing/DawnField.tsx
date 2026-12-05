@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Full-width faint dotted field for the hero. It scrolls with the section.
- * Motion stays on the left and right edges and the top corners.
+ * Faint vertical dot field behind the top of the landing page.
+ * Birds are lit only where their silhouette covers a grid cell.
  */
 export function DawnField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -35,11 +35,67 @@ export function DawnField() {
 
       const dark = document.documentElement.classList.contains("dark");
       const phone = w < 720;
-      const spacing = phone ? 11 : 13;
-      const t = reduced ? 1.2 : now / 1000;
-      const edge = phone ? w * 0.18 : Math.min(168, w * 0.13);
-      const base = dark ? "rgba(186, 224, 204, 0.15)" : "rgba(40, 92, 64, 0.13)";
-      const waveInk = dark ? "rgba(170, 245, 205, A)" : "rgba(18, 150, 88, A)";
+      const spacing = phone ? 9 : 12;
+      const t = reduced ? 2.4 : now / 1000;
+      const base = dark ? "rgba(176, 214, 192, 0.16)" : "rgba(36, 78, 54, 0.12)";
+      const birdInk = dark ? "rgba(150, 235, 190, A)" : "rgba(24, 181, 102, A)";
+
+      const flock = phone
+        ? [
+            { lane: 0, y: 0.22, speed: 0.045, phase: 0.2, scale: 0.62 },
+            { lane: 1, y: 0.38, speed: 0.034, phase: 1.6, scale: 0.5 },
+          ]
+        : [
+            { lane: 0, y: 0.2, speed: 0.04, phase: 0.1, scale: 1 },
+            { lane: 1, y: 0.16, speed: 0.032, phase: 1.2, scale: 0.82 },
+            { lane: 0, y: 0.4, speed: 0.028, phase: 2.4, scale: 0.7 },
+            { lane: 1, y: 0.48, speed: 0.036, phase: 0.7, scale: 0.58 },
+          ];
+
+      const birds = flock.map((bird) => {
+        const u = ((t * bird.speed + bird.phase) % 1 + 1) % 1;
+        let x = bird.lane === 0 ? -40 + u * w * 0.58 : w * 0.42 + u * w * 0.6;
+        let y = h * bird.y + Math.sin(u * Math.PI * 2 + bird.phase) * h * 0.045;
+        if (pointer.inside) {
+          const dx = x - pointer.x;
+          const dy = y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130 && dist > 0.01) {
+            const push = (1 - dist / 130) * 16;
+            x += (dx / dist) * push;
+            y += (dy / dist) * push;
+          }
+        }
+        return {
+          x,
+          y,
+          facing: bird.lane === 0 ? 1 : -1,
+          scale: bird.scale,
+          flap: Math.sin(t * 2.6 + bird.phase),
+        };
+      });
+
+      const inBird = (px: number, py: number, bird: (typeof birds)[number]) => {
+        const lx = ((px - bird.x) / bird.scale) * bird.facing;
+        const ly = (py - bird.y) / bird.scale;
+        const body = (lx * lx) / (54 * 54) + (ly * ly) / (16 * 16) <= 1;
+        const head = (lx - 50) ** 2 / (14 * 14) + (ly + 1) ** 2 / (11 * 11) <= 1;
+        const lift = bird.flap * 30;
+        const upper = ly - 4 - lift;
+        const wing =
+          lx > -16 &&
+          lx < 28 &&
+          upper < 0 &&
+          upper > -Math.max(8, 30 - Math.abs(lx - 6) * 0.75);
+        const lower = ly + 5 + lift * 0.55;
+        const wing2 =
+          lx > -12 &&
+          lx < 22 &&
+          lower > 0 &&
+          lower < Math.max(6, 16 - Math.abs(lx) * 0.4);
+        const tail = lx < -38 && lx > -72 && Math.abs(ly) < 6 + (-38 - lx) * 0.12;
+        return body || head || wing || wing2 || tail;
+      };
 
       const origin = spacing * 0.5;
       const x0 = origin + Math.ceil((0 - origin) / spacing) * spacing;
@@ -47,18 +103,12 @@ export function DawnField() {
 
       for (let y = y0; y < h; y += spacing) {
         for (let x = x0; x < w; x += spacing) {
-          const fromLeft = x / edge;
-          const fromRight = (w - x) / edge;
-          const side = Math.min(fromLeft, fromRight);
-          const inCenter = x > w * 0.3 && x < w * 0.7;
-          let wave = 0;
-          if (!inCenter && side < 1) {
-            const along = fromLeft < fromRight ? y : -y;
-            const travel = reduced ? 0.55 : 0.5 + 0.5 * Math.sin(along * (phone ? 0.035 : 0.028) - t * 1.35);
-            const corner = y < h * 0.22 ? 0.35 : 0;
-            wave = Math.max(0, (1 - side) * travel + corner * (1 - side));
+          let glow = 0;
+          for (const bird of birds) {
+            if (!inBird(x, y, bird)) continue;
+            const center = x > w * 0.34 && x < w * 0.66 ? 0.32 : 1;
+            glow = Math.max(glow, 0.85 * center);
           }
-
           let px = x;
           let py = y;
           let pointerGlow = 0;
@@ -66,18 +116,17 @@ export function DawnField() {
             const dx = x - pointer.x;
             const dy = y - pointer.y;
             const dist = Math.hypot(dx, dy);
-            if (dist < 42 && dist > 0.01) {
-              pointerGlow = Math.exp(-(dist * dist) / (2 * 15 * 15));
-              px += (dx / dist) * pointerGlow * 1.2;
-              py += (dy / dist) * pointerGlow * 1.2;
+            if (dist < 40 && dist > 0.01) {
+              pointerGlow = Math.exp(-(dist * dist) / (2 * 14 * 14));
+              px += (dx / dist) * pointerGlow;
+              py += (dy / dist) * pointerGlow;
             }
           }
-
-          const energy = Math.max(wave * (phone ? 0.72 : 1), pointerGlow * 0.75);
+          const energy = Math.max(glow, pointerGlow * 0.7);
           ctx.fillStyle =
-            energy > 0.12 ? waveInk.replace("A", (0.22 + energy * 0.62).toFixed(3)) : base;
+            energy > 0.2 ? birdInk.replace("A", (0.28 + energy * 0.6).toFixed(3)) : base;
           ctx.beginPath();
-          ctx.arc(px, py, 0.7 + energy * (phone ? 1 : 1.25), 0, Math.PI * 2);
+          ctx.arc(px, py, phone ? 0.85 : 1.05, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -91,13 +140,11 @@ export function DawnField() {
       pointer.x = x;
       pointer.y = y;
     };
-
-    const loop = (now: number) => {
+    const loop = (time: number) => {
       if (!running) return;
-      draw(now);
+      draw(time);
       frame = window.requestAnimationFrame(loop);
     };
-
     const onVisibility = () => {
       if (reduced) return;
       if (document.hidden) {
@@ -115,7 +162,6 @@ export function DawnField() {
     observer.observe(canvas);
     draw(performance.now());
     if (!reduced) frame = window.requestAnimationFrame(loop);
-
     return () => {
       running = false;
       window.cancelAnimationFrame(frame);
@@ -129,7 +175,7 @@ export function DawnField() {
     <canvas
       ref={canvasRef}
       aria-hidden
-      className="pointer-events-none absolute left-1/2 top-0 h-full w-screen max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_68%,transparent)]"
+      className="pointer-events-none absolute left-1/2 top-0 h-full w-screen max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_58%,transparent)]"
     />
   );
 }
