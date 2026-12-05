@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo, LogoMark } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { DawnField } from "@/components/landing/DawnField";
@@ -24,6 +24,39 @@ const POINTS = [
     text: "Notes stay encrypted on your device. Insights never become a feed.",
   },
 ];
+
+function FittedWord({ word }: { word: string }) {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const node = textRef.current;
+    if (!node) return;
+    const measure = () => setWidth(node.scrollWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [word]);
+
+  return (
+    <motion.span
+      className="inline-block overflow-hidden align-middle text-left text-[#128a4e] dark:text-[#3dce86]"
+      initial={false}
+      animate={{ width: width ?? "auto" }}
+      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+      data-rotating-word={word}
+    >
+      <span ref={textRef} className="inline-block whitespace-nowrap">
+        {word}
+      </span>
+    </motion.span>
+  );
+}
 
 function HeroCopy() {
   const [index, setIndex] = useState(0);
@@ -50,23 +83,19 @@ function HeroCopy() {
           <span className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap align-middle">
             your
             <LogoMark size={36} className="h-[0.72em] w-[0.72em]" />
-            <span className="inline-grid min-w-[8.6ch] place-items-center text-center text-[#128a4e] dark:text-[#3dce86]">
-              <span key={word}>{word}</span>
-            </span>
+            <FittedWord word={word} />
           </span>
         </span>
         <span className="hidden sm:inline">
           A quieter record of your{" "}
           <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap align-middle">
             <LogoMark size={42} className="h-[0.72em] w-[0.72em]" />
-            <span className="inline-grid min-w-[8.6ch] place-items-center text-center text-[#128a4e] dark:text-[#3dce86]">
-              <span key={word}>{word}</span>
-            </span>
+            <FittedWord word={word} />
           </span>
         </span>
       </h1>
       <p className="mx-auto mt-5 max-w-md text-balance text-base leading-relaxed text-text-secondary sm:text-lg">
-        A quieter record of your nutrition, salah, and mood.
+        Nutrition, salah, mood and focus in one calm daily page.
       </p>
       <ul className="mt-4 flex flex-wrap items-center justify-center gap-2">
         {WORDS.map((item, itemIndex) => (
